@@ -1,0 +1,72 @@
+/* official timetable block — screen preview + A4 portrait print (2 per page) */
+/* เอกสารพิมพ์ใช้ฟอนต์ TH SarabunIT๙ (ถ้าเครื่องติดตั้งไว้) · ไม่มีจะใช้ TH Sarabun New จากเว็บ ซึ่งรูปตัวอักษรเหมือนกัน */
+@font-face{font-family:"THSarabunDoc";font-weight:400;src:local("TH SarabunIT๙"),local("TH SarabunIT9"),local("THSarabunIT๙"),local("TH Sarabun New"),local("TH SarabunPSK"),url(../fonts/THSarabunNew.woff) format("woff")}
+@font-face{font-family:"THSarabunDoc";font-weight:700;src:local("TH SarabunIT๙ Bold"),local("TH SarabunIT9 Bold"),local("THSarabunIT๙-Bold"),local("TH Sarabun New Bold"),local("TH SarabunPSK Bold"),url(../fonts/THSarabunNew-Bold.woff) format("woff")}
+.ofb{--ofl:#c9c9c4;color:#1d1d1f;background:#fff;font-family:"THSarabunDoc","Sarabun",system-ui,sans-serif;line-height:1.1;display:flex;flex-direction:column}
+.ofh{display:flex;align-items:center;gap:10px;margin:0 0 6px 2px}
+.ofh img{width:40px;height:auto;flex:none}
+.ofh div{font-size:20.7px;font-weight:700;line-height:1.3}
+table.oft{width:100%;border-collapse:collapse;table-layout:fixed}
+.oft th,.oft td{border:1px solid var(--ofl);text-align:center;vertical-align:middle;padding:2px;font-size:16.6px;line-height:1.2;overflow:hidden;word-break:break-word}
+.oft thead th{font-weight:700;background:#f4f4f2}
+.oft tr.tm th{font-size:11px;letter-spacing:-.2px;font-weight:400;color:#555;white-space:nowrap}
+.oft .c0{width:64px}
+.oft tbody th.c0{font-size:19.3px;font-weight:700;background:#fafaf8}
+.oft tbody td{height:58px}
+.oft td.hm{color:#777;font-size:15.2px}
+.oft td.lunch{background:repeating-linear-gradient(135deg,#f3f3f1 0 6px,#fff 6px 12px);color:#888}
+.oc{border-radius:5px;padding:2px 1px;border-left:3px solid currentColor}
+.oc+.oc{margin-top:2px}
+.oc span{display:block;font-size:14px}
+.oc span:first-child{font-weight:700;font-size:15.5px;white-space:nowrap}
+.mono .oc{background:none!important;color:#000!important;border-left:0}
+.ofsw{display:flex;gap:10px;margin-top:6px;align-items:flex-start}
+table.ofsum{flex:1;border-collapse:collapse;font-size:15.9px}
+.ofsum th,.ofsum td{border:1px solid var(--ofl);padding:1px 6px;text-align:left;line-height:1.3}
+.ofsum th{background:#f4f4f2;font-weight:700}
+.ofsum td.c{white-space:nowrap;font-weight:700;width:1%}
+.ofsum td.k{text-align:center;width:1%;font-weight:700}
+.ofsum td.ofx{color:#444}
+.oftot{font-size:16.6px;margin-top:3px;text-align:right;color:#333}
+.oftot b{font-size:17.9px}
+.ofs{display:grid;grid-template-columns:auto 150px auto auto 150px auto;justify-content:center;align-items:end;gap:6px;font-size:19.3px;margin-top:8px}
+.ofs i{border-bottom:1px dotted #000;height:20px;position:relative}
+.ofs i img{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);height:34px;width:auto;max-width:none}
+
+@media print{
+  @page offp{size:A4 portrait;margin:6mm 8mm}
+  #printArea,#printArea .ofb{font-family:"THSarabunDoc","TH SarabunIT๙",serif!important}
+  .offpage .oc span:first-child,.offpage .ofh div,.offpage .oft thead th,.offpage .oft tbody th.c0{font-weight:700}
+  .offpage{page:offp;break-after:page;page-break-after:always;display:block}
+  .offpage:last-child{break-after:auto;page-break-after:auto}
+  .offpage .ofb{height:139mm;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .offpage .ofb+.ofb{margin-top:3mm;border-top:.5pt dashed #bbb;padding-top:3mm;height:136mm}
+  .offpage .ofh{margin:0 0 1mm 3mm;gap:3mm}
+  .offpage .ofh img{width:10mm}
+  .offpage .ofh div{font-size:12.5pt;line-height:1.05;padding-top:1mm}
+  .offpage table.oft{flex:1}
+  .offpage .oft th,.offpage .oft td{border:.6pt solid #333;font-size:10.5pt;padding:0 .3mm;line-height:1.08}
+  .offpage .oft thead th{line-height:1.25;padding:.3mm}
+  .offpage .oft tr.tm th{font-size:8pt;color:#000;letter-spacing:-.1pt}
+  .offpage .oft .c0{width:15mm}
+  .offpage .oft tbody th.c0{font-size:12.5pt;white-space:nowrap}
+  .offpage .oft td.hm{font-size:9.5pt;color:#333}
+  .offpage .oft tbody td{height:auto}
+  .offpage .oc{border-radius:1mm;padding:.2mm 0;border-left-width:.7mm}
+  .offpage .oc span{font-size:10pt;white-space:nowrap;line-height:1.08}
+  .offpage .oc.k-act span,.offpage .oc.k-is span{white-space:normal}
+  .offpage .oc span:first-child{font-size:10.5pt}
+  .offpage .ofsw{gap:3mm;margin-top:1mm}
+  .offpage table.ofsum{font-size:9.5pt}
+  .offpage .ofsum th,.offpage .ofsum td{border:.5pt solid #555;padding:0 1.2mm;line-height:1.1}
+  .offpage .oftot{font-size:10pt;margin-top:.3mm;line-height:1}
+  .offpage .oftot b{font-size:10.5pt}
+  .offpage .ofs{grid-template-columns:auto 36mm auto auto 36mm auto;font-size:12pt;margin-top:2mm;gap:1.5mm;line-height:1}
+  .offpage .ofs i{height:3.5mm}
+  .offpage .ofs i img{height:9mm;bottom:-1.5mm}
+}
+/* subject-group colours (self-contained so find.html needs no other stylesheet) */
+.ofb .k-th{background:#fbe4da;color:#a3432a}.ofb .k-ma{background:#e1e9f7;color:#2e539a}.ofb .k-sc{background:#dcf0e8;color:#1f7457}.ofb .k-so{background:#e5efdc;color:#40702f}
+.ofb .k-pe{background:#fde9d1;color:#a35f0c}.ofb .k-ar{background:#f5e0f0;color:#8f3672}.ofb .k-ca{background:#efe9d6;color:#6b5b1f}.ofb .k-gu{background:#e8ecdd;color:#556333}
+.ofb .k-en1{background:#fbe1e4;color:#a3394b}.ofb .k-en2{background:#e9e3f4;color:#5a4791}.ofb .k-nat{background:#f6ecc9;color:#7a5f0f}.ofb .k-zh{background:#fde5cc;color:#934b10}
+.ofb .k-ja{background:#f8e0ea;color:#9a3462}.ofb .k-act{background:#efefec;color:#55555a}.ofb .k-is{background:#dcefea;color:#22675a}

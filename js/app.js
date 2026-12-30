@@ -33,7 +33,7 @@ const lLabel=L=>L.type==='act'?L.act:`${codeLabel(L.code)} ${L.cls}`;
 function clsKey(c){const m=String(c).match(/^(\d+)\/(\d+)(.*)$/);return m?[+m[1],+m[2],m[3]]:[99,99,String(c)];}
 const sortCls=(a,b)=>{const x=clsKey(a),y=clsKey(b);return x[0]-y[0]||x[1]-y[1]||x[2].localeCompare(y[2]);};
 const numSort=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
-function buildIdx(){IDX=Array.from({length:5},()=>Array.from({length:NP},()=>[]));DB.lessons.forEach(L=>{if(IDX[L.d]&&IDX[L.d][L.p])IDX[L.d][L.p].push(L);});}
+function buildIdx(){if(typeof OFF!=='undefined')SHARE=OFF.shareMap(DB.lessons);IDX=Array.from({length:5},()=>Array.from({length:NP},()=>[]));DB.lessons.forEach(L=>{if(IDX[L.d]&&IDX[L.d][L.p])IDX[L.d][L.p].push(L);});}
 
 function toast(msg,undoable){document.querySelectorAll('.toast').forEach(x=>x.remove());
   const el=document.createElement('div');el.className='toast'+(undoable?'':' plain');el.innerHTML=`<span>${esc(msg)}</span>`;
@@ -76,8 +76,8 @@ function doMove(lid,fromTid,d,p,toTid){
 
 /* ---------- grid ---------- */
 function chipHTML(L,mode,rowTid){
-  const bad=C.flag.has(L.id)?' bad':'', src=MOVE&&MOVE.lid===L.id?' src':'';
-  const attrs=`class="lz ${kind(L)}${bad}${src}${L.type==='act'?' act-t':''}${L.lock?' locked':''}" draggable="true" tabindex="0" data-lid="${L.id}"${rowTid?` data-row="${rowTid}"`:''} title="${esc(L.type==='act'?L.act+' · '+L.tids.map(u=>tShort(TU(u))).join(', '):subjTitle(L.code)+' · '+L.tids.map(u=>tShort(TU(u))).join(' + '))}"`;
+  const bad=C.flag.has(L.id)?' bad':'', src=MOVE&&MOVE.lid===L.id?' src':'', shr=mode==='class'&&L.type==='subj'&&L.cls!==V.c?' shared':'';
+  const attrs=`class="lz ${kind(L)}${bad}${src}${shr}${L.type==='act'?' act-t':''}${L.lock?' locked':''}" draggable="true" tabindex="0" data-lid="${L.id}"${rowTid?` data-row="${rowTid}"`:''} title="${esc(L.type==='act'?L.act+' · '+L.tids.map(u=>tShort(TU(u))).join(', '):subjTitle(L.code)+' · '+L.tids.map(u=>tShort(TU(u))).join(' + ')+(shr?' · เรียนร่วมกับ ม.'+L.cls:''))}"`;
   if(L.type==='act'){
     if(mode==='mini')return`<div ${attrs}><b>${esc(L.act.split(' ')[0])}</b></div>`;
     return`<div ${attrs}><span>${esc(L.act)}</span>${mode==='teacher'&&L.tids.length>1?`<span class="with">+${L.tids.length-1} คน</span>`:''}</div>`;}
@@ -108,8 +108,9 @@ function gridTSV(title,filter,txt){
 /* link to the signed scan of this timetable (find.html), when the current term has one */
 function signedLink(type,key){const S=typeof SIGNED_SETS!=='undefined'&&SIGNED_SETS[typeof TERM_SEL!=='undefined'?TERM_SEL:''];
   if(!S||!S[type]||!S[type][key])return'';return`<a class="btn sm signed" href="find.html#${type}/${encodeURIComponent(key)}" target="_blank" rel="noopener" title="${esc(S.edition)}">ฉบับลงนาม</a>`;}
-const TITLES={teacher:'ตารางสอนรายบุคคล',class:'ตารางเรียนรายชั้น',room:'ตารางการใช้ห้อง',day:'ภาพรวมรายวัน',load:'สรุปข้อมูล',sub:'สอนแทนและแลกคาบ',survey:'สำรวจรายวิชาที่สอน',auto:'จัดตารางอัตโนมัติ',data:'จัดการข้อมูล'};
+const TITLES={survey:'สำรวจรายวิชาที่สอน',teacher:'ตารางสอนรายบุคคล',class:'ตารางเรียนรายชั้น',room:'ตารางการใช้ห้อง',day:'ภาพรวมรายวัน',load:'สรุปข้อมูล',sub:'สอนแทนและแลกคาบ',auto:'จัดตารางอัตโนมัติ',data:'จัดการข้อมูล'};
 function render(){
+  if(!TITLES[V.view])V.view='teacher';
   buildIdx(); C=findConflicts(DB); persist();
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===V.view));
   $('#viewTitle').innerHTML=esc(TITLES[V.view])+'<small>'+esc(settings().term)+'</small>';
@@ -134,7 +135,7 @@ function renderPicker(){
   else if(V.view==='sub')pk.innerHTML=subPickerHTML();
   else if(V.view==='load')pk.innerHTML=sumPickerHTML();
   else if(V.view==='survey')pk.innerHTML=svPickerHTML();
-  else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['school','ตารางโรงเรียน'],['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน'],['settings','ตั้งค่าเอกสาร']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'</div>';
+  else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['school','ตารางโรงเรียน'],['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน'],['settings','ตั้งค่าเอกสาร']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'<button class="chip" data-goview="survey">สำรวจรายวิชา / ลิงก์หัวหน้ากลุ่มสาระ ›</button></div>';
   else pk.innerHTML='';
 }
 function countFor(filter){let n=0,a=0;DB.lessons.forEach(L=>{if(filter(L)){L.type==='act'?a++:n++;}});return{n,a};}
@@ -158,11 +159,11 @@ function renderView(){
       <div class="row"><div class="stats"><span><b>${n}</b>คาบ/สัปดาห์</span></div>${signedLink(V.view,key)}<button class="btn sm" data-copy="grid">คัดลอกไปวางใน Excel</button></div></div>
       ${grid(f,isC?'class':'room')}${sumHTML(V.view,key)}
       <div class="note">ลากเพื่อย้ายหรือสลับคาบ · แตะช่องว่างเพื่อเพิ่มคาบให้${isC?'ชั้นนี้':'ห้องนี้'}</div></div>`;}
+  else if(V.view==='survey')m.innerHTML=surveyHTML();
   else if(V.view==='day')m.innerHTML=dayHTML();
   else if(V.view==='load')m.innerHTML=sumPageHTML();
   else if(V.view==='sub')m.innerHTML=subHTML();
   else if(V.view==='auto')m.innerHTML=autoHTML();
-  else if(V.view==='survey')m.innerHTML=surveyHTML();
   else m.innerHTML=dataHTML();
 }
 function dayHTML(){const d=V.day;
@@ -368,7 +369,7 @@ function newCtx(d,p,row){const o={slots:d==null?[]:[d+'|'+p]};
   return o;}
 $('#picker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pickT)V.t=b.dataset.pickT;else if(b.dataset.pickC)V.c=b.dataset.pickC;else if(b.dataset.pickR)V.r=b.dataset.pickR;
-  else if(b.dataset.pickD){V.day=+b.dataset.pickD;V.fd=V.day;}else if(b.dataset.dtab){V.dtab=b.dataset.dtab;}else return;render();});
+  else if(b.dataset.pickD){V.day=+b.dataset.pickD;V.fd=V.day;}else if(b.dataset.dtab){V.dtab=b.dataset.dtab;}else if(b.dataset.goview){V.view=b.dataset.goview;}else return;render();});
 function cellAct(td,chip){const d=+td.dataset.d,p=+td.dataset.p,row=td.dataset.row||null;
   if(MOVE){const m=MOVE;MOVE=null;doMove(m.lid,m.from,d,p,row);render();return;}
   if(chip)return openEditor({id:chip.dataset.lid,row});

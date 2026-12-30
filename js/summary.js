@@ -3,7 +3,8 @@ const ENGT=()=>tSorted().filter(t=>/^ENG/i.test(t.name));
 const isNativeT=u=>/^ENG/i.test(TU(u)?.name||'');
 const baseCls=c=>(String(c).match(/^(\d+\/\d+)/)||[])[1]||'';
 const actCls=a=>(String(a).match(/ม\.\s?(\d+\/\d+)/)||[])[1]||'';
-function inClass(L,c){return L.type==='subj'?L.cls===c:!!actCls(L.act)&&actCls(L.act)===baseCls(c);}
+let SHARE={};
+function inClass(L,c){return OFF.inCls(L,c,SHARE);}
 const kindOf=L=>L.type==='act'?(/^ค้นคว้า/.test(L.act)?'is':'act'):(L.code==='Ind.Study'?'is':'teach');
 const engShort=t=>t.name.split(' ')[0];
 function summarize(Ls,self){

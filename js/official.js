@@ -1,0 +1,77 @@
+/* ---------- official timetable layout (shared by the app and find.html) ----------
+   A4 portrait · 2 timetables per page (teachers paired within the same department)
+   · summary under each table (code · subject · periods) · scanned signatures.
+   M = {teachers, lessons, classes, rooms, school, term, lunch:{lower,upper}, NP, TIMES,
+        subjName(code), kind(L), sig:bool, edition}                                   */
+const OFF=(()=>{
+  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const DAYN=['จันทร์','อังคาร','พุธ','พฤหัสฯ','ศุกร์'];
+  const isNat=c=>/^(ENG|Ind)/i.test(String(c||''));
+  const baseCls=c=>(String(c).match(/^(\d+\/\d+)/)||[])[1]||'';
+  const actCls=a=>(String(a).match(/ม\.\s?(\d+\/\d+)/)||[])[1]||'';
+  const clsKey=c=>{const m=String(c).match(/^(\d+)\/(\d+)(.*)$/);return m?[+m[1],+m[2],m[3]]:[99,99,String(c)];};
+  const sortCls=(a,b)=>{const x=clsKey(a),y=clsKey(b);return x[0]-y[0]||x[1]-y[1]||String(x[2]).localeCompare(String(y[2]));};
+  function short(t){if(!t)return'?';const n=t.name.replace(/^ว่าที่\s*/,'').replace(/^(ร\.ต\.|ร\.ท\.|ร\.อ\.|ร้อยตรี|จ\.ส\.อ\.)\s*(หญิง)?/,'');
+    return/^(นางสาว|นาย|นาง)/.test(n)?'ครู'+n.replace(/^(นางสาว|นาย|นาง)/,'').split(' ')[0]:n.split(' ')[0];}
+  const TU=(M,u)=>M.teachers.find(t=>t.uid===u);
+  /* split classes (4/5Chi + 4/5Jap, 5/6Math + 5/6Phy …): the smaller track only records its own subjects;
+     every other period it studies with the main track, so it inherits those lessons */
+  function shareMap(lessons){const cnt={},own={};
+    lessons.forEach(L=>{if(L.type!=='subj'||!L.cls)return;const k=L.d+'|'+L.p;(own[L.cls]??=new Set()).add(k);});
+    Object.keys(own).forEach(c=>cnt[c]=own[c].size);
+    const groups={};Object.keys(own).forEach(c=>{const b=baseCls(c);if(b&&b!==c)(groups[b]??=[]).push(c);});
+    const out={};Object.values(groups).forEach(cs=>{if(cs.length<2)return;const major=cs.slice().sort((a,b)=>cnt[b]-cnt[a])[0];
+      cs.forEach(c=>{if(c!==major&&cnt[c]<cnt[major]*0.6)out[c]={major,own:own[c]};});});
+    return out;}
+  function inCls(L,c,share){if(L.type!=='subj')return!!actCls(L.act)&&actCls(L.act)===baseCls(c);
+    if(L.cls===c||(L.cls&&L.cls!==c&&L.cls===baseCls(c)))return true;const S=share&&share[c];return!!S&&L.cls===S.major&&!S.own.has(L.d+'|'+L.p);}
+  function filter(it,M){return it.ctx==='teacher'?L=>L.tids.includes(it.key)
+    :it.ctx==='class'?L=>inCls(L,it.key,M&&M.share)
+    :L=>L.type==='subj'&&L.room===it.key;}
+  function title(M,it){const tail=` ${M.term} ${M.school}`;
+    if(it.ctx==='teacher'){const t=TU(M,it.key);return`ตารางสอน ${t.code} ${t.name}${tail}`;}
+    if(it.ctx==='class'){const c=M.classes.find(x=>x.id===it.key);return`ตารางเรียน ชั้น ม. ${it.key}${c&&c.room?` ห้องเรียนประจำ ${c.room}`:''}${tail}`;}
+    const r=M.rooms.find(x=>x.id===it.key);return`ตารางการใช้ห้อง ${it.key}${r&&r.note?` ห้องของ ${r.note}`:''}${tail}`;}
+  function cell(M,it,L){if(L.type==='act')return[L.act];
+    const code=isNat(L.code)?L.code:L.code,who=L.tids.map(u=>short(TU(M,u))).join(' + ');
+    if(it.ctx==='teacher'){const co=L.tids.filter(u=>u!==it.key).map(u=>short(TU(M,u)));return[code,L.cls,L.room,...(co.length?['ร่วม '+co.join(', ')]:[])];}
+    if(it.ctx==='class')return[code,who,L.room];
+    return[code,who,L.cls];}
+  /* summary: one row per subject code */
+  function summary(M,it){const Ls=M.lessons.filter(filter(it,M)),by={};let act=0,is=0,teach=0;
+    Ls.forEach(L=>{if(L.type==='act'){/^ค้นคว้า/.test(L.act)?is++:act++;return;}
+      if(L.code==='Ind.Study'){is++;return;}teach++;
+      const g=(by[L.code]??={code:L.code,n:0,cls:new Set(),who:new Set()});g.n++;if(L.cls)g.cls.add(L.cls);L.tids.forEach(u=>{if(u!==it.key)g.who.add(short(TU(M,u)));});});
+    const rows=Object.values(by).sort((a,b)=>a.code.localeCompare(b.code,'th'));
+    return{rows,teach,act,is};}
+  function sumHTML(M,it){const {rows,teach,act,is}=summary(M,it);if(!rows.length&&!act&&!is)return'';
+    const third=it.ctx==='class'?'ครูผู้สอน':'ชั้น';
+    const tr=g=>`<tr><td class="c">${e(g.code)}</td><td class="n">${e(M.subjName(g.code)||'')}</td><td class="ofx">${e(it.ctx==='class'?[...g.who].join(', '):[...g.cls].sort(sortCls).join(', '))}</td><td class="k">${g.n}</td></tr>`;
+    const head=`<tr><th>รหัส</th><th>ชื่อวิชา</th><th>${third}</th><th>คาบ</th></tr>`;
+    const half=rows.length>4?Math.ceil(rows.length/2):rows.length;
+    const tabs=[rows.slice(0,half),rows.slice(half)].filter(a=>a.length).map(a=>`<table class="ofsum">${head}${a.map(tr).join('')}</table>`).join('');
+    const tot=[`${it.ctx==='class'?'คาบเรียน':it.ctx==='room'?'คาบที่ใช้ห้อง':'คาบสอน'} <b>${teach}</b>`];
+    if(it.ctx!=='room'){if(act)tot.push(`กิจกรรม <b>${act}</b>`);if(is)tot.push(`ค้นคว้าอิสระ <b>${is}</b>`);if(it.ctx==='teacher')tot.push(`รวม <b>${teach+act+is}</b> คาบ/สัปดาห์`);}
+    return`<div class="ofsw">${tabs}</div><div class="oftot">${tot.join(' · ')}</div>`;}
+  function sigHTML(M,opt){const im=(f,alt)=>opt.sig&&M.sig?`<img src="${f}" alt="${alt}">`:'';
+    return`<div class="ofs"><span>ลงชื่อ</span><i>${im('img/sig-deputy.png','ลายเซ็นรองผู้อำนวยการ')}</i><span>รองฯฝ่ายวิชาการ</span><span>ลงชื่อ</span><i>${im('img/sig-director.png','ลายเซ็นผู้อำนวยการ')}</i><span>ผู้อำนวยการ</span></div>`;}
+  function block(M,it,opt){opt=opt||{};const f=filter(it,M),T=it.ctx==='teacher',NP=M.NP;
+    const lunchP=it.ctx==='class'?(clsKey(it.key)[0]>=4?M.lunch.upper:M.lunch.lower):-1;
+    let h=`<div class="ofb${opt.col===false?' mono':''}"><div class="ofh"><img src="img/emblem.png" alt=""><div>${e(title(M,it))}</div></div>
+      <table class="oft"><thead><tr><th class="c0">ชั่วโมงที่</th><th>โฮมรูม</th>${M.TIMES.map((_,i)=>`<th>${i+1}</th>`).join('')}${T?'<th>9</th>':''}</tr>
+      <tr class="tm"><th class="c0">เวลา</th><th>08.20-08.50</th>${M.TIMES.map(t=>`<th>${t.replace('–','-')}</th>`).join('')}${T?'<th>15.30-16.20</th>':''}</tr></thead><tbody>`;
+    for(let d=0;d<5;d++){h+=`<tr><th class="c0">${DAYN[d]}</th><td class="hm">${it.ctx==='room'?'':'โฮมรูม'}</td>`;
+      for(let p=0;p<NP;p++){const Ls=M.lessons.filter(L=>f(L)&&L.d===d&&L.p===p);
+        h+=Ls.length?`<td>${Ls.map(L=>`<div class="oc ${M.kind(L)}">${cell(M,it,L).map(x=>`<span>${e(x)}</span>`).join('')}</div>`).join('')}</td>`:`<td class="${p===lunchP?'lunch':''}">${p===lunchP?'พัก':''}</td>`;}
+      if(T)h+='<td class="hm">PLC</td>';h+='</tr>';}
+    h+=`</tbody></table>${opt.sum===false?'':sumHTML(M,it)}${opt.sigline===false?'':sigHTML(M,opt)}</div>`;
+    return h;}
+  /* pair items on A4 pages; teachers only share a page with the same department */
+  function groupKey(M,it){if(it.ctx==='teacher'){const t=TU(M,it.key);return t&&t.dept||'';}if(it.ctx==='class')return String(clsKey(it.key)[0]);return'';}
+  function pages(M,its,opt){const out=[];let i=0;
+    while(i<its.length){const a=its[i],b=its[i+1];
+      if(b&&groupKey(M,a)===groupKey(M,b)){out.push(block(M,a,opt)+block(M,b,opt));i+=2;}
+      else{out.push(block(M,a,opt));i++;}}
+    return out;}
+  return{short,title,filter,summary,block,pages,sortCls,shareMap,inCls};
+})();

@@ -1,0 +1,104 @@
+/* Minimal theme — quiet neutral surfaces, one terracotta accent, colour reserved for subject groups */
+:root,:root[data-theme="light"]{
+  --bg:#f6f6f4; --surface:#ffffff; --surface-2:#f4f4f2; --ink:#1d1d1f; --muted:#6b6b70; --line:#e4e4e0;
+  --accent:#b4553d; --accent-ink:#ffffff; --accent-soft:#f8e7e1; --gold:#b4553d; --sage:#3f7a5a;
+  --side:#ffffff; --side-ink:#1d1d1f; --side-muted:#5f5f64; --side-hover:#f4f4f2;
+  --shadow:0 1px 2px rgba(0,0,0,.04);
+  /* subject groups: light fill + strong ink, used with a left bar so each group reads at a glance */
+  --th:#fbe4da; --th-ink:#a3432a; --ma:#e1e9f7; --ma-ink:#2e539a; --sc:#dcf0e8; --sc-ink:#1f7457; --so:#e5efdc; --so-ink:#40702f;
+  --pe:#fde9d1; --pe-ink:#a35f0c; --ar:#f5e0f0; --ar-ink:#8f3672; --ca:#efe9d6; --ca-ink:#6b5b1f; --gu:#e8ecdd; --gu-ink:#556333;
+  --en1:#fbe1e4; --en1-ink:#a3394b; --en2:#e9e3f4; --en2-ink:#5a4791; --nat:#f6ecc9; --nat-ink:#7a5f0f;
+  --zh:#fde5cc; --zh-ink:#934b10; --ja:#f8e0ea; --ja-ink:#9a3462; --act:#efefec; --act-ink:#55555a; --is:#dcefea; --is-ink:#22675a;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141414; --surface:#1c1c1d; --surface-2:#232325; --ink:#ececee; --muted:#9d9da3; --line:#2f2f32;
+  --accent:#e58f78; --accent-ink:#1b0f0b; --accent-soft:#3a241d; --gold:#e58f78;
+  --side:#1a1a1b; --side-ink:#ececee; --side-muted:#a2a2a8; --side-hover:#26262a; --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141414; --surface:#1c1c1d; --surface-2:#232325; --ink:#ececee; --muted:#9d9da3; --line:#2f2f32;
+  --accent:#e58f78; --accent-ink:#1b0f0b; --accent-soft:#3a241d; --gold:#e58f78;
+  --side:#1a1a1b; --side-ink:#ececee; --side-muted:#a2a2a8; --side-hover:#26262a; --shadow:none; color-scheme:dark}
+
+body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(0,0,0,.05) 1px,transparent 0) 0 0/22px 22px;font-family:var(--body)}
+:root[data-theme="dark"] body{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 0)}
+
+/* sidebar */
+.side{border-right:1px solid var(--line);gap:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:42px;height:auto;flex:none}
+.brand b{font-family:var(--display);font-weight:600;font-size:17px;margin:0;line-height:1.2}
+.brand span{color:var(--muted);font-size:12px;margin:0}
+.nav-h{display:none;font-size:11px;letter-spacing:.06em;color:var(--muted);padding:12px 12px 4px;font-weight:600}
+@media (min-width:980px){.nav-h{display:block}}
+.nav button,.nav a.navlink{color:var(--side-muted);font-family:var(--body);font-size:14.5px;font-weight:500;justify-content:flex-start;align-items:center;gap:10px;padding:8px 10px;border-left:0;border-radius:8px}
+.nav button:hover,.nav a.navlink:hover{background:var(--side-hover);color:var(--side-ink)}
+.nav button[aria-current="true"]{background:var(--accent-soft);color:var(--accent);border-left:0}
+.nav a.navlink small{margin-left:auto}
+.ni{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav hr{border-top-color:var(--line)}
+.side-foot{color:var(--muted)}
+
+/* banner */
+.hero{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--surface) url(../img/hero.svg) right center/auto 100% no-repeat;min-height:92px;display:flex;align-items:center;padding:16px 20px;overflow:hidden}
+.hero small{display:block;color:var(--accent);font-weight:600;font-size:12.5px;letter-spacing:.04em}
+.hero b{display:block;font-family:var(--display);font-weight:500;font-size:clamp(17px,2.2vw,22px);line-height:1.25}
+:root[data-theme="dark"] .hero{background-color:var(--surface);background-blend-mode:luminosity}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero{background-blend-mode:luminosity}}
+
+/* header + surfaces */
+.bar{border-bottom:1px solid var(--line)}
+.bar h1{font-weight:500}
+.sheet{border-radius:14px;box-shadow:none}
+.btn{border-radius:8px}
+.btn.primary{box-shadow:none}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tt thead th{background:var(--surface-2)}
+
+/* lesson blocks: coloured fill + left bar for quick scanning */
+.lz{border-left:3px solid currentColor!important;border-radius:6px}
+.legend i{border-left:3px solid currentColor}
+
+.termbox{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.termbox select{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:2px 6px;font-size:12px;letter-spacing:0;text-transform:none;font-weight:500}
+.svlink-box{border:1px dashed var(--accent);background:var(--accent-soft);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.svlink-box .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* opened from a shared survey link: only the survey is shown */
+body.svlink .nav,body.svlink .side-foot,body.svlink .termbox,body.svlink .legend,body.svlink #btnExp,body.svlink #btnUndo,body.svlink #btnRedo,body.svlink #btnNew,body.svlink #conflictBadge,body.svlink #cloudChip{display:none!important}
+body.svlink .hero b::after{content:" · แบบสำรวจรายวิชา"}
+.lz.shared{background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.45) 6px 9px)}
+.lz.shared::after{content:"ร่วม";position:absolute;top:2px;right:3px;font-size:9.5px;opacity:.75}
+
+/* readable on a 23" 1080p monitor from about 1 m: larger type, roomier cells */
+@media screen and (min-width:1280px){
+  body{font-size:17px}
+  .app{grid-template-columns:250px minmax(0,1fr)}
+  .brand b{font-size:19px} .brand span{font-size:13.5px}
+  .nav button,.nav a.navlink{font-size:16.5px;padding:10px 12px}
+  .nav-h{font-size:12.5px}
+  .ni{width:20px;height:20px}
+  .side-foot{font-size:13.5px}
+  .bar h1{font-size:30px} .bar h1 small{font-size:15px}
+  .btn{font-size:16px;padding:8px 14px} .btn.sm{font-size:15px;padding:6px 11px}
+  .badge{font-size:16px}
+  .chip{font-size:16.5px;padding:6px 15px} .chip .code{font-size:14px}
+  .chips .lvl{font-size:14px;width:48px}
+  .sheet{padding:20px}
+  .sheet-head h2{font-size:26px} .sheet-head .meta{font-size:16px}
+  .stats{font-size:16px} .stats b{font-size:23px}
+  .note{font-size:15px}
+  .tt thead th{font-size:16px;padding:7px 2px} .tt thead th span{font-size:13.5px}
+  .tt .hr,.tt .plc{font-size:14px;width:62px}
+  .tt th.corner{width:96px}
+  .tt tbody th.day{font-size:20px} .tt tbody th.day small{font-size:13px}
+  td.cell{height:112px;padding:4px}
+  td.cell .plus{line-height:100px;font-size:24px}
+  .lz{padding:7px 4px;min-height:48px}
+  .lz b{font-size:17px;font-weight:700} .lz span{font-size:15.5px} .lz i{font-size:14.5px} .lz .with{font-size:14px}
+  .lz.act-t{font-size:15.5px}
+  .lz.shared::after{font-size:12px}
+  .ov tbody th{font-size:16px} .ov td.cell{height:56px} .ov .lz b{font-size:15px}
+  .legend{font-size:15px} .legend i{width:17px;height:17px}
+  .hero b{font-size:25px} .hero small{font-size:14.5px}
+  table{font-size:16px}
+}
