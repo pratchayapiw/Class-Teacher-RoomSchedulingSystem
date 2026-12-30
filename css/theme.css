@@ -275,3 +275,9 @@ details.slotbox summary::-webkit-details-marker{display:none}
 details.slotbox summary::after{content:" ▾";color:var(--muted)}
 details.slotbox[open] summary{margin-bottom:6px}
 @media screen and (min-width:1280px){#edQuick button{font-size:15.5px}}
+/* colour by subject */
+.slegend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.slegend span{border-left:4px solid;border-radius:6px;padding:3px 10px;font-size:14px}
+.slegend .lnk{margin-left:6px;font-size:13px}
+body.bysubj .main > .legend{display:none}
+@media screen and (min-width:1280px){.slegend span{font-size:15.5px}}
