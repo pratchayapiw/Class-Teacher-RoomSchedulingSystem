@@ -36,7 +36,7 @@ const ordOf=code=>(typeof ORDER_WORKLOAD!=='undefined'&&ORDER_WORKLOAD[code])||n
 function ordStatus(o,s){if(!o)return'';const tot=s.teach+s.act+s.is;return o.subj===s.teach&&o.total===tot?'ตรง':o.subj===s.teach?'คาบสอนตรง':'ต่าง';}
 function orderHTML(code,s){const o=ordOf(code);if(!o)return'';const tot=s.teach+s.act+s.is,okS=o.subj===s.teach,okT=o.total===tot;
   return`<div class="ord"><div class="ord-h"><b>ภาระงานตามคำสั่ง ${esc(ORDER_TERM)}</b><span class="pill ${okS?'ok':'wait'}">คาบสอน ${okS?o.subj+' · ตรงกับตาราง':`คำสั่ง ${o.subj} · ตาราง ${s.teach}`}</span><span class="pill ${okT?'ok':'wait'}">รวม ${okT?o.total+' · ตรงกับตาราง':`คำสั่ง ${o.total??'–'} · ตาราง ${tot}`}</span></div>
-    <ul>${o.items.map(([t,n])=>`<li><span>${esc(t)}</span><b>${n}</b></li>`).join('')}</ul><div class="note">ตัวเลขในตารางนับจากคาบที่ลงเวลาไว้จริง คาบที่ต่างกันมักเป็นกิจกรรมที่นับต่างกัน เช่น ติว ONET ซ่อมเสริม หรือประชุม</div></div>`;}
+    <ul>${o.items.map(([t,n])=>`<li><span>${esc(t)}</span><b>${n}</b></li>`).join('')}</ul><div class="note">ยึดคำสั่งเป็นหลัก (ข้อมูลล่าสุด) ถ้าตัวเลขไม่ตรง ให้ปรับตารางสอนให้ตรงกับคำสั่ง · ตัวเลขในตารางนับจากคาบที่ลงเวลาไว้จริง</div></div>`;}
 function sumHTML(ctx,key){if(!key)return'';const {s,self,tiles}=sumData(ctx,key);
   const rows=Object.values(s.bySubj).sort((a,b)=>numSort(a.code,b.code)||sortCls(a.cls,b.cls));
   const who=g=>[...g.tids].filter(u=>u!==self).map(u=>tShort(TU(u))).join(' + ');
@@ -71,7 +71,7 @@ function sumTable(){const eng=ENGT();
   const rows=tView().map(t=>({t,s:summarize(DB.lessons.filter(L=>L.tids.includes(t.uid)),t.uid)}));
   return{title:V.dept?'สรุปรายคน · '+V.dept:'สรุปรายคน',meta:'ต่อสัปดาห์ ไม่รวมโฮมรูมและ PLC · คาบสอนร่วมนับให้ครูทุกคนในคาบ · แถว ENG แสดงคาบที่สอนร่วมกับครูไทย (ไม่นับซ้ำในแถวรวม)',
     head:['รหัส','ชื่อ-นามสกุล','คาบสอน','กิจกรรม','ค้นคว้า',...eng.map(e=>'ร่วม '+engShort(e)),'รวม','สอนตามคำสั่ง','รวมตามคำสั่ง','เทียบคำสั่ง'],num:[2,3,4,...eng.map((_,i)=>5+i),5+eng.length,6+eng.length,7+eng.length],
-    rows:rows.map(({t,s})=>({skip:isNativeT(t.uid)?eng.map((_,i)=>5+i):[],open:`data-open-t="${t.uid}"`,cells:[t.code,t.name,s.teach,s.act,s.is,...eng.map(e=>e.uid===t.uid?s.co:(s.eng[e.uid]||0)),s.teach+s.act+s.is,ordOf(t.code)?.subj??'',ordOf(t.code)?.total??'',ordStatus(ordOf(t.code),s)||'ไม่มีในคำสั่ง']})),
+    rows:rows.map(({t,s})=>({skip:isNativeT(t.uid)?eng.map((_,i)=>5+i):[],open:`data-open-t="${t.uid}"`,cells:[t.code,t.name,s.teach,s.act,s.is,...eng.map(e=>e.uid===t.uid?s.co:(s.eng[e.uid]||0)),s.teach+s.act+s.is,ordOf(t.code)?.subj??'',ordOf(t.code)?.total??'',ordStatus(ordOf(t.code),s)||(isNativeT(t.uid)?'':'ไม่มีในคำสั่ง')]})),
     sum:[2,3,4,...eng.map((_,i)=>5+i),5+eng.length,6+eng.length,7+eng.length]};}
 function sumPageHTML(){const T=sumTable(),tot=T.head.map((_,i)=>T.sum.includes(i)?T.rows.reduce((a,r)=>a+((r.skip||[]).includes(i)?0:(+r.cells[i]||0)),0):'');tot[0]='รวม';
   return`<div class="sheet"><div class="sheet-head"><div><h2>${T.title}</h2><div class="meta">${T.meta} · แตะแถวเพื่อเปิดตาราง</div></div><button class="btn sm" data-sumcopy="1">คัดลอกไปวางใน Excel</button></div>

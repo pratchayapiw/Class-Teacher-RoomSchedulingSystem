@@ -15,7 +15,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dept]');if
 /* --- convert sub_timetable rows → this app's data --- */
 function fromSchool(list,meta){
   const teachers=[],raw=[];
-  list.forEach(t=>{if(!t||!t.id)return;const u='t'+t.id;teachers.push({uid:u,code:String(t.id),name:t.name||String(t.id),dept:t.dept||''});
+  list.forEach(t=>{if(!t||!t.id)return;const u='t'+t.id,on=typeof ORDER_NAMES!=='undefined'&&ORDER_NAMES[String(t.id)];teachers.push({uid:u,code:String(t.id),name:on||t.name||String(t.id),dept:t.dept||'',...(on&&on!==t.name?{srcName:t.name}:{})});
     (t.e||[]).forEach(x=>{const d=+x[0]-1,p=+x[1]-1,code=String(x[2]||'');if(!(d>=0&&d<5&&p>=0&&p<NP)||!code)return;
       if(code[0]==='~')raw.push({type:'act',act:code.slice(1).trim(),d,p,tids:[u]});
       else raw.push({type:'subj',code,cls:String(x[3]||''),room:String(x[4]||''),d,p,tids:[u]});});});
@@ -51,7 +51,7 @@ function schoolHTML(){const src=DB.source,r=SCH.row,fmt=s=>s?new Date(s).toLocal
     <div class="tile"><span>ตารางโรงเรียนล่าสุด</span><b style="font-size:16px">${r?esc(r.label||r.term||r.id):SCH.err?'อ่านไม่ได้':'กำลังตรวจสอบ…'}</b><small>${r?`${r.data.length} ครู · อัปเดต ${fmt(r.updated_at)}`:esc(SCH.err)}</small></div></div>
     ${newer?'<div class="warn bad"><span>ตารางของโรงเรียนมีการแก้ไขหลังจากที่ดึงมาครั้งล่าสุด</span></div>':src&&r?'<div class="warn good"><span>ข้อมูลตรงกับตารางของโรงเรียนล่าสุดแล้ว</span></div>':''}
     <div class="row"><button class="btn primary" id="schPull" ${r?'':'disabled'}>ดึงข้อมูลล่าสุดจากตารางโรงเรียน</button><button class="btn" id="schCheck">ตรวจสอบอีกครั้ง</button></div>
-    <div class="note">การดึงข้อมูลจะแทนที่ครู รายวิชา และคาบสอนทั้งหมดด้วยข้อมูลของโรงเรียน ส่วนการตั้งค่า เงื่อนไขจัดตาราง ประวัติการลา สอนแทน และแลกคาบยังอยู่ครบ · กด "เลิกทำ" ได้ถ้าเปลี่ยนใจ</div></div>`;
+    <div class="note">การดึงข้อมูลจะแทนที่ครู รายวิชา และคาบสอนทั้งหมดด้วยข้อมูลของโรงเรียน ชื่อครูใช้ตามคำสั่งโรงเรียน (ข้อมูลล่าสุด) ส่วนการตั้งค่า เงื่อนไขจัดตาราง ประวัติการลา สอนแทน และแลกคาบยังอยู่ครบ · กด "เลิกทำ" ได้ถ้าเปลี่ยนใจ</div></div>`;
   return h;}
 document.addEventListener('click',async e=>{const b=e.target.closest('#schPull,#schCheck');if(!b)return;
   if(b.id==='schCheck'){SCH.row=null;render();await fetchSchool();return render();}
