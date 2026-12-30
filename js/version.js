@@ -1,0 +1,28 @@
+/* ---------- เวอร์ชันของระบบ · มีอะไรใหม่ · แจ้งเมื่อมีเวอร์ชันใหม่ขึ้นเว็บ ---------- */
+const APP_VERSION='2.1.0',APP_BUILD='2026-12-30';
+const CHANGELOG=[
+  ['2.1.0','30 ธ.ค. 2569',['ตั้งชื่อเว็บ โรงเรียน ฝ่าย และงานได้ (ตั้งค่าระบบ → ทั่วไป) แสดงที่หัวเว็บของทุกคน','ระบบอัปเดตเวอร์ชัน: แสดงเวอร์ชัน มีอะไรใหม่ และแจ้งเมื่อมีเวอร์ชันใหม่ให้กดโหลด']],
+  ['2.0.0','30 ธ.ค. 2569',['หน้าภาพรวม ตรวจสอบทั้งโรงเรียน ค้นหากลาง หาห้อง/ครูว่าง','เมนูจัดตาราง: ตารางสอน ตารางเรียน ตารางห้องเชื่อมกัน แตะวิชาจากไฟล์สำรวจแล้ววางในช่องสีเขียว แก้ไขแบบเรียลไทม์','ตั้งค่าระบบ: เงื่อนไขประจำ เงื่อนไขรายบุคคล ตำแหน่ง รายวิชาที่สอน ครูที่ปรึกษา','นำเข้าจากโปรแกรม TRWIN · การลบต้องยืนยัน 2 ครั้ง','พิมพ์แบบประกาศ A4 แนวตั้ง 2 ตาราง/หน้า ลายเซ็นสแกน ฟอนต์ TH SarabunIT๙ · หน้าครูหาตาราง · ธีมมินิมอล']],
+  ['1.5.0','ธ.ค. 2569',['ดึงตารางทั้งโรงเรียนจากฐานข้อมูล แยกตามกลุ่มสาระ','เทียบภาระงานตามคำสั่ง · ครูที่ปรึกษา · สำรวจรายวิชาออนไลน์ ร่างคำสั่ง Word','ฉบับสแกนลงนาม ธ.ค. 2569']],
+  ['1.0.0','ต.ค. 2569',['ตารางครู ตารางเรียน ตารางห้อง ลากย้าย/สลับคาบ ครูร่วมสอน','สอนแทน แลกคาบ สรุปภาระงาน พิมพ์ Excel จัดตารางอัตโนมัติ บันทึกออนไลน์']]];
+document.body.insertAdjacentHTML('beforeend',`<dialog id="dlgVer"><div class="dlg"><div class="dlg-head"><div><h3>มีอะไรใหม่</h3><div class="sub" id="verSub"></div></div><button type="button" class="x" data-ver="close" aria-label="ปิด">×</button></div><div id="verBody"></div></div></dialog>
+<div class="upbar" id="upBar" hidden><span>มีเวอร์ชันใหม่ของระบบ <b id="upVer"></b></span><button class="btn sm" id="upGo">โหลดเวอร์ชันใหม่</button><button class="btn sm ghost" id="upLater">ภายหลัง</button></div>`);
+function verBody(){return CHANGELOG.map(([v,d,xs],i)=>`<div class="verrow${i===0?' cur':''}"><b>เวอร์ชัน ${v}</b> <span class="note">${d}${i===0?' · ใช้อยู่':''}</span><ul>${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');}
+function openVer(){$('#verSub').textContent=`${settings().appName} · เวอร์ชัน ${APP_VERSION}`;$('#verBody').innerHTML=verBody();$('#dlgVer').showModal();}
+$('#dlgVer').addEventListener('click',e=>{if(e.target.closest('[data-ver="close"]'))$('#dlgVer').close();});
+$('#verChip').onclick=openVer;
+/* header texts follow the shared settings */
+AFTER.push(()=>{const S=settings(),dep=[S.division,S.work].filter(Boolean).join(' · ');
+  const set=(id,v)=>{const el=document.getElementById(id);if(el&&el.textContent!==v)el.textContent=v;};
+  set('brandName',S.appName);set('brandSchool',S.school);set('brandDept',dep);set('heroName',S.appName);set('heroSub',[S.school,dep].filter(Boolean).join(' · '));
+  set('verChip',`เวอร์ชัน ${APP_VERSION} · มีอะไรใหม่`);const t=`${S.appName} · ${S.school}`;if(document.title!==t)document.title=t;});
+/* tell people once after an update */
+setTimeout(()=>{let seen='';try{seen=localStorage.getItem('wr-ver')||'';localStorage.setItem('wr-ver',APP_VERSION);}catch(e){}
+  if(seen&&seen!==APP_VERSION)toast(`อัปเดตเป็นเวอร์ชัน ${APP_VERSION} แล้ว · กด "มีอะไรใหม่" ที่แถบซ้ายเพื่อดูรายละเอียด`);},1800);
+/* check for a newer version on the site (version.json is published with every update) */
+let upSkip='';
+async function checkUpdate(){if(IS_ARTIFACT||location.protocol==='file:')return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  if(j.version&&j.version!==APP_VERSION&&j.version!==upSkip){$('#upVer').textContent=j.version+(j.note?' · '+j.note:'');$('#upBar').hidden=false;}}catch(e){}}
+$('#upGo').onclick=()=>{if(window.CL&&CL.dirty){toast('กำลังบันทึกข้อมูล รอสักครู่แล้วกดอีกครั้ง');return;}location.replace(location.pathname+'?v='+Date.now()+location.hash);};
+$('#upLater').onclick=()=>{upSkip=$('#upVer').textContent.split(' ')[0];$('#upBar').hidden=true;};
+setTimeout(checkUpdate,4000);setInterval(checkUpdate,5*60*1000);window.addEventListener('focus',()=>checkUpdate());

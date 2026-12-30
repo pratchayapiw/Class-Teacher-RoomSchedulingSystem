@@ -1,6 +1,6 @@
 /* ---------- ตั้งค่าระบบ: one place for school info, standing rules, personal conditions, positions and data files ---------- */
 const STABS=[['general','ทั่วไป'],['rules','เงื่อนไขประจำ'],['person','เงื่อนไขรายบุคคล'],['positions','ตำแหน่ง'],['req','รายวิชาที่สอน (ไฟล์สำรวจ)'],['adv','ครูที่ปรึกษา']];
-const inTab=k=>(V.view==='setup'&&(V.stab||'general')===k)||(V.view==='data'&&V.dtab===k);
+const inTab=k=>(V.view==='setup'&&(V.sx||'general')===k)||(V.view==='data'&&V.dtab===k);
 function personHTML(){if(!TU(V.pt))V.pt=V.t||tSorted()[0]?.uid;const t=TU(V.pt);if(!t)return'';const c=tcon(t.uid),off=new Set(c.off||[]);
   let g=`<table class="pgrid"><thead><tr><th></th>${TIMES.map((x,i)=>`<th>${i+1}<span>${x}</span></th>`).join('')}</tr></thead><tbody>`;
   for(let d=0;d<5;d++){g+=`<tr><th>${DAYS[d]}</th>`;for(let p=0;p<NP;p++){const i=d*NP+p,ru=appRule('teacher',t.uid,d,p);g+=`<td><button data-poff="${i}" aria-pressed="${off.has(i)}" title="${ru?'กิจกรรมประจำ: '+esc(ru):''}">${off.has(i)?'ไม่สะดวก':ru?esc(ru):''}</button></td>`;}g+='</tr>';}
@@ -22,15 +22,15 @@ function reqHTML(){const R=reqData(),T=Object.entries(R.t||{}),n=T.reduce((a,[,x
 function advHTML(){const A=typeof CLASS_ADVISORS!=='undefined'?CLASS_ADVISORS:{};const ks=Object.keys(A).sort(sortCls);
   return`<div class="sheet"><div class="sheet-head"><div><h2>ครูที่ปรึกษา</h2><div class="meta">จากไฟล์ View_xClassAdvisor.xls · ใช้กับเงื่อนไขประจำที่ติ๊ก "ครูที่ปรึกษาระดับนั้น" (เช่น บำเพ็ญประโยชน์) และแสดงในตารางเรียน</div></div></div>
     <div class="advgrid">${ks.map(c=>`<div><b>ม.${esc(c)}</b><span>${A[c].map(a=>{const t=a.id&&TU('t'+a.id);return esc(t?tShort(t):'ครู'+a.n+' (ไม่พบในระบบ)');}).join(', ')}</span></div>`).join('')}</div></div>`;}
-function setupHTML(){const k=V.stab||'general';
+function setupHTML(){const k=V.sx||'general';
   if(k==='general')return settingsHTML()+`<div class="sheet"><div class="sheet-head"><div><h2>ค่ากลางการจัดตาราง</h2><div class="meta">พักกลางวันตั้งได้ที่แท็บ "เงื่อนไขประจำ"</div></div></div>
     <div class="row"><div class="field"><label for="sgMax">ครูสอนไม่เกิน (คาบ/วัน)</label><select class="sel" id="sgMax">${[4,5,6,7,8].map(n=>`<option ${settings().maxDay===n?'selected':''}>${n}</option>`).join('')}</select></div>
     <div class="field"><label for="sgCon">สอนติดกันไม่เกิน (คาบ)</label><select class="sel" id="sgCon">${[2,3,4,5,6].map(n=>`<option ${settings().maxConsec===n?'selected':''}>${n}</option>`).join('')}</select></div></div></div>`;
   if(k==='rules')return rulesHTML();if(k==='person')return personHTML();if(k==='positions')return positionsHTML();if(k==='req')return reqHTML();if(k==='adv')return advHTML();return'';}
-{const _rp=renderPicker;renderPicker=function(){if(V.view!=='setup')return _rp();$('#picker').innerHTML='<div class="subtabs">'+STABS.map(([k,l])=>`<button class="chip" data-stab="${k}" aria-pressed="${k===(V.stab||'general')}">${l}</button>`).join('')+'</div>';};}
+{const _rp=renderPicker;renderPicker=function(){if(V.view!=='setup')return _rp();$('#picker').innerHTML='<div class="subtabs">'+STABS.map(([k,l])=>`<button class="chip" data-sx="${k}" aria-pressed="${k===(V.sx||'general')}">${l}</button>`).join('')+'</div>';};}
 {const _rv=renderView;renderView=function(){if(V.view!=='setup')return _rv();$('#view').innerHTML=setupHTML();};}
 TITLES.setup='ตั้งค่าระบบ';
-document.getElementById('picker').addEventListener('click',e=>{const b=e.target.closest('[data-stab]');if(!b)return;V.stab=b.dataset.stab;render();});
+document.getElementById('picker').addEventListener('click',e=>{const b=e.target.closest('[data-sx]');if(!b)return;V.sx=b.dataset.sx;render();});
 document.getElementById('view').addEventListener('click',e=>{if(!inTab('person'))return;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pt){V.pt=b.dataset.pt;return render();}
   if(b.dataset.poff!=null){const t=TU(V.pt),i=+b.dataset.poff;return mutate(()=>{const c=tcon(t.uid),s=new Set(c.off||[]);s.has(i)?s.delete(i):s.add(i);c.off=[...s].sort((a,b)=>a-b);return`${s.has(i)?'ตั้ง':'ยกเลิก'}ช่องไม่สะดวกของ${tShort(t)} วัน${DAYS[Math.floor(i/NP)]} คาบ ${i%NP+1}`;});}

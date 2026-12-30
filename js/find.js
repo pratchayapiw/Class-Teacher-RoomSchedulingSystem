@@ -45,6 +45,7 @@ async function load(){if(!window.supabase||!CFG.supabaseUrl)throw new Error('no 
     if(b.error||!b.data||!Array.isArray(b.data.data))throw new Error('no data');db=fromSchool(b.data.data);}
   db=finish(db);
   if(!db.teachers.some(t=>t.admin))db.lessons.forEach(L=>{if(L.type==='act'&&/ประชุม\s*(ผู้)?บริหาร/.test(L.act))L.tids.forEach(u=>{const t=db.teachers.find(x=>x.uid===u);if(t)t.admin=true;});});
+  {const st=db.settings||{},nm=st.appName||'ระบบจัดตารางสอน ตารางเรียน และตารางการใช้ห้อง',sc=st.school||'โรงเรียนวรราชาทินัดดามาตุวิทยา',dep=[st.division||'กลุ่มบริหารวิชาการ',st.work||'งานจัดตารางสอน'].join(' · ');const p=document.querySelector('.top p');if(p)p.textContent=`${sc} · ${dep}`;document.title=`ค้นหาตาราง · ${nm}`;}
   const advMap={};if(typeof CLASS_ADVISORS!=='undefined')Object.entries(CLASS_ADVISORS).forEach(([c,a])=>a.forEach(x=>{if(x.id)(advMap[x.id]??=new Set()).add(OFF.lvOf(c));}));
   const sn={};(db.subjects||[]).forEach(s=>{if(s.name)sn[s.code]=s.name;});
   M={teachers:db.teachers,lessons:db.lessons,classes:db.classes,rooms:db.rooms,school:(db.settings&&db.settings.school)||'โรงเรียนวรราชาทินัดดามาตุวิทยา',

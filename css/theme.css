@@ -225,3 +225,12 @@ details.cgrp li button:hover{background:var(--surface-2)}
 details.cgrp.red{border-left:4px solid #c0392b}details.cgrp.orange{border-left:4px solid #d9822b}details.cgrp.yellow{border-left:4px solid #c9a227}
 button.lnk{border:0;background:none;color:var(--accent);padding:0;text-decoration:underline;text-underline-offset:2px}
 @media screen and (min-width:1280px){.gsearch input{font-size:18px;padding:12px 14px 12px 44px}.htile b{font-size:40px}}
+.brand .bdept{display:block;font-size:12px;color:var(--accent);margin-top:2px}
+.brand b#brandName{font-size:15.5px;line-height:1.25}
+.hero .hsub{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.vchip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted);text-align:left;align-self:flex-start}
+.vchip:hover{border-color:var(--accent);color:var(--ink)}
+.verrow{border-top:1px solid var(--line);padding:10px 0}.verrow.cur b{color:var(--accent)}.verrow ul{margin:4px 0 0;padding-left:20px}
+.upbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:#1d1d1f;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.upbar .btn{background:#fff;color:#1d1d1f;border-color:#fff}.upbar .btn.ghost{background:transparent;color:#ddd;border-color:transparent}
+@media screen and (min-width:1280px){.brand b#brandName{font-size:17px}.brand .bdept{font-size:13.5px}.vchip{font-size:13.5px}}

@@ -37,5 +37,5 @@ document.addEventListener('click',e=>{if(!inTab('rules'))return;const b=e.target
   if(D.rmv)return rEdit(S=>{const i=+D.rmv;[S.rules[i-1],S.rules[i]]=[S.rules[i],S.rules[i-1]];return'เลื่อนลำดับแล้ว';});
   if(D.rdel){const i=+D.rdel,r=settings().rules[i];return askDel(`ลบเงื่อนไข "${r.label}" วัน${RDAYS[r.d]} คาบ ${psTxt(r.ps)}?`,'เงื่อนไขนี้จะไม่แสดงในตารางอีก',()=>rEdit(S=>{S.rules.splice(i,1);return'ลบเงื่อนไขแล้ว';}));}
   if(D.rreset)return askDel('คืนค่าเงื่อนไขเริ่มต้น?','เงื่อนไขที่แก้ไว้ทั้งหมดจะถูกแทนด้วยค่าเริ่มต้นของโรงเรียน',()=>rEdit(S=>{S.rules=JSON.parse(JSON.stringify(OFF.DEFAULT_RULES));return'คืนค่าเงื่อนไขเริ่มต้นแล้ว';}));
-  if(D.dtabGo){V.dtab=D.dtabGo;V.stab=D.dtabGo;return render();}
+  if(D.dtabGo){V.dtab=D.dtabGo;V.sx=D.dtabGo;return render();}
   if(D.adm){const t=TU(D.adm);if(t)mutate(()=>{settings().adminTouched=true;t.admin=!t.admin;return`${t.admin?'เพิ่ม':'เอา'}${tShort(t)}${t.admin?'เป็น':'ออกจาก'}ผู้บริหารแล้ว`;});}});

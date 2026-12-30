@@ -3,6 +3,7 @@ window.AFTER=window.AFTER||[];
 const IS_ARTIFACT=window.APP_ENV==='artifact';
 function settings(){const s=DB.settings||(DB.settings={});
   s.school??='โรงเรียนวรราชาทินัดดามาตุวิทยา'; s.group??='กลุ่มสาระการเรียนรู้ภาษาต่างประเทศ'; s.term??='ภาคเรียนที่ 2 ปีการศึกษา 2569';
+  s.appName??='ระบบจัดตารางสอน ตารางเรียน และตารางการใช้ห้อง'; s.division??='กลุ่มบริหารวิชาการ'; s.work??='งานจัดตารางสอน';
   s.head??=''; s.deputy??=''; s.director??='';
   s.lunch??={lower:3,upper:4}; s.maxDay??=6;
   if(!s.rules&&typeof OFF!=='undefined')s.rules=JSON.parse(JSON.stringify(OFF.DEFAULT_RULES));

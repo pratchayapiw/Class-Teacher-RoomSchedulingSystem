@@ -140,7 +140,7 @@ $('#dlgExp').addEventListener('click',e=>{const b=e.target.closest('button');if(
 
 /* --- settings (data tab) --- */
 function settingsHTML(){const S=settings(),f=(k,l,ph)=>`<div class="field"><label for="st_${k}">${l}</label><input id="st_${k}" data-set="${k}" value="${esc(S[k])}" placeholder="${esc(ph||'')}"></div>`;
-  return`<div class="sheet"><div class="sheet-head"><div><h2>ตั้งค่าเอกสาร</h2><div class="meta">ใช้เป็นหัวกระดาษและช่องลงนามเมื่อพิมพ์หรือดาวน์โหลด</div></div></div>
-    <div class="form-grid">${f('school','ชื่อโรงเรียน')}${f('group','กลุ่มสาระการเรียนรู้')}${f('term','ภาคเรียน / ปีการศึกษา')}${f('head','หัวหน้ากลุ่มสาระฯ','ชื่อ-นามสกุล')}${f('deputy','รองผู้อำนวยการกลุ่มบริหารวิชาการ','ชื่อ-นามสกุล')}${f('director','ผู้อำนวยการโรงเรียน','ชื่อ-นามสกุล')}</div></div>`;}
+  return`<div class="sheet"><div class="sheet-head"><div><h2>ข้อมูลระบบและเอกสาร</h2><div class="meta">ชื่อเว็บ โรงเรียน ฝ่าย และงาน แสดงที่หัวเว็บของทุกคน · ใช้เป็นหัวกระดาษและช่องลงนามเมื่อพิมพ์</div></div></div>
+    <div class="form-grid">${f('appName','ชื่อเว็บ / ชื่อระบบ')}${f('school','ชื่อโรงเรียน')}${f('division','ฝ่าย / กลุ่มบริหาร','เช่น กลุ่มบริหารวิชาการ')}${f('work','งาน','เช่น งานจัดตารางสอน')}${f('group','กลุ่มสาระการเรียนรู้')}${f('term','ภาคเรียน / ปีการศึกษา')}${f('head','หัวหน้ากลุ่มสาระฯ','ชื่อ-นามสกุล')}${f('deputy','รองผู้อำนวยการกลุ่มบริหารวิชาการ','ชื่อ-นามสกุล')}${f('director','ผู้อำนวยการโรงเรียน','ชื่อ-นามสกุล')}</div></div>`;}
 $('#view').addEventListener('change',e=>{const t=e.target;if(!t.dataset.set)return;const k=t.dataset.set,v=t.value.trim();if(settings()[k]===v)return;mutate(()=>{settings()[k]=v;return'บันทึกการตั้งค่าแล้ว';});});
 $('#view').addEventListener('click',e=>{if(e.target.closest('#bkDl'))downloadJSON();});
