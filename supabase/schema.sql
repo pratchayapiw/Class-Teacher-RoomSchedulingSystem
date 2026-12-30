@@ -106,3 +106,20 @@ exception when duplicate_object then null; end $$;
 
 -- ---------- เพิ่มผู้แก้ไข (แก้อีเมลแล้วรัน) ----------
 -- insert into public.editors (email, name) values ('teacher@example.com', 'ครูปรัชญา') on conflict do nothing;
+
+-- ---------- แบบสำรวจรายวิชาที่สอน (ภาคเรียนถัดไป) ----------
+create table if not exists public.subject_survey (
+  term text not null, teacher_code text not null, dept text,
+  data jsonb not null default '{}'::jsonb, status text not null default 'draft',
+  updated_at timestamptz not null default now(), updated_by_email text,
+  primary key (term, teacher_code)
+);
+alter table public.subject_survey enable row level security;
+drop policy if exists "survey read" on public.subject_survey;
+create policy "survey read" on public.subject_survey for select using (true);
+drop policy if exists "survey insert" on public.subject_survey;
+create policy "survey insert" on public.subject_survey for insert to authenticated with check (public.is_editor());
+drop policy if exists "survey update" on public.subject_survey;
+create policy "survey update" on public.subject_survey for update to authenticated using (public.is_editor()) with check (public.is_editor());
+drop policy if exists "survey delete" on public.subject_survey;
+create policy "survey delete" on public.subject_survey for delete to authenticated using (public.is_editor());

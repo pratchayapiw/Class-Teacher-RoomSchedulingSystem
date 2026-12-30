@@ -1,10 +1,12 @@
-const LS2='wr-ftt-2569-2-v2', LS1='wr-ftt-2569-2';
+const TERM_DEF=(window.APP_CONFIG||{}).termId||'2569-2';
+const TERM_SEL=(()=>{try{return localStorage.getItem('wr-term')||'';}catch(e){return'';}})()||TERM_DEF;
+const LS2='wr-ftt-'+TERM_SEL+'-v2', LS1='wr-ftt-2569-2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let DB=null, V={view:'teacher',t:'t0905',c:'',r:'',day:Math.min(4,Math.max(0,new Date().getDay()-1)),fd:0,fp:0,dtab:'teachers'};
 try{const r=localStorage.getItem(LS2); if(r){const o=JSON.parse(r); if(o.db&&Array.isArray(o.db.lessons))DB=o.db; if(o.v)Object.assign(V,o.v);}
-  else{const r1=localStorage.getItem(LS1); if(r1){const o=JSON.parse(r1); if(Array.isArray(o.teachers)&&o.teachers[0]?.slots)DB=fromTeacherSlots(o.teachers);}}}catch(e){}
-if(!DB)DB=seedDB();
+  else if(TERM_SEL===TERM_DEF){const r1=localStorage.getItem(LS1); if(r1){const o=JSON.parse(r1); if(Array.isArray(o.teachers)&&o.teachers[0]?.slots)DB=fromTeacherSlots(o.teachers);}}}catch(e){}
+if(!DB)DB=TERM_SEL===TERM_DEF?seedDB():finishDB({teachers:[],lessons:[]});
 let UNDO=[],REDO=[],IDX=null,C={list:[],flag:new Set()},MOVE=null,DRAG=null,IMP=null;
 function persist(){try{localStorage.setItem(LS2,JSON.stringify({db:DB,v:V}));}catch(e){}}
 
@@ -103,7 +105,7 @@ function gridTSV(title,filter,txt){
 }
 
 /* ---------- views ---------- */
-const TITLES={teacher:'ตารางสอนรายบุคคล',class:'ตารางเรียนรายชั้น',room:'ตารางการใช้ห้อง',day:'ภาพรวมรายวัน',load:'สรุปข้อมูล',sub:'สอนแทนและแลกคาบ',auto:'จัดตารางอัตโนมัติ',data:'จัดการข้อมูล'};
+const TITLES={teacher:'ตารางสอนรายบุคคล',class:'ตารางเรียนรายชั้น',room:'ตารางการใช้ห้อง',day:'ภาพรวมรายวัน',load:'สรุปข้อมูล',sub:'สอนแทนและแลกคาบ',survey:'สำรวจรายวิชาที่สอน',auto:'จัดตารางอัตโนมัติ',data:'จัดการข้อมูล'};
 function render(){
   buildIdx(); C=findConflicts(DB); persist();
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===V.view));
@@ -112,7 +114,7 @@ function render(){
   const b=$('#conflictBadge'),n=C.list.length; b.className='badge '+(n?'bad':'ok'); b.textContent=n?`พบคาบชน ${n} จุด`:'✓ ไม่มีคาบชน';
   $('#moveBanner').hidden=!MOVE; document.body.classList.toggle('moving-on',!!MOVE);
   if(MOVE){const L=LB(MOVE.lid);$('#moveText').textContent=L?`กำลังย้าย "${lLabel(L)}" — แตะช่องปลายทางในตาราง`:'';}
-  $('#btnNew').hidden=['data','load','sub','auto'].includes(V.view);
+  $('#btnNew').hidden=['data','load','sub','auto','survey'].includes(V.view);
   renderPicker(); renderView(); refreshLists(); (window.AFTER||[]).forEach(f=>f());
 }
 function renderPicker(){
@@ -128,6 +130,7 @@ function renderPicker(){
   else if(V.view==='day')pk.innerHTML='<div class="chips">'+DAYS.map((d,i)=>`<button class="chip" data-pick-d="${i}" aria-pressed="${i===V.day}">${d}</button>`).join('')+'</div>'+deptBar();
   else if(V.view==='sub')pk.innerHTML=subPickerHTML();
   else if(V.view==='load')pk.innerHTML=sumPickerHTML();
+  else if(V.view==='survey')pk.innerHTML=svPickerHTML();
   else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['school','ตารางโรงเรียน'],['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน'],['settings','ตั้งค่าเอกสาร']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'</div>';
   else pk.innerHTML='';
 }
@@ -156,6 +159,7 @@ function renderView(){
   else if(V.view==='load')m.innerHTML=sumPageHTML();
   else if(V.view==='sub')m.innerHTML=subHTML();
   else if(V.view==='auto')m.innerHTML=autoHTML();
+  else if(V.view==='survey')m.innerHTML=surveyHTML();
   else m.innerHTML=dataHTML();
 }
 function dayHTML(){const d=V.day;

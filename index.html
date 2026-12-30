@@ -12,7 +12,7 @@
 <body>
 <div class="app">
   <aside class="side">
-    <div class="brand"><small>ภาคเรียนที่ 2/2569</small><b>ตารางสอน ตารางเรียน ตารางการใช้ห้อง</b><span>โรงเรียนวรราชาทินัดดามาตุวิทยา</span></div>
+    <div class="brand"><small><select id="termSel" class="termsel" aria-label="ภาคเรียน"></select></small><b>ตารางสอน ตารางเรียน ตารางการใช้ห้อง</b><span>โรงเรียนวรราชาทินัดดามาตุวิทยา</span></div>
     <nav class="nav" id="nav">
       <button data-view="teacher">ตารางครู<small>Teacher</small></button>
       <button data-view="class">ตารางเรียน<small>Class</small></button>
@@ -20,6 +20,7 @@
       <button data-view="day">ภาพรวมรายวัน<small>Daily</small></button>
       <button data-view="load">สรุปข้อมูล<small>Summary</small></button>
       <button data-view="sub">สอนแทน / แลกคาบ<small>Cover</small></button>
+      <button data-view="survey">สำรวจรายวิชา<small>Survey</small></button>
       <button data-view="auto">จัดตารางอัตโนมัติ<small>Auto</small></button>
       <hr>
       <button data-view="data">จัดการข้อมูล<small>Data</small></button>
@@ -95,6 +96,7 @@
 <script src="js/cover.js"></script>
 <script src="js/auto.js"></script>
 <script src="js/export.js"></script>
+<script src="js/survey.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/boot.js"></script>
 </body>

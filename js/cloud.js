@@ -1,5 +1,5 @@
 /* ---------- Supabase sync, sign-in, version history ---------- */
-const CFG=window.APP_CONFIG||{},TERM=CFG.termId||'2569-2';
+const CFG=window.APP_CONFIG||{},TERM=TERM_SEL;
 let SB=null;
 const CL={on:false,user:null,editor:false,ver:0,dirty:false,saving:false,st:'local',msg:''};
 function canEdit(){return !CL.on||(!!CL.user&&CL.editor);}
@@ -30,7 +30,7 @@ async function setUser(u,quiet){CL.user=u;CL.editor=false;
 const stIdle=()=>!CL.user?'ro':!CL.editor?'noperm':CL.dirty?'pending':'saved';
 async function pull(remote){const {data,error}=await SB.from('timetables').select('data,version,updated_at,updated_by_email').eq('id',TERM).maybeSingle();
   if(error){setSt('error',error.message);return;}
-  if(!data){CL.ver=0;await loadSchoolInitial();setSt(stIdle());if(CL.editor){CL.dirty=true;save();}return;}
+  if(!data){CL.ver=0;if(TERM===TERM_DEF)await loadSchoolInitial();setSt(stIdle());if(CL.editor){CL.dirty=true;save();}return;}
   DB=finishDB(data.data);CL.ver=data.version;CL.dirty=false;CL.meta=data;UNDO=[];REDO=[];render();setSt(stIdle());
   if(!remote)checkSchoolNewer();
   if(remote)toast(`ตารางอัปเดตแล้ว${data.updated_by_email?' โดย '+data.updated_by_email:''}`);}
