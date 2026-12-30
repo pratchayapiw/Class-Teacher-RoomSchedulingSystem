@@ -331,3 +331,6 @@ table.pv{min-width:760px}
   .pgen{font-size:9pt}
   .pgen button,.pgen select,.pgen input{display:none}
 }
+
+.chips .lvl.wide{width:auto;min-width:120px}
+.deptbar{padding-bottom:6px;border-bottom:1px dashed var(--line)}

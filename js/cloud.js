@@ -30,8 +30,9 @@ async function setUser(u,quiet){CL.user=u;CL.editor=false;
 const stIdle=()=>!CL.user?'ro':!CL.editor?'noperm':CL.dirty?'pending':'saved';
 async function pull(remote){const {data,error}=await SB.from('timetables').select('data,version,updated_at,updated_by_email').eq('id',TERM).maybeSingle();
   if(error){setSt('error',error.message);return;}
-  if(!data){CL.ver=0;setSt(stIdle());if(CL.editor){CL.dirty=true;save();}return;}
+  if(!data){CL.ver=0;await loadSchoolInitial();setSt(stIdle());if(CL.editor){CL.dirty=true;save();}return;}
   DB=finishDB(data.data);CL.ver=data.version;CL.dirty=false;CL.meta=data;UNDO=[];REDO=[];render();setSt(stIdle());
+  if(!remote)checkSchoolNewer();
   if(remote)toast(`ตารางอัปเดตแล้ว${data.updated_by_email?' โดย '+data.updated_by_email:''}`);}
 let saveT=null;
 function onDBChange(){if(!CL.on||!canEdit())return;CL.dirty=true;setSt('pending');clearTimeout(saveT);saveT=setTimeout(save,700);}

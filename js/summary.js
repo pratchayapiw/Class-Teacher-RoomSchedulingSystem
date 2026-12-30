@@ -52,18 +52,18 @@ function sumTSV(ctx,key){ctx=ctx||V.view;key=key||(ctx==='teacher'?V.t:ctx==='cl
 
 /* --- summary page --- */
 V.sumtab=V.sumtab||'teachers';
-function sumPickerHTML(){return'<div class="subtabs">'+[['teachers','รายคน'],['classes','รายชั้น'],['rooms','รายห้อง']].map(([k,l])=>`<button class="chip" data-sumtab="${k}" aria-pressed="${k===V.sumtab}">${l}</button>`).join('')+'</div>';}
+function sumPickerHTML(){return'<div class="subtabs">'+[['teachers','รายคน'],['classes','รายชั้น'],['rooms','รายห้อง']].map(([k,l])=>`<button class="chip" data-sumtab="${k}" aria-pressed="${k===V.sumtab}">${l}</button>`).join('')+'</div>'+(V.sumtab==='teachers'?deptBar():'');}
 function sumTable(){const eng=ENGT();
   if(V.sumtab==='classes'){const rows=DB.classes.map(c=>({c,s:summarize(DB.lessons.filter(L=>inClass(L,c.id)))})).sort((a,b)=>sortCls(a.c.id,b.c.id));
-    return{title:'สรุปรายชั้น',meta:'คาบเรียนของกลุ่มสาระฯ ต่อสัปดาห์ · ค้นคว้าอิสระนับจากกิจกรรมที่ระบุชั้น',
+    return{title:'สรุปรายชั้น',meta:'คาบเรียนต่อสัปดาห์ · ค้นคว้าอิสระนับจากกิจกรรมที่ระบุชั้น',
       head:['ชั้น','ห้องประจำ','คาบเรียน','ค้นคว้า',...eng.map(e=>'มี '+engShort(e)),'จำนวนวิชา'],num:[2,3,...eng.map((_,i)=>4+i),4+eng.length],
       rows:rows.map(({c,s})=>({open:`data-open-c="${esc(c.id)}"`,cells:[c.id,c.room||'–',s.teach,s.is,...eng.map(e=>s.eng[e.uid]||0),new Set(Object.values(s.bySubj).map(g=>g.code)).size]})),sum:[2,3,...eng.map((_,i)=>4+i)]};}
   if(V.sumtab==='rooms'){const rows=DB.rooms.map(r=>({r,s:summarize(DB.lessons.filter(L=>L.type==='subj'&&L.room===r.id))})).sort((a,b)=>numSort(a.r.id,b.r.id));
-    return{title:'สรุปการใช้ห้อง',meta:`คาบที่กลุ่มสาระฯ ใช้ห้อง จาก ${NP*5} คาบต่อสัปดาห์`,
+    return{title:'สรุปการใช้ห้อง',meta:`คาบที่ใช้ห้อง จาก ${NP*5} คาบต่อสัปดาห์`,
       head:['ห้อง','หมายเหตุ','คาบที่ใช้','% การใช้','ชั้นที่ใช้',...eng.map(e=>'มี '+engShort(e))],num:[2,3,4,...eng.map((_,i)=>5+i)],
       rows:rows.map(({r,s})=>({open:`data-open-r="${esc(r.id)}"`,cells:[r.id,r.note||'',s.slots.size,Math.round(s.slots.size/(NP*5)*100)+'%',[...s.cls].sort(sortCls).join(', '),...eng.map(e=>s.eng[e.uid]||0)]})),sum:[2,...eng.map((_,i)=>5+i)]};}
-  const rows=tSorted().map(t=>({t,s:summarize(DB.lessons.filter(L=>L.tids.includes(t.uid)),t.uid)}));
-  return{title:'สรุปรายคน',meta:'ต่อสัปดาห์ ไม่รวมโฮมรูมและ PLC · คาบสอนร่วมนับให้ครูทุกคนในคาบ · แถว ENG แสดงคาบที่สอนร่วมกับครูไทย (ไม่นับซ้ำในแถวรวม)',
+  const rows=tView().map(t=>({t,s:summarize(DB.lessons.filter(L=>L.tids.includes(t.uid)),t.uid)}));
+  return{title:V.dept?'สรุปรายคน · '+V.dept:'สรุปรายคน',meta:'ต่อสัปดาห์ ไม่รวมโฮมรูมและ PLC · คาบสอนร่วมนับให้ครูทุกคนในคาบ · แถว ENG แสดงคาบที่สอนร่วมกับครูไทย (ไม่นับซ้ำในแถวรวม)',
     head:['รหัส','ชื่อ-นามสกุล','คาบสอน','กิจกรรม','ค้นคว้า',...eng.map(e=>'ร่วม '+engShort(e)),'รวม'],num:[2,3,4,...eng.map((_,i)=>5+i),5+eng.length],
     rows:rows.map(({t,s})=>({skip:isNativeT(t.uid)?eng.map((_,i)=>5+i):[],open:`data-open-t="${t.uid}"`,cells:[t.code,t.name,s.teach,s.act,s.is,...eng.map(e=>e.uid===t.uid?s.co:(s.eng[e.uid]||0)),s.teach+s.act+s.is]})),
     sum:[2,3,4,...eng.map((_,i)=>5+i),5+eng.length]};}

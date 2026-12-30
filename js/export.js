@@ -32,7 +32,7 @@ function itemsFor(scope){
   return[];}
 
 /* --- print --- */
-function pageHead(title){const S=settings();return`<header class="ph"><div class="ph-l"><b>${esc(S.school)}</b><span>${esc(S.group)}</span></div><div class="ph-t">${esc(title)}</div><div class="ph-r">${esc(S.term)}</div></header>`;}
+function pageHead(title,group){const S=settings();return`<header class="ph"><div class="ph-l"><b>${esc(S.school)}</b><span>${esc(group||S.group)}</span></div><div class="ph-t">${esc(title)}</div><div class="ph-r">${esc(S.term)}</div></header>`;}
 function signBlock(roles){return`<div class="psig">${roles.map(([role,name])=>`<div><div class="ln">ลงชื่อ ....................................................</div><div>( ${esc(name||'....................................................')} )</div><div class="rl">${esc(role)}</div></div>`).join('')}</div>`;}
 function pageHTML(it,opt){const S=settings(),f=itemFilter(it);
   let g=`<table class="pg"><thead><tr><th class="c0">วัน</th><th class="ch">โฮมรูม<small>08.20–08.50</small></th>${TIMES.map((t,i)=>`<th>คาบ ${i+1}<small>${t}</small></th>`).join('')}<th class="ch">คาบ 9<small>15.30–16.20</small></th></tr></thead><tbody>`;
@@ -47,7 +47,8 @@ function pageHTML(it,opt){const S=settings(),f=itemFilter(it);
       ${rows.length?`<table class="pt2"><tr><th>รหัสวิชา</th><th>รายวิชา</th><th>${it.ctx==='class'?'ครูผู้สอน':'ชั้น'}</th><th>${it.ctx==='room'?'ครูผู้สอน':'ห้อง'}</th><th>คาบ</th></tr>${rows.map(r=>`<tr><td>${esc(codeLabel(r.code))}</td><td>${esc(subjTitle(r.code))}</td><td>${esc(it.ctx==='class'?[...r.tids].map(u=>tShort(TU(u))).join(' + '):r.cls)}</td><td>${esc(it.ctx==='room'?[...r.tids].map(u=>tShort(TU(u))).join(' + '):[...r.rooms].join(', '))}</td><td>${r.n}</td></tr>`).join('')}</table>`:''}</div>`;}
   const roles=[];if(it.ctx==='teacher')roles.push(['ครูผู้สอน',TU(it.key).name]);
   roles.push(['หัวหน้ากลุ่มสาระฯ',S.head],['รองผู้อำนวยการกลุ่มบริหารวิชาการ',S.deputy],['ผู้อำนวยการ'+S.school,S.director]);
-  return pageHead(itemTitle(it))+g+sum+(opt.sig?signBlock(roles):'');}
+  const tg=it.ctx==='teacher'&&tDept(TU(it.key))?'กลุ่มสาระการเรียนรู้'+tDept(TU(it.key)).replace(/ฯ$/,''):'';
+  return pageHead(itemTitle(it),tg)+g+sum+(opt.sig?signBlock(roles):'');}
 function summaryPages(){const keep=V.sumtab,out=[];
   ['teachers','classes','rooms'].forEach(k=>{V.sumtab=k;const T=sumTable(),tot=T.head.map((_,i)=>T.sum.includes(i)?T.rows.reduce((a,r)=>a+((r.skip||[]).includes(i)?0:(+r.cells[i]||0)),0):'');tot[0]='รวม';
     out.push(pageHead(T.title)+`<table class="pt2 wide"><tr>${T.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${T.rows.map(r=>`<tr>${r.cells.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}<tr class="tot">${tot.map(c=>`<td>${esc(c)}</td>`).join('')}</tr></table>`);});

@@ -118,16 +118,17 @@ function render(){
 function renderPicker(){
   const pk=$('#picker');
   if(V.view==='teacher'){if(!TU(V.t))V.t=tSorted()[0]?.uid||'';
-    pk.innerHTML='<div class="chips">'+tSorted().map(t=>`<button class="chip" data-pick-t="${t.uid}" aria-pressed="${t.uid===V.t}"><span class="code">${esc(t.code)}</span>${esc(tShort(t))}</button>`).join('')+'</div>';}
+    if(V.dept===undefined)V.dept=tDept(TU(V.t));
+    pk.innerHTML=deptBar()+teacherChipsByDept('data-pick-t',u=>u===V.t);}
   else if(V.view==='class'){const cs=DB.classes.map(c=>c.id).sort(sortCls);if(!cs.includes(V.c))V.c=cs[0]||'';
     const lv={};cs.forEach(c=>(lv[clsKey(c)[0]]??=[]).push(c));
     pk.innerHTML=Object.entries(lv).map(([l,a])=>`<div class="chips"><span class="lvl">${l<99?'ม.'+l:'อื่น ๆ'}</span>${a.map(c=>`<button class="chip" data-pick-c="${esc(c)}" aria-pressed="${c===V.c}">${esc(c)}</button>`).join('')}</div>`).join('');}
   else if(V.view==='room'){const rs=DB.rooms.map(r=>r.id).sort(numSort);if(!rs.includes(V.r))V.r=rs[0]||'';
     pk.innerHTML='<div class="chips">'+rs.map(r=>`<button class="chip" data-pick-r="${esc(r)}" aria-pressed="${r===V.r}">${esc(r)}</button>`).join('')+'</div>';}
-  else if(V.view==='day')pk.innerHTML='<div class="chips">'+DAYS.map((d,i)=>`<button class="chip" data-pick-d="${i}" aria-pressed="${i===V.day}">${d}</button>`).join('')+'</div>';
+  else if(V.view==='day')pk.innerHTML='<div class="chips">'+DAYS.map((d,i)=>`<button class="chip" data-pick-d="${i}" aria-pressed="${i===V.day}">${d}</button>`).join('')+'</div>'+deptBar();
   else if(V.view==='sub')pk.innerHTML=subPickerHTML();
   else if(V.view==='load')pk.innerHTML=sumPickerHTML();
-  else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน'],['settings','ตั้งค่าเอกสาร']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'</div>';
+  else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['school','ตารางโรงเรียน'],['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน'],['settings','ตั้งค่าเอกสาร']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'</div>';
   else pk.innerHTML='';
 }
 function countFor(filter){let n=0,a=0;DB.lessons.forEach(L=>{if(filter(L)){L.type==='act'?a++:n++;}});return{n,a};}
@@ -147,7 +148,7 @@ function renderView(){
     if(!key){m.innerHTML='<div class="sheet"><p class="note">ยังไม่มีข้อมูล เพิ่มได้ที่ "จัดการข้อมูล"</p></div>';return;}
     const f=viewFilter(),{n}=countFor(f),cl=isC?DB.classes.find(c=>c.id===key):null,rm=!isC?DB.rooms.find(r=>r.id===key):null;
     m.innerHTML=`<div class="sheet"><div class="sheet-head"><div><h2>${isC?'ชั้น ม.'+esc(key):'ห้อง '+esc(key)}</h2>
-      <div class="meta">${isC?'ห้องประจำ '+esc(cl?.room||'—'):esc(rm?.note||'')} · เฉพาะรายวิชาของกลุ่มสาระฯ</div></div>
+      <div class="meta">${isC?'ห้องประจำ '+esc(cl?.room||'—'):esc(rm?.note||'')}</div></div>
       <div class="row"><div class="stats"><span><b>${n}</b>คาบ/สัปดาห์</span></div><button class="btn sm" data-copy="grid">คัดลอกไปวางใน Excel</button></div></div>
       ${grid(f,isC?'class':'room')}${sumHTML(V.view,key)}
       <div class="note">ลากเพื่อย้ายหรือสลับคาบ · แตะช่องว่างเพื่อเพิ่มคาบให้${isC?'ชั้นนี้':'ห้องนี้'}</div></div>`;}
@@ -160,16 +161,16 @@ function renderView(){
 function dayHTML(){const d=V.day;
   let h=`<div class="sheet"><div class="sheet-head"><div><h2>วัน${DAYS[d]}</h2><div class="meta">ครูทุกคน × คาบ 1–8 · ลากคาบไปแถวครูคนอื่นเพื่อเปลี่ยนผู้สอน</div></div></div>
     <div class="tt-wrap"><table class="tt ov"><thead><tr><th class="corner">ครู</th>${TIMES.map((t,p)=>`<th>${p+1}<span>${t}</span></th>`).join('')}</tr></thead><tbody>`;
-  tSorted().forEach(t=>{h+=`<tr><th title="${esc(t.name)}"><span class="code">${esc(t.code)}</span>${esc(tShort(t))}</th>`;
+  tView().forEach(t=>{h+=`<tr><th title="${esc(t.name+(tDept(t)?' · '+tDept(t):''))}"><span class="code">${esc(t.code)}</span>${esc(tShort(t))}</th>`;
     for(let p=0;p<NP;p++){const Ls=IDX[d][p].filter(L=>L.tids.includes(t.uid));
       h+=`<td class="cell${Ls.length?'':' empty'}" data-d="${d}" data-p="${p}" data-row="${t.uid}" tabindex="0">${Ls.length?'<div class="stack">'+Ls.map(L=>chipHTML(L,'mini',t.uid)).join('')+'</div>':'<span class="plus">+</span>'}</td>`;}
     h+='</tr>';});
-  h+=`</tbody><tfoot><tr><th>ครูว่าง (คน)</th>${TIMES.map((_,p)=>`<td>${DB.teachers.filter(t=>!IDX[d][p].some(L=>L.tids.includes(t.uid))).length}</td>`).join('')}</tr></tfoot></table></div></div>`;
+  h+=`</tbody><tfoot><tr><th>ครูว่าง (คน)</th>${TIMES.map((_,p)=>`<td>${tView().filter(t=>!IDX[d][p].some(L=>L.tids.includes(t.uid))).length}</td>`).join('')}</tr></tfoot></table></div></div>`;
   const fd=V.fd,fp=V.fp,free=tSorted().filter(t=>!IDX[fd][fp].some(L=>L.tids.includes(t.uid))).map(t=>({t,n:IDX[fd].filter(Ls=>Ls.some(L=>L.tids.includes(t.uid))).length})).sort((a,b)=>a.n-b.n);
   h+=`<div class="sheet"><div class="sheet-head"><div><h2>หาครูสอนแทน</h2><div class="meta">ครูที่ว่างในคาบที่เลือก เรียงจากคนที่มีคาบน้อยที่สุดในวันนั้น · แตะชื่อเพื่อจัดคาบ</div></div></div>
     <div class="row"><label for="fDay">วัน</label><select class="sel" id="fDay">${DAYS.map((x,i)=>`<option value="${i}" ${i===fd?'selected':''}>${x}</option>`).join('')}</select>
     <label for="fPer">คาบ</label><select class="sel" id="fPer">${TIMES.map((x,i)=>`<option value="${i}" ${i===fp?'selected':''}>คาบ ${i+1} (${x})</option>`).join('')}</select></div>
-    <div class="free-list">${free.map(x=>`<button data-free="${x.t.uid}">${esc(tShort(x.t))}<small>${x.n} คาบในวัน${DAYS[fd]}</small></button>`).join('')||'<span class="note">ไม่มีครูว่างในคาบนี้</span>'}</div></div>`;
+    <div class="free-list">${free.map(x=>`<button data-free="${x.t.uid}">${esc(tShort(x.t))}<small>${tDept(x.t)?esc(tDept(x.t))+' · ':''}${x.n} คาบในวัน${DAYS[fd]}</small></button>`).join('')||'<span class="note">ไม่มีครูว่างในคาบนี้</span>'}</div></div>`;
   return h;}
 function loadHTML(){
   const rows=tSorted().map(t=>{const f=L=>L.tids.includes(t.uid),c=countFor(f);return{t,...c,co:DB.lessons.filter(L=>f(L)&&L.type==='subj'&&L.tids.length>1).length,days:[0,1,2,3,4].map(d=>IDX[d].filter(Ls=>Ls.some(L=>L.type==='subj'&&f(L))).length)};}).sort((a,b)=>b.n-a.n);
@@ -183,7 +184,7 @@ function loadHTML(){
 /* ---------- data management ---------- */
 const BULK={teachers:['รหัส ชื่อ-นามสกุล','0916 นางสาวสมใจ ใจดี\n0917 นายวิชัย รักเรียน'],subjects:['รหัสวิชา ชื่อวิชา','อ21104 ภาษาอังกฤษ 4\nอ22202 การอ่านภาษาอังกฤษ'],classes:['ชั้น ห้องประจำ','1/9 433\n2/9 449'],rooms:['ห้อง หมายเหตุ','450 ห้องปฏิบัติการทางภาษา\n451']};
 function dataHTML(){const k=V.dtab;
-  if(k==='import')return importHTML(); if(k==='backup')return backupHTML(); if(k==='settings')return settingsHTML();
+  if(k==='import')return importHTML(); if(k==='backup')return backupHTML(); if(k==='settings')return settingsHTML(); if(k==='school')return schoolHTML();
   let rows='',head='',title='';
   if(k==='teachers'){title='ครูผู้สอน';head='<th style="width:110px">รหัส</th><th>ชื่อ-นามสกุล</th><th class="num">คาบ</th><th></th>';
     rows=tSorted().map(t=>`<tr><td><input data-ent="t" data-key="${t.uid}" data-f="code" value="${esc(t.code)}" aria-label="รหัสครู"></td><td><input data-ent="t" data-key="${t.uid}" data-f="name" value="${esc(t.name)}" aria-label="ชื่อครู"></td><td class="num">${DB.lessons.filter(L=>L.tids.includes(t.uid)).length}</td><td class="act"><button class="btn sm" data-open-t="${t.uid}">ตาราง</button> <button class="btn sm danger" data-del="t" data-key="${t.uid}">ลบ</button></td></tr>`).join('');}
