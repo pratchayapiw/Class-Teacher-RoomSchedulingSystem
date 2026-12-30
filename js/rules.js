@@ -23,7 +23,7 @@ function rulesHTML(){const S=settings(),R=S.rules||[],popt=v=>Array.from({length
   <div class="sheet"><div class="sheet-head"><div><h2>ผู้บริหาร <span class="code">${adm.length} คน</span></h2><div class="meta">${adm.map(t=>esc(tShort(t))+' ('+esc(posOf(t))+')').join(' · ')||'ยังไม่มี'} · ตั้งค่าได้ที่แท็บ "ตำแหน่ง"</div></div><button class="btn sm" data-dtab-go="positions">ไปที่ตำแหน่ง ›</button></div></div>`;}
 {const _dh=dataHTML;dataHTML=function(){return V.dtab==='rules'?rulesHTML():_dh();};}
 const rEdit=fn=>mutate(()=>{const S=settings();S.rules=S.rules||[];return fn(S);});
-document.addEventListener('change',e=>{if(V.view!=='data'||V.dtab!=='rules')return;const t=e.target,tr=t.closest('tr[data-ri]');
+document.addEventListener('change',e=>{if(!inTab('rules'))return;const t=e.target,tr=t.closest('tr[data-ri]');
   if(t.id==='rlL')return rEdit(S=>{S.lunch={...S.lunch,lower:+t.value};return'บันทึกคาบพัก ม.ต้นแล้ว';});
   if(t.id==='rlU')return rEdit(S=>{S.lunch={...S.lunch,upper:+t.value};return'บันทึกคาบพัก ม.ปลายแล้ว';});
   if(!tr)return;const i=+tr.dataset.ri;
@@ -32,10 +32,10 @@ document.addEventListener('change',e=>{if(V.view!=='data'||V.dtab!=='rules')retu
   rEdit(S=>{const r=S.rules[i];
     if(f==='d')r.d=+t.value;else if(f==='ps'){const ps=psParse(t.value);if(!ps.length){toast('ใส่คาบเป็นตัวเลข เช่น 7 หรือ 1-2');return false;}r.ps=ps;}
     else if(f==='label'){if(!t.value.trim()){toast('ใส่ชื่อกิจกรรม');return false;}r.label=t.value.trim();}else r[f]=t.checked;return'บันทึกเงื่อนไขแล้ว';});});
-document.addEventListener('click',e=>{if(V.view!=='data'||V.dtab!=='rules')return;const b=e.target.closest('button');if(!b||!b.closest('#view'))return;const D=b.dataset;
+document.addEventListener('click',e=>{if(!inTab('rules'))return;const b=e.target.closest('button');if(!b||!b.closest('#view'))return;const D=b.dataset;
   if(D.radd)return rEdit(S=>{S.rules.push({id:'r'+Date.now().toString(36),d:0,ps:[7],label:'กิจกรรมใหม่',lv:[],cls:true});return'เพิ่มเงื่อนไขแล้ว';});
   if(D.rmv)return rEdit(S=>{const i=+D.rmv;[S.rules[i-1],S.rules[i]]=[S.rules[i],S.rules[i-1]];return'เลื่อนลำดับแล้ว';});
   if(D.rdel){const i=+D.rdel,r=settings().rules[i];return askDel(`ลบเงื่อนไข "${r.label}" วัน${RDAYS[r.d]} คาบ ${psTxt(r.ps)}?`,'เงื่อนไขนี้จะไม่แสดงในตารางอีก',()=>rEdit(S=>{S.rules.splice(i,1);return'ลบเงื่อนไขแล้ว';}));}
   if(D.rreset)return askDel('คืนค่าเงื่อนไขเริ่มต้น?','เงื่อนไขที่แก้ไว้ทั้งหมดจะถูกแทนด้วยค่าเริ่มต้นของโรงเรียน',()=>rEdit(S=>{S.rules=JSON.parse(JSON.stringify(OFF.DEFAULT_RULES));return'คืนค่าเงื่อนไขเริ่มต้นแล้ว';}));
-  if(D.dtabGo){V.dtab=D.dtabGo;return render();}
+  if(D.dtabGo){V.dtab=D.dtabGo;V.stab=D.dtabGo;return render();}
   if(D.adm){const t=TU(D.adm);if(t)mutate(()=>{settings().adminTouched=true;t.admin=!t.admin;return`${t.admin?'เพิ่ม':'เอา'}${tShort(t)}${t.admin?'เป็น':'ออกจาก'}ผู้บริหารแล้ว`;});}});

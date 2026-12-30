@@ -23,10 +23,10 @@ function planHTML(){const t=TU(V.t);if(!t)return'<div class="sheet"><p class="no
 {const _rv=renderView;renderView=function(){if(V.view!=='plan')return _rv();$('#view').innerHTML=planHTML();};}
 /* first tap on a lesson in the teacher grid links the class and room panes to it; a second tap edits it */
 document.getElementById('view').addEventListener('click',e=>{if(V.view!=='plan'||MOVE)return;
-  const b=e.target.closest('[data-plan-c],[data-plan-r]');if(b){if(b.dataset.planC)V.c=b.dataset.planC;else V.r=b.dataset.planR;render();return;}
+  const b=e.target.closest('[data-plan-c],[data-plan-r]');if(b){if(b.dataset.planC){V.c=b.dataset.planC;V.tray='class';}else{V.r=b.dataset.planR;V.tray='room';}V.place=null;render();return;}
   const chip=e.target.closest('[data-pane="teacher"] .lz');if(!chip)return;const L=LB(chip.dataset.lid);if(!L||L.type!=='subj')return;
   if((L.cls&&L.cls!==V.c)||(L.room&&L.room!==V.r)){e.stopImmediatePropagation();V.c=L.cls||V.c;V.r=L.room||V.r;V.hl=L.id;render();}},true);
-document.addEventListener('change',e=>{const s=e.target.closest('[data-plan-pick]');if(!s||!s.value)return;if(s.dataset.planPick==='c')V.c=s.value;else V.r=s.value;render();});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-plan-pick]');if(!s||!s.value)return;if(s.dataset.planPick==='c'){V.c=s.value;V.tray='class';}else{V.r=s.value;V.tray='room';}V.place=null;render();});
 /* hovering a lesson highlights the same lesson in the other grids */
 document.getElementById('view').addEventListener('mouseover',e=>{if(V.view!=='plan')return;const c=e.target.closest('.lz');const id=c&&c.dataset.lid;
   if(id===PLAN_HL)return;PLAN_HL=id;document.querySelectorAll('#view .lz.hl').forEach(x=>x.classList.remove('hl'));if(id)document.querySelectorAll(`#view .lz[data-lid="${id}"]`).forEach(x=>x.classList.add('hl'));});

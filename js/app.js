@@ -125,7 +125,7 @@ function render(){
   const b=$('#conflictBadge'),n=C.list.length; b.className='badge '+(n?'bad':'ok'); b.textContent=n?`พบคาบชน ${n} จุด`:'✓ ไม่มีคาบชน';
   $('#moveBanner').hidden=!MOVE; document.body.classList.toggle('moving-on',!!MOVE);
   if(MOVE){const L=LB(MOVE.lid);$('#moveText').textContent=L?`กำลังย้าย "${lLabel(L)}" — แตะช่องปลายทางในตาราง`:'';}
-  $('#btnNew').hidden=['data','load','sub','auto','survey','plan'].includes(V.view);
+  $('#btnNew').hidden=['data','load','sub','auto','survey','plan','setup'].includes(V.view);
   renderPicker(); renderView(); refreshLists(); (window.AFTER||[]).forEach(f=>f());
 }
 function renderPicker(){
@@ -142,7 +142,7 @@ function renderPicker(){
   else if(V.view==='sub')pk.innerHTML=subPickerHTML();
   else if(V.view==='load')pk.innerHTML=sumPickerHTML();
   else if(V.view==='survey')pk.innerHTML=svPickerHTML();
-  else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['school','ตารางโรงเรียน'],['rules','เงื่อนไขประจำ'],['positions','ตำแหน่ง'],['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน'],['settings','ตั้งค่าเอกสาร']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'<button class="chip" data-goview="survey">สำรวจรายวิชา / ลิงก์หัวหน้ากลุ่มสาระ ›</button></div>';
+  else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['school','ตารางโรงเรียน'],['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'<button class="chip" data-goview="setup">ตั้งค่าระบบ ›</button><button class="chip" data-goview="survey">สำรวจรายวิชา / ลิงก์หัวหน้ากลุ่มสาระ ›</button></div>';
   else pk.innerHTML='';
 }
 function countFor(filter){let n=0,a=0;DB.lessons.forEach(L=>{if(filter(L)){L.type==='act'?a++:n++;}});return{n,a};}
