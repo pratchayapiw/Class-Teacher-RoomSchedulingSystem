@@ -20,8 +20,7 @@ function rulesHTML(){const S=settings(),R=S.rules||[],popt=v=>Array.from({length
       <div class="note">คาบโฮมรูม (08.20–08.50) แสดงในตารางสอนและตารางเรียนทุกตาราง</div></div>
     <div class="tt-wrap" style="border:0"><table class="dt rules"><thead><tr><th>วัน</th><th>คาบ</th><th>กิจกรรม</th><th>ระดับชั้น</th><th>ในตารางเรียน</th><th>ครูที่ปรึกษา<br>ระดับนั้น</th><th>ผู้บริหาร</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="note">ยังไม่มีเงื่อนไข</td></tr>'}</tbody></table></div>
     <div class="row"><button class="btn primary sm" data-radd="1">+ เพิ่มเงื่อนไข</button><button class="btn sm ghost" data-rreset="1">คืนค่าเริ่มต้นของโรงเรียน</button></div></div>
-  <div class="sheet"><div class="sheet-head"><div><h2>ผู้บริหาร <span class="code">${adm.length} คน</span></h2><div class="meta">ครูที่เป็นผู้อำนวยการ รองผู้อำนวยการ หรือผู้ช่วยผู้อำนวยการ · ใช้กับเงื่อนไขที่ติ๊ก "ผู้บริหาร" เช่น ประชุมผู้บริหาร · แตะชื่อเพื่อเพิ่มหรือเอาออก</div></div></div>
-    ${teacherPickerHTML('data-adm',u=>!!(TU(u)||{}).admin)}</div>`;}
+  <div class="sheet"><div class="sheet-head"><div><h2>ผู้บริหาร <span class="code">${adm.length} คน</span></h2><div class="meta">${adm.map(t=>esc(tShort(t))+' ('+esc(posOf(t))+')').join(' · ')||'ยังไม่มี'} · ตั้งค่าได้ที่แท็บ "ตำแหน่ง"</div></div><button class="btn sm" data-dtab-go="positions">ไปที่ตำแหน่ง ›</button></div></div>`;}
 {const _dh=dataHTML;dataHTML=function(){return V.dtab==='rules'?rulesHTML():_dh();};}
 const rEdit=fn=>mutate(()=>{const S=settings();S.rules=S.rules||[];return fn(S);});
 document.addEventListener('change',e=>{if(V.view!=='data'||V.dtab!=='rules')return;const t=e.target,tr=t.closest('tr[data-ri]');
@@ -38,4 +37,5 @@ document.addEventListener('click',e=>{if(V.view!=='data'||V.dtab!=='rules')retur
   if(D.rmv)return rEdit(S=>{const i=+D.rmv;[S.rules[i-1],S.rules[i]]=[S.rules[i],S.rules[i-1]];return'เลื่อนลำดับแล้ว';});
   if(D.rdel){const i=+D.rdel,r=settings().rules[i];return askDel(`ลบเงื่อนไข "${r.label}" วัน${RDAYS[r.d]} คาบ ${psTxt(r.ps)}?`,'เงื่อนไขนี้จะไม่แสดงในตารางอีก',()=>rEdit(S=>{S.rules.splice(i,1);return'ลบเงื่อนไขแล้ว';}));}
   if(D.rreset)return askDel('คืนค่าเงื่อนไขเริ่มต้น?','เงื่อนไขที่แก้ไว้ทั้งหมดจะถูกแทนด้วยค่าเริ่มต้นของโรงเรียน',()=>rEdit(S=>{S.rules=JSON.parse(JSON.stringify(OFF.DEFAULT_RULES));return'คืนค่าเงื่อนไขเริ่มต้นแล้ว';}));
+  if(D.dtabGo){V.dtab=D.dtabGo;return render();}
   if(D.adm){const t=TU(D.adm);if(t)mutate(()=>{settings().adminTouched=true;t.admin=!t.admin;return`${t.admin?'เพิ่ม':'เอา'}${tShort(t)}${t.admin?'เป็น':'ออกจาก'}ผู้บริหารแล้ว`;});}});

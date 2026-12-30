@@ -54,10 +54,13 @@ function ensureCatalog(o){
   if(o.room&&!DB.rooms.some(r=>r.id===o.room))DB.rooms.push({id:o.room,note:''});
   if(o.cls&&!DB.classes.some(c=>c.id===o.cls))DB.classes.push({id:o.cls,room:o.room||''});
 }
+/* in the linked editor (จัดตาราง) each grid is a pane with its own view */
+let PANE=null;const VW=()=>PANE||V.view;
+['click','dragstart','dragover','drop','keydown'].forEach(ev=>document.getElementById('view').addEventListener(ev,e=>{const pn=e.target.closest&&e.target.closest('[data-pane]');PANE=pn?pn.dataset.pane:null;},true));
 function viewFilter(rowTid){
-  if(V.view==='teacher')return L=>L.tids.includes(V.t);
-  if(V.view==='class')return L=>inClass(L,V.c);
-  if(V.view==='room')return L=>L.type==='subj'&&L.room===V.r;
+  if(VW()==='teacher')return L=>L.tids.includes(V.t);
+  if(VW()==='class')return L=>inClass(L,V.c);
+  if(VW()==='room')return L=>L.type==='subj'&&L.room===V.r;
   if(V.view==='day'&&rowTid)return L=>L.tids.includes(rowTid);
   return null;
 }
@@ -112,7 +115,7 @@ function gridTSV(title,filter,txt){
 /* link to the signed scan of this timetable (find.html), when the current term has one */
 function signedLink(type,key){const S=typeof SIGNED_SETS!=='undefined'&&SIGNED_SETS[typeof TERM_SEL!=='undefined'?TERM_SEL:''];
   if(!S||!S[type]||!S[type][key])return'';return`<a class="btn sm signed" href="find.html#${type}/${encodeURIComponent(key)}" target="_blank" rel="noopener" title="${esc(S.edition)}">ฉบับลงนาม</a>`;}
-const TITLES={survey:'สำรวจรายวิชาที่สอน',teacher:'ตารางสอนรายบุคคล',class:'ตารางเรียนรายชั้น',room:'ตารางการใช้ห้อง',day:'ภาพรวมรายวัน',load:'สรุปข้อมูล',sub:'สอนแทนและแลกคาบ',auto:'จัดตารางอัตโนมัติ',data:'จัดการข้อมูล'};
+const TITLES={plan:'จัดตาราง (เชื่อมตารางสอน ตารางเรียน ตารางห้อง)',survey:'สำรวจรายวิชาที่สอน',teacher:'ตารางสอนรายบุคคล',class:'ตารางเรียนรายชั้น',room:'ตารางการใช้ห้อง',day:'ภาพรวมรายวัน',load:'สรุปข้อมูล',sub:'สอนแทนและแลกคาบ',auto:'จัดตารางอัตโนมัติ',data:'จัดการข้อมูล'};
 function render(){
   if(!TITLES[V.view])V.view='teacher';
   buildIdx(); C=findConflicts(DB); persist();
@@ -122,7 +125,7 @@ function render(){
   const b=$('#conflictBadge'),n=C.list.length; b.className='badge '+(n?'bad':'ok'); b.textContent=n?`พบคาบชน ${n} จุด`:'✓ ไม่มีคาบชน';
   $('#moveBanner').hidden=!MOVE; document.body.classList.toggle('moving-on',!!MOVE);
   if(MOVE){const L=LB(MOVE.lid);$('#moveText').textContent=L?`กำลังย้าย "${lLabel(L)}" — แตะช่องปลายทางในตาราง`:'';}
-  $('#btnNew').hidden=['data','load','sub','auto','survey'].includes(V.view);
+  $('#btnNew').hidden=['data','load','sub','auto','survey','plan'].includes(V.view);
   renderPicker(); renderView(); refreshLists(); (window.AFTER||[]).forEach(f=>f());
 }
 function renderPicker(){
@@ -139,7 +142,7 @@ function renderPicker(){
   else if(V.view==='sub')pk.innerHTML=subPickerHTML();
   else if(V.view==='load')pk.innerHTML=sumPickerHTML();
   else if(V.view==='survey')pk.innerHTML=svPickerHTML();
-  else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['school','ตารางโรงเรียน'],['rules','เงื่อนไขประจำ'],['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน'],['settings','ตั้งค่าเอกสาร']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'<button class="chip" data-goview="survey">สำรวจรายวิชา / ลิงก์หัวหน้ากลุ่มสาระ ›</button></div>';
+  else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['school','ตารางโรงเรียน'],['rules','เงื่อนไขประจำ'],['positions','ตำแหน่ง'],['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน'],['settings','ตั้งค่าเอกสาร']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'<button class="chip" data-goview="survey">สำรวจรายวิชา / ลิงก์หัวหน้ากลุ่มสาระ ›</button></div>';
   else pk.innerHTML='';
 }
 function countFor(filter){let n=0,a=0;DB.lessons.forEach(L=>{if(filter(L)){L.type==='act'?a++:n++;}});return{n,a};}
@@ -150,7 +153,7 @@ function renderView(){
     const subs=[...new Set(DB.lessons.filter(L=>f(L)&&L.type==='subj').map(L=>L.code))].sort();
     const used=new Set(DB.lessons.filter(f).map(L=>L.d+'|'+L.p)).size;
     m.innerHTML=`<div class="sheet"><div class="sheet-head"><div><h2><span class="code">${esc(t.code)}</span>${esc(t.name)}</h2>
-      <div class="meta">${tDept(t)?esc(tDept(t))+' · ':''}${advisedBy(t.code).length?'ครูที่ปรึกษา ม.'+esc(advisedBy(t.code).join(', ม.'))+' · ':''}รายวิชา: ${subs.map(esc).join(', ')||'—'}</div></div>
+      <div class="meta">${typeof posOf==='function'?esc(posOf(t))+' · ':''}${tDept(t)?esc(tDept(t))+' · ':''}${advisedBy(t.code).length?'ครูที่ปรึกษา ม.'+esc(advisedBy(t.code).join(', ม.'))+' · ':''}รายวิชา: ${subs.map(esc).join(', ')||'—'}</div></div>
       <div class="row"><div class="stats"><span><b>${n}</b>คาบสอน</span><span><b>${a}</b>กิจกรรม/ค้นคว้า</span></div>
       ${signedLink('teacher',t.code)}<button class="btn sm" data-copy="grid">คัดลอกไปวางใน Excel</button></div></div>
       ${grid(f,'teacher')}${sumHTML('teacher',t.uid)}
@@ -368,9 +371,9 @@ $('#btnUndo').onclick=undo;$('#btnRedo').onclick=redo;
 $('#moveCancel').onclick=()=>{MOVE=null;render();};
 $('#btnNew').onclick=()=>openEditor(newCtx(null,null,null));
 function newCtx(d,p,row){const o={slots:d==null?[]:[d+'|'+p]};
-  if(V.view==='teacher')o.tids=[V.t];
-  if(V.view==='class'){o.cls=V.c;o.room=DB.classes.find(c=>c.id===V.c)?.room||'';}
-  if(V.view==='room')o.room=V.r;
+  if(VW()==='teacher')o.tids=[V.t];
+  if(VW()==='class'){o.cls=V.c;o.room=DB.classes.find(c=>c.id===V.c)?.room||'';}
+  if(VW()==='room')o.room=V.r;
   if(row)o.tids=[row];
   return o;}
 $('#picker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;

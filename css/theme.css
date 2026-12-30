@@ -138,3 +138,25 @@ table.rules td.lvs label{display:inline-flex;align-items:center;gap:2px;margin-r
 table.rules td.ctr{text-align:center}
 table.rules input[type=checkbox]{width:18px;height:18px}
 table.rules input:not([type=checkbox]){border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);width:100%}
+/* จัดตาราง */
+.rtbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-size:15px}
+.rtbar .dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.rtbar .dot.live{background:#2f9e5b;box-shadow:0 0 0 4px rgba(47,158,91,.18);animation:pulse 2s infinite}
+.rtbar .dot.view{background:#c9a227}
+.rtbar span:not(.dot):not(.spacer){color:var(--muted)}
+.rtbar .spacer{flex:1}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(47,158,91,0)}}
+.sheet.planpane td.cell{height:84px}
+.sheet.planpane[data-pane="class"]{border-top:4px solid #3f7a5a}
+.sheet.planpane[data-pane="room"]{border-top:4px solid #3d6294}
+.sheet.planpane[data-pane="teacher"]{border-top:4px solid var(--accent)}
+.lz.hl{outline:3px solid #1d1d1f;outline-offset:1px;z-index:1}
+.sel.sm{padding:4px 8px;font-size:14px}
+table.dt.pos td{vertical-align:middle}
+table.dt.pos td.code{width:70px;color:var(--muted)}
+table.dt.pos select{min-width:220px}
+h3.dh{display:flex;align-items:center;gap:8px;font-size:16px;margin:14px 0 4px}
+h3.dh::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot)}
+@media screen and (min-width:1280px){.sheet.planpane td.cell{height:96px}}
+.qscope.compact .qg{display:none}
+.qscope.compact.searching .qg:not(.qnone){display:flex}

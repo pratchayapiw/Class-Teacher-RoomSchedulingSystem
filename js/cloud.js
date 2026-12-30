@@ -35,7 +35,7 @@ async function pull(remote){const {data,error}=await SB.from('timetables').selec
   if(!remote)checkSchoolNewer();
   if(remote)toast(`ตารางอัปเดตแล้ว${data.updated_by_email?' โดย '+data.updated_by_email:''}`);}
 let saveT=null;
-function onDBChange(){if(!CL.on||!canEdit())return;CL.dirty=true;setSt('pending');clearTimeout(saveT);saveT=setTimeout(save,700);}
+function onDBChange(){if(!CL.on||!canEdit())return;CL.dirty=true;setSt('pending');clearTimeout(saveT);saveT=setTimeout(save,400);}
 async function save(force){if(!CL.on||!CL.editor||CL.saving)return;
   if(!navigator.onLine){setSt('offline');return;}
   CL.saving=true;setSt('saving');
