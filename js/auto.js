@@ -27,6 +27,7 @@ function solve(job,seed){
   const run=(u,d,p,len)=>{const a=arr(T,u);let s=p,e=p+len-1;while(s>0&&a[d*NP+s-1])s--;while(e<NP-1&&a[d*NP+e+1])e++;return e-s+1;};
   function why(un,d,p){const r=un.r;
     for(let k=0;k<un.len;k++){const q=p+k;if(q>=NP)return'ช่วงเวลาไม่พอ';if(r.cls&&q===S.lunch[lvlOf(r.cls)])return'คาบพักกลางวัน';const i=d*NP+q;
+      if(typeof appRule==='function'){if(r.cls&&appRule('class',r.cls,d,q))return'กิจกรรมประจำของชั้น';for(const u of r.tids)if(appRule('teacher',u,d,q))return'ครูมีกิจกรรมประจำ';}
       for(const u of r.tids){if(arr(T,u)[i])return'ครูไม่ว่าง';if(off[u]&&off[u].has(i))return'ครูกำหนดว่าไม่ว่าง';}
       if(r.cls&&arr(C,r.cls)[i])return'ชั้นเรียนไม่ว่าง';if(r.room&&arr(Rm,r.room)[i])return'ห้องไม่ว่าง';}
     for(const u of r.tids){const md=tcon(u).maxDay||S.maxDay;if(tLoad(u,d)+un.len>md)return'เกินคาบสูงสุดต่อวัน';if(run(u,d,p,un.len)>S.maxConsec)return'สอนติดกันเกินกำหนด';}
@@ -155,7 +156,7 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(D.aum){AU.mode=D.aum;AU.res=null;return render();}
   if(D.auPt){AU.pt.has(D.auPt)?AU.pt.delete(D.auPt):AU.pt.add(D.auPt);b.setAttribute('aria-pressed',AU.pt.has(D.auPt));return;}
   if(D.auPv){AU.pv=D.auPv;return render();}
-  if(D.auPdel)return mutate(()=>{DB.pending=pend().filter(x=>x.id!==D.auPdel);return'ลบภาระงานแล้ว';});
+  if(D.auPdel){const id=D.auPdel;return askDel('ลบภาระงานนี้?','ภาระงานที่ยังไม่ลงตารางรายการนี้จะถูกลบ',()=>mutate(()=>{DB.pending=pend().filter(x=>x.id!==id);return'ลบภาระงานแล้ว';}));}
   if(D.auOff!==undefined){const i=+D.auOff;return mutate(()=>{const c=tcon(AU.ct),s=new Set(c.off);s.has(i)?s.delete(i):s.add(i);c.off=[...s].sort((a,b)=>a-b);});}
   const a=D.au;if(!a)return;
   if(a==='all'){tView().forEach(t=>AU.sel.add(t.uid));AU.res=null;return render();}

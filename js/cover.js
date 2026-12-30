@@ -168,9 +168,9 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(D.gosub){V.view='sub';V.stab='day';return render();}
   if(D.abp){if(D.abp==='all')AB.periods=null;else{const p=+D.abp,s=new Set(AB.periods||[]);s.has(p)?s.delete(p):s.add(p);AB.periods=s.size?[...s].sort((a,b)=>a-b):null;}return render();}
   if(D.sdelab){const a=DB.absences.find(x=>x.id===D.sdelab);if(!a)return;
-    return mutate(()=>{dropSubs(s=>s.date===a.date&&s.from===a.tid&&s.kind==='sub');DB.absences=DB.absences.filter(x=>x!==a);return`ยกเลิกการลาของ${nm(a.tid)}แล้ว`;});}
+    return askDel(`ยกเลิกการลาของ${nm(a.tid)}?`,'รายการสอนแทนของวันนั้นจะถูกลบด้วย',()=>mutate(()=>{dropSubs(s=>s.date===a.date&&s.from===a.tid&&s.kind==='sub');DB.absences=DB.absences.filter(x=>x!==a);return`ยกเลิกการลาของ${nm(a.tid)}แล้ว`;}));}
   if(D.sdel){const s=DB.subs.find(x=>x.id===D.sdel);if(!s)return;
-    return mutate(()=>{dropSubs(x=>x===s||((s.kind==='swap'||s.kind==='tswap')&&s.link&&x.kind===s.kind&&x.link===s.link));return`ลบรายการ${KIND[s.kind]}แล้ว`;});}
+    return askDel(`ลบรายการ${KIND[s.kind]}?`,'รายการนี้และรายการที่ผูกกันจะถูกลบ',()=>mutate(()=>{dropSubs(x=>x===s||((s.kind==='swap'||s.kind==='tswap')&&s.link&&x.kind===s.kind&&x.link===s.link));return`ลบรายการ${KIND[s.kind]}แล้ว`;}));}
   if(D.srp){const s=DB.subs.find(x=>x.id===D.srp);RP={id:s.id,date:s.date>=TODAY?shiftDay(s.date,1):schoolToday()};render();window.scrollTo({top:0,behavior:'smooth'});return;}
   if(D.sclear)return mutate(()=>{DB.subs.find(x=>x.id===D.sclear).owed=false;return'ยกเลิกการค้างตอบแทนแล้ว';});
   if(D.rpl){const o=DB.subs.find(x=>x.id===RP.id),L=LB(D.rpl),date=RP.date;RP=null;

@@ -126,3 +126,15 @@ body.svlink .hero b::after{content:" · แบบสำรวจรายวิ�
 .warn.ok{background:var(--ok-bg);color:var(--ok)}
 #pwForm .row{display:flex;flex-wrap:wrap;gap:8px}
 #pwForm input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}
+/* standing rules shown in empty cells */
+td.cell .rulez{margin:4px;border:1.5px dashed #b9b9b4;border-radius:6px;padding:8px 4px;color:#5f5f64;font-size:14px;font-weight:600;background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(0,0,0,.025) 7px 10px)}
+td.cell .rulez.lunchz{border-color:transparent;background:repeating-linear-gradient(135deg,var(--surface-2) 0 6px,transparent 6px 12px);color:var(--muted);font-weight:500}
+td.cell.empty:has(.rulez) .plus{line-height:24px}
+@media screen and (min-width:1280px){td.cell .rulez{font-size:16px}}
+.oc.rule{background:#f3f3f1!important;color:#444!important;border-left:3px dashed #999}
+table.rules td{vertical-align:middle}
+table.rules td.lvs{white-space:nowrap}
+table.rules td.lvs label{display:inline-flex;align-items:center;gap:2px;margin-right:8px;font-size:14px}
+table.rules td.ctr{text-align:center}
+table.rules input[type=checkbox]{width:18px;height:18px}
+table.rules input:not([type=checkbox]){border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);width:100%}

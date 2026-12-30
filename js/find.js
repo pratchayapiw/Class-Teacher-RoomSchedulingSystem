@@ -43,10 +43,13 @@ async function load(){if(!window.supabase||!CFG.supabaseUrl)throw new Error('no 
   if(!a.error&&a.data&&a.data.data&&Array.isArray(a.data.data.lessons)&&a.data.data.lessons.length)db=a.data.data;
   if(!db){const b=await sb.from('sub_timetable').select('data').eq('is_current',true).order('updated_at',{ascending:false}).limit(1).maybeSingle();
     if(b.error||!b.data||!Array.isArray(b.data.data))throw new Error('no data');db=fromSchool(b.data.data);}
-  db=finish(db);const sn={};(db.subjects||[]).forEach(s=>{if(s.name)sn[s.code]=s.name;});
+  db=finish(db);
+  if(!db.teachers.some(t=>t.admin))db.lessons.forEach(L=>{if(L.type==='act'&&/ประชุม\s*(ผู้)?บริหาร/.test(L.act))L.tids.forEach(u=>{const t=db.teachers.find(x=>x.uid===u);if(t)t.admin=true;});});
+  const advMap={};if(typeof CLASS_ADVISORS!=='undefined')Object.entries(CLASS_ADVISORS).forEach(([c,a])=>a.forEach(x=>{if(x.id)(advMap[x.id]??=new Set()).add(OFF.lvOf(c));}));
+  const sn={};(db.subjects||[]).forEach(s=>{if(s.name)sn[s.code]=s.name;});
   M={teachers:db.teachers,lessons:db.lessons,classes:db.classes,rooms:db.rooms,school:(db.settings&&db.settings.school)||'โรงเรียนวรราชาทินัดดามาตุวิทยา',
     term:`ภาคเรียนที่ ${tt}/${yy}`,lunch:(db.settings&&db.settings.lunch)||{lower:3,upper:4},NP,TIMES,kind,sig:true,
-    subjName:c=>c==='Ind.Study'?'Independent Study':(sn[c]||(typeof SUBJECT_NAMES!=='undefined'&&SUBJECT_NAMES[c])||''),share:OFF.shareMap(db.lessons)};}
+    subjName:c=>c==='Ind.Study'?'Independent Study':(sn[c]||(typeof SUBJECT_NAMES!=='undefined'&&SUBJECT_NAMES[c])||''),share:OFF.shareMap(db.lessons),rules:(db.settings&&db.settings.rules)||OFF.DEFAULT_RULES,advLv:t=>advMap[t.code]||new Set()};}
 
 const dOrd=d=>{const i=DEPT_ORDER.indexOf(d);return i<0?99:i;};
 function buildItems(){

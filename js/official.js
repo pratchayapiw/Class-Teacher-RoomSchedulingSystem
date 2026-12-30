@@ -14,6 +14,29 @@ const OFF=(()=>{
   function short(t){if(!t)return'?';const n=t.name.replace(/^ว่าที่\s*/,'').replace(/^(ร\.ต\.|ร\.ท\.|ร\.อ\.|ร้อยตรี|จ\.ส\.อ\.)\s*(หญิง)?/,'');
     return/^(นางสาว|นาย|นาง)/.test(n)?'ครู'+n.replace(/^(นางสาว|นาย|นาง)/,'').split(' ')[0]:n.split(' ')[0];}
   const TU=(M,u)=>M.teachers.find(t=>t.uid===u);
+  /* standing school rules (editable in จัดการข้อมูล → เงื่อนไขประจำ). d: 0=Mon … p: 0-based period.
+     lv: levels (1–6) · cls: show in those classes' timetables · adv: show for advisors of those levels · admin: show for admin teachers
+     the first rule that matches a slot wins, so put the more specific rule first */
+  const DEFAULT_RULES=[
+    {id:'r1',d:0,ps:[6],label:'จิตสาธารณะ',lv:[1],cls:true},
+    {id:'r2',d:2,ps:[6],label:'จิตสาธารณะ',lv:[2],cls:true},
+    {id:'r3',d:3,ps:[6],label:'จิตสาธารณะ',lv:[3],cls:true},
+    {id:'r4',d:0,ps:[7],label:'ซ่อมเสริม',lv:[1,2,3],cls:true},
+    {id:'r5',d:1,ps:[6],label:'ซ่อมเสริม',lv:[1,2,3],cls:true},
+    {id:'r6',d:2,ps:[7],label:'ซ่อมเสริม',lv:[1,2,3],cls:true},
+    {id:'r7',d:4,ps:[7],label:'ซ่อมเสริม',lv:[1,2,3],cls:true},
+    {id:'r8',d:3,ps:[7],label:'ลูกเสือ',lv:[1,2,3],cls:true},
+    {id:'r9',d:0,ps:[7],label:'บำเพ็ญประโยชน์',lv:[6],cls:true,adv:true},
+    {id:'r10',d:1,ps:[6],label:'บำเพ็ญประโยชน์',lv:[5],cls:true,adv:true},
+    {id:'r11',d:2,ps:[7],label:'บำเพ็ญประโยชน์',lv:[4],cls:true,adv:true},
+    {id:'r12',d:0,ps:[0,1],label:'ประชุมผู้บริหาร',lv:[],admin:true}];
+  const lvOf=c=>clsKey(c)[0];
+  /* label of the standing rule that applies to this timetable at (d,p), or '' */
+  function ruleAt(M,it,d,p){const R=M.rules||[];if(!R.length)return'';
+    if(it.ctx==='class'){const lv=lvOf(it.key);const r=R.find(r=>r.cls&&r.d===d&&(r.ps||[]).includes(p)&&(r.lv||[]).includes(lv));return r?r.label:'';}
+    if(it.ctx==='teacher'){const t=TU(M,it.key);if(!t)return'';const adv=M.advLv?M.advLv(t):new Set();
+      const r=R.find(r=>r.d===d&&(r.ps||[]).includes(p)&&((r.admin&&t.admin)||(r.adv&&(r.lv||[]).some(l=>adv.has(l)))));return r?r.label:'';}
+    return'';}
   /* split classes (4/5Chi + 4/5Jap, 5/6Math + 5/6Phy …): the smaller track only records its own subjects;
      every other period it studies with the main track, so it inherits those lessons */
   function shareMap(lessons){const cnt={},own={};
@@ -62,7 +85,8 @@ const OFF=(()=>{
       <tr class="tm"><th class="c0">เวลา</th><th>08.20-08.50</th>${M.TIMES.map(t=>`<th>${t.replace('–','-')}</th>`).join('')}${T?'<th>15.30-16.20</th>':''}</tr></thead><tbody>`;
     for(let d=0;d<5;d++){h+=`<tr><th class="c0">${DAYN[d]}</th><td class="hm">${it.ctx==='room'?'':'โฮมรูม'}</td>`;
       for(let p=0;p<NP;p++){const Ls=M.lessons.filter(L=>f(L)&&L.d===d&&L.p===p);
-        h+=Ls.length?`<td>${Ls.map(L=>`<div class="oc ${M.kind(L)}">${cell(M,it,L).map(x=>`<span>${e(x)}</span>`).join('')}</div>`).join('')}</td>`:`<td class="${p===lunchP?'lunch':''}">${p===lunchP?'พัก':''}</td>`;}
+        const ru=Ls.length||p===lunchP?'':ruleAt(M,it,d,p);
+        h+=Ls.length?`<td>${Ls.map(L=>`<div class="oc ${M.kind(L)}">${cell(M,it,L).map(x=>`<span>${e(x)}</span>`).join('')}</div>`).join('')}</td>`:ru?`<td><div class="oc k-act rule"><span>${e(ru)}</span></div></td>`:`<td class="${p===lunchP?'lunch':''}">${p===lunchP?'พัก':''}</td>`;}
       if(T)h+='<td class="hm">PLC</td>';h+='</tr>';}
     h+=`</tbody></table>${opt.sum===false?'':sumHTML(M,it)}${opt.sigline===false?'':sigHTML(M,opt)}</div>`;
     return h;}
@@ -73,5 +97,5 @@ const OFF=(()=>{
       if(b&&groupKey(M,a)===groupKey(M,b)){out.push(block(M,a,opt)+block(M,b,opt));i+=2;}
       else{out.push(block(M,a,opt));i++;}}
     return out;}
-  return{short,title,filter,summary,block,pages,sortCls,shareMap,inCls};
+  return{short,title,filter,summary,block,pages,sortCls,shareMap,inCls,ruleAt,DEFAULT_RULES,lvOf};
 })();

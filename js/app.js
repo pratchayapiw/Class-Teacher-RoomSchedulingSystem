@@ -33,7 +33,7 @@ const lLabel=L=>L.type==='act'?L.act:`${codeLabel(L.code)} ${L.cls}`;
 function clsKey(c){const m=String(c).match(/^(\d+)\/(\d+)(.*)$/);return m?[+m[1],+m[2],m[3]]:[99,99,String(c)];}
 const sortCls=(a,b)=>{const x=clsKey(a),y=clsKey(b);return x[0]-y[0]||x[1]-y[1]||x[2].localeCompare(y[2]);};
 const numSort=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
-function buildIdx(){if(typeof OFF!=='undefined')SHARE=OFF.shareMap(DB.lessons);IDX=Array.from({length:5},()=>Array.from({length:NP},()=>[]));DB.lessons.forEach(L=>{if(IDX[L.d]&&IDX[L.d][L.p])IDX[L.d][L.p].push(L);});}
+function buildIdx(){if(typeof RULEMEMO!=='undefined'){RULEMEMO={};RULEM=null;}if(typeof OFF!=='undefined')SHARE=OFF.shareMap(DB.lessons);IDX=Array.from({length:5},()=>Array.from({length:NP},()=>[]));DB.lessons.forEach(L=>{if(IDX[L.d]&&IDX[L.d][L.p])IDX[L.d][L.p].push(L);});}
 
 function toast(msg,undoable){document.querySelectorAll('.toast').forEach(x=>x.remove());
   const el=document.createElement('div');el.className='toast'+(undoable?'':' plain');el.innerHTML=`<span>${esc(msg)}</span>`;
@@ -94,7 +94,11 @@ function grid(filter,mode){
   h+='<th class="plc">9<span>15.30–16.20</span></th></tr></thead><tbody>';
   for(let d=0;d<5;d++){h+=`<tr><th class="day">${DAYS[d]}<small>${DAYS_EN[d]}</small></th><td class="hr">โฮมรูม</td>`;
     for(let p=0;p<NP;p++){const Ls=IDX[d][p].filter(filter);
-      h+=`<td class="cell${Ls.length?'':' empty'}" data-d="${d}" data-p="${p}" tabindex="0" aria-label="${DAYS[d]} คาบ ${p+1}">${Ls.length?'<div class="stack">'+Ls.map(L=>chipHTML(L,mode)).join('')+'</div>':'<span class="plus">+</span>'}</td>`;}
+      let fill='<span class="plus">+</span>';
+      if(!Ls.length&&(mode==='class'||mode==='teacher')&&typeof appRule==='function'){const key=mode==='class'?V.c:V.t,S=settings();
+        if(mode==='class'&&p===S.lunch[clsKey(key)[0]>=4?'upper':'lower'])fill='<div class="rulez lunchz">พัก</div><span class="plus">+</span>';
+        else{const ru=appRule(mode,key,d,p);if(ru)fill=`<div class="rulez" title="กิจกรรมประจำ (แก้ได้ที่ จัดการข้อมูล → เงื่อนไขประจำ)">${esc(ru)}</div><span class="plus">+</span>`;}}
+      h+=`<td class="cell${Ls.length?'':' empty'}" data-d="${d}" data-p="${p}" tabindex="0" aria-label="${DAYS[d]} คาบ ${p+1}">${Ls.length?'<div class="stack">'+Ls.map(L=>chipHTML(L,mode)).join('')+'</div>':fill}</td>`;}
     h+='<td class="plc">PLC</td></tr>';}
   return h+'</tbody></table></div>';
 }
@@ -135,7 +139,7 @@ function renderPicker(){
   else if(V.view==='sub')pk.innerHTML=subPickerHTML();
   else if(V.view==='load')pk.innerHTML=sumPickerHTML();
   else if(V.view==='survey')pk.innerHTML=svPickerHTML();
-  else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['school','ตารางโรงเรียน'],['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน'],['settings','ตั้งค่าเอกสาร']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'<button class="chip" data-goview="survey">สำรวจรายวิชา / ลิงก์หัวหน้ากลุ่มสาระ ›</button></div>';
+  else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['school','ตารางโรงเรียน'],['rules','เงื่อนไขประจำ'],['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน'],['settings','ตั้งค่าเอกสาร']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'<button class="chip" data-goview="survey">สำรวจรายวิชา / ลิงก์หัวหน้ากลุ่มสาระ ›</button></div>';
   else pk.innerHTML='';
 }
 function countFor(filter){let n=0,a=0;DB.lessons.forEach(L=>{if(filter(L)){L.type==='act'?a++:n++;}});return{n,a};}
@@ -260,14 +264,14 @@ function applyEdit(ent,key,f,val){val=val.trim();
 }
 function delEntity(ent,key){
   if(ent==='t'){const t=TU(key),n=DB.lessons.filter(L=>L.tids.includes(key)).length;
-    ask(`ลบ ${t.name}?`,`ครูคนนี้จะถูกนำออกจาก ${n} คาบ คาบที่ไม่มีครูเหลือจะถูกลบไปด้วย (เลิกทำได้)`,()=>mutate(()=>{
+    askDel(`ลบ ${t.name}?`,`ครูคนนี้จะถูกนำออกจาก ${n} คาบ คาบที่ไม่มีครูเหลือจะถูกลบไปด้วย (เลิกทำได้)`,()=>mutate(()=>{
       DB.lessons.forEach(L=>L.tids=L.tids.filter(x=>x!==key));DB.lessons=DB.lessons.filter(L=>L.tids.length);DB.subs=DB.subs.filter(s=>s.from!==key&&s.to!==key);DB.absences=DB.absences.filter(a=>a.tid!==key);DB.teachers=DB.teachers.filter(x=>x!==t);return'ลบครูแล้ว';}));}
   if(ent==='s'){const n=DB.lessons.filter(L=>L.code===key).length;
-    ask(`ลบรายวิชา ${key}?`,n?`คาบสอน ${n} คาบที่ใช้รหัสนี้จะถูกลบด้วย (เลิกทำได้)`:'รายวิชานี้ยังไม่ถูกใช้ในตาราง',()=>mutate(()=>{DB.lessons=DB.lessons.filter(L=>L.code!==key);DB.subjects=DB.subjects.filter(s=>s.code!==key);return'ลบรายวิชาแล้ว';}));}
+    askDel(`ลบรายวิชา ${key}?`,n?`คาบสอน ${n} คาบที่ใช้รหัสนี้จะถูกลบด้วย (เลิกทำได้)`:'รายวิชานี้ยังไม่ถูกใช้ในตาราง',()=>mutate(()=>{DB.lessons=DB.lessons.filter(L=>L.code!==key);DB.subjects=DB.subjects.filter(s=>s.code!==key);return'ลบรายวิชาแล้ว';}));}
   if(ent==='c'){const n=DB.lessons.filter(L=>L.cls===key).length;
-    ask(`ลบชั้น ${key}?`,n?`คาบเรียน ${n} คาบของชั้นนี้จะถูกลบด้วย (เลิกทำได้)`:'ชั้นนี้ยังไม่มีคาบเรียน',()=>mutate(()=>{DB.lessons=DB.lessons.filter(L=>L.cls!==key);DB.classes=DB.classes.filter(c=>c.id!==key);return'ลบชั้นแล้ว';}));}
+    askDel(`ลบชั้น ${key}?`,n?`คาบเรียน ${n} คาบของชั้นนี้จะถูกลบด้วย (เลิกทำได้)`:'ชั้นนี้ยังไม่มีคาบเรียน',()=>mutate(()=>{DB.lessons=DB.lessons.filter(L=>L.cls!==key);DB.classes=DB.classes.filter(c=>c.id!==key);return'ลบชั้นแล้ว';}));}
   if(ent==='r'){const n=DB.lessons.filter(L=>L.room===key).length;
-    ask(`ลบห้อง ${key}?`,n?`คาบ ${n} คาบที่ใช้ห้องนี้จะยังอยู่ แต่จะไม่มีห้องเรียนระบุ`:'ห้องนี้ยังไม่ถูกใช้',()=>mutate(()=>{DB.lessons.forEach(L=>{if(L.room===key)L.room='';});DB.classes.forEach(c=>{if(c.room===key)c.room='';});DB.rooms=DB.rooms.filter(r=>r.id!==key);return'ลบห้องแล้ว';}));}
+    askDel(`ลบห้อง ${key}?`,n?`คาบ ${n} คาบที่ใช้ห้องนี้จะยังอยู่ แต่จะไม่มีห้องเรียนระบุ`:'ห้องนี้ยังไม่ถูกใช้',()=>mutate(()=>{DB.lessons.forEach(L=>{if(L.room===key)L.room='';});DB.classes.forEach(c=>{if(c.room===key)c.room='';});DB.rooms=DB.rooms.filter(r=>r.id!==key);return'ลบห้องแล้ว';}));}
 }
 function bulkAdd(k){const lines=$('#bulkTa').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length){toast('วางข้อมูลก่อน บรรทัดละ 1 รายการ');return;}
   let add=0,skip=0;
@@ -342,12 +346,14 @@ $('#edForm').addEventListener('submit',e=>{e.preventDefault();const v=edVals(),e
   mutate(()=>{ensureCatalog(fields);
     if(id){const i=DB.lessons.findIndex(L=>L.id===id);DB.lessons[i]={id,...fields,tids,d:slots[0][0],p:slots[0][1]};return'บันทึกการแก้ไขแล้ว';}
     slots.forEach(([d,p])=>DB.lessons.push({id:uid(),...fields,tids,d,p}));return slots.length>1?`เพิ่ม ${slots.length} คาบแล้ว`:'เพิ่มคาบแล้ว';});});
-$('#edDel').onclick=()=>{const id=ED.id,L=LB(id);$('#dlgEd').close();mutate(()=>{DB.lessons=DB.lessons.filter(x=>x.id!==id);return`ลบ ${lLabel(L)} แล้ว`;});};
+$('#edDel').onclick=()=>{const id=ED.id,L=LB(id);$('#dlgEd').close();askDel(`ลบคาบ ${lLabel(L)}?`,`วัน${DAYS[L.d]} คาบ ${L.p+1}`,()=>mutate(()=>{DB.lessons=DB.lessons.filter(x=>x.id!==id);return`ลบ ${lLabel(L)} แล้ว`;}));};
 $('#edDup').onclick=()=>{const L=LB(ED.id),v=edVals();openEditor({dup:1,type:ED.type,...v,tids:[...ED.tids],slots:[]});};
 $('#edMove').onclick=()=>{MOVE={lid:ED.id,from:ED.row};$('#dlgEd').close();render();};
 
 /* ---------- confirm & conflicts ---------- */
-function ask(title,body,yes){$('#cTitle').textContent=title;$('#cBody').textContent=body;$('#cYes').onclick=()=>{$('#dlgConfirm').close();yes();};$('#dlgConfirm').showModal();}
+function ask(title,body,yes,yesText){$('#cTitle').textContent=title;$('#cBody').textContent=body;$('#cYes').textContent=yesText||'ยืนยัน';$('#cYes').onclick=()=>{$('#dlgConfirm').close();yes();};$('#dlgConfirm').showModal();}
+/* every delete asks twice */
+function askDel(title,body,yes){ask(title,body,()=>setTimeout(()=>ask('ยืนยันการลบอีกครั้ง',`${title.replace(/\?$/,'')} — ต้องการลบจริงหรือไม่ (กดเลิกทำ Ctrl+Z ได้ภายหลัง)`,yes,'ลบ'),60),'ลบ');}
 $('#cNo').onclick=()=>$('#dlgConfirm').close();
 const CT={teacher:'ครูสอนซ้อน',class:'ชั้นเรียนซ้อน',room:'ห้องถูกใช้ซ้อน'};
 $('#conflictBadge').onclick=()=>{

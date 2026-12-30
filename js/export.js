@@ -57,7 +57,10 @@ function pageHTML(it,opt){const S=settings(),f=itemFilter(it);
 function offTerm(){const [y,t]=String(typeof TERM_SEL!=='undefined'?TERM_SEL:'').split('-');return y&&t?`ภาคเรียนที่ ${t}/${y}`:settings().term;}
 function offModel(){const S=settings();
   return{teachers:DB.teachers,lessons:DB.lessons,classes:DB.classes,rooms:DB.rooms,school:S.school,term:offTerm(),lunch:S.lunch||{lower:3,upper:4},NP,TIMES,
-    subjName:c=>subjTitle(c)||'',kind,sig:true,share:SHARE};}
+    subjName:c=>subjTitle(c)||'',kind,sig:true,share:SHARE,rules:S.rules||[],advLv:t=>new Set(advisedBy(t.code).map(OFF.lvOf))};}
+/* standing rule (กิจกรรมประจำ) that applies to a class / teacher at (d,p) */
+var RULEMEMO={},RULEM=null;
+function appRule(ctx,key,d,p){const k=ctx+'|'+key+'|'+d+'|'+p;if(k in RULEMEMO)return RULEMEMO[k];if(!RULEM)RULEM=offModel();return RULEMEMO[k]=OFF.ruleAt(RULEM,{ctx,key},d,p);}
 function offPages(its,opt){return OFF.pages(offModel(),its,opt);}
 function summaryPages(){const keep=V.sumtab,out=[];
   ['teachers','classes','rooms'].forEach(k=>{V.sumtab=k;const T=sumTable(),tot=T.head.map((_,i)=>T.sum.includes(i)?T.rows.reduce((a,r)=>a+((r.skip||[]).includes(i)?0:(+r.cells[i]||0)),0):'');tot[0]='รวม';

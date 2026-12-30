@@ -189,7 +189,7 @@ function svBuildHTML(){const sent=Object.entries(SV.rows).filter(([c,d])=>c[0]!=
     <div class="row"><button class="btn primary" data-sv="build" ${sent.length&&!onNew?'':'disabled'}>สร้างตาราง ${esc(termShort(SVT))} และเปิดภาคเรียนใหม่</button>${onNew?'<span class="note">ตอนนี้เปิดภาคเรียนใหม่อยู่แล้ว ถ้าต้องการสร้างใหม่ ให้สลับกลับไปภาคเรียนปัจจุบันก่อน</span>':''}</div></div>`;}
 function svBuildDB(){const S=JSON.parse(JSON.stringify(settings()));S.term=termLabel(SVT);
   const teachers=[],pending=[],tcons={},lessons=[],byName={};
-  svTeachers().forEach(t=>{const d=SV.rows[t.code];if(!d)return;const u='t'+t.code;teachers.push({uid:u,code:t.code,name:d.name||t.name,dept:d.dept||t.dept});byName[(d.name||t.name)]=u;byName[tShort({name:d.name||t.name})]=u;if((d.req?.off||[]).length)tcons[u]={off:[...d.req.off],maxDay:null};});
+  svTeachers().forEach(t=>{const d=SV.rows[t.code];if(!d)return;const u='t'+t.code;teachers.push({uid:u,code:t.code,name:d.name||t.name,dept:d.dept||t.dept,...((DB.teachers.find(x=>x.code===t.code)||{}).admin?{admin:true}:{})});byName[(d.name||t.name)]=u;byName[tShort({name:d.name||t.name})]=u;if((d.req?.off||[]).length)tcons[u]={off:[...d.req.off],maxDay:null};});
   const findCo=s=>String(s||'').split(/[,/+]/).map(x=>x.trim()).filter(Boolean).map(x=>byName[x]||teachers.find(t=>t.name.includes(x.replace(/^ครู/,'')))?.uid).filter(Boolean);
   const pmap={};
   teachers.forEach(t=>{const d=SV.rows[t.code];(d.subj||[]).forEach(s=>{if(!s.code)return;parseCls(s.cls).forEach(c=>{const cls=resolveCls(c),k=s.code+'|'+cls;
@@ -198,7 +198,7 @@ function svBuildDB(){const S=JSON.parse(JSON.stringify(settings()));S.term=termL
       findCo(s.co).forEach(u=>{if(!P.tids.includes(u))P.tids.push(u);});if(P.n>0){pmap[k]=P;pending.push(P);}});});});
   const keep=/ชุมนุม|ลูกเสือ|ประชุม|PLC|บำเพ็ญ|สาธารณ/;
   DB.lessons.filter(L=>L.type==='act'&&keep.test(L.act)).forEach(L=>{const tids=L.tids.filter(u=>teachers.some(t=>t.uid===u));if(tids.length)lessons.push({...L,id:uid(),tids});});
-  const nd=finishDB({teachers,lessons,subjects:[],classes:JSON.parse(JSON.stringify(DB.classes)),rooms:JSON.parse(JSON.stringify(DB.rooms))});
+  const nd=finishDB({teachers,lessons,subjects:JSON.parse(JSON.stringify(DB.subjects)),classes:JSON.parse(JSON.stringify(DB.classes)),rooms:JSON.parse(JSON.stringify(DB.rooms))});
   nd.pending=pending;nd.tcons=tcons;nd.settings=S;nd.source={table:'subject_survey',term:SVT,imported_at:new Date().toISOString()};
   pending.forEach(p=>{if(!nd.subjects.some(s=>s.code===p.code))nd.subjects.push({code:p.code,name:(typeof SUBJECT_NAMES!=='undefined'&&SUBJECT_NAMES[p.code])||''});});
   return nd;}
@@ -225,7 +225,7 @@ document.addEventListener('click',async e=>{if(V.view!=='survey')return;const b=
     SV.open=code;SV.edit=JSON.parse(JSON.stringify(d||{name:t?.name||code,dept:t?.dept||'',subj:[],act:SV_ACTS.slice(0,1).map(a=>({name:a,cls:'',n:1})),req:{off:[],note:''},status:'draft'}));
     SV.edit.subj??=[];SV.edit.act??=[];SV.edit.req??={off:[],note:''};SV.edit.name??=t?.name;SV.edit.dept??=t?.dept;
     V.svtab='fill';render();window.scrollTo({top:0,behavior:'smooth'});return;}
-  if(D.svdel){const [k,i]=D.svdel.split('.');SV.edit[k].splice(+i,1);return render();}
+  if(D.svdel){const [k,i]=D.svdel.split('.');return askDel('ลบแถวนี้?','แถวนี้จะถูกนำออกจากแบบสำรวจ (ยังไม่บันทึกจนกว่าจะกดบันทึก)',()=>{SV.edit[k].splice(+i,1);render();});}
   if(D.svoff!==undefined){const i=+D.svoff,s=new Set(SV.edit.req.off||[]);s.has(i)?s.delete(i):s.add(i);SV.edit.req.off=[...s].sort((a,b)=>a-b);return render();}
   const a=D.sv;if(!a)return;
   if(a==='addsubj'){SV.edit.subj.push({code:'',name:'',cls:'',per:2,co:'',dbl:false});return render();}
@@ -234,7 +234,7 @@ document.addEventListener('click',async e=>{if(V.view!=='survey')return;const b=
   if(a==='close'){SV.open='';SV.edit=null;return render();}
   if(a==='save'){const bad=SV.edit.subj.filter(s=>(s.code||s.name)&&!parseCls(s.cls).length);if(bad.length){toast('มีรายวิชาที่ยังไม่ระบุชั้น/ห้อง');return;}
     if(await svSave(SV.open,SV.edit)){toast('บันทึกแบบสำรวจแล้ว');SV.open='';SV.edit=null;render();}return;}
-  if(a==='del'){const code=SV.open;ask('ลบแบบสำรวจนี้?','ข้อมูลที่กรอกของครูคนนี้จะถูกลบ',async()=>{await svDelete(code);SV.open='';SV.edit=null;render();toast('ลบแล้ว');});return;}
+  if(a==='del'){const code=SV.open;askDel('ลบแบบสำรวจนี้?','ข้อมูลที่กรอกของครูคนนี้จะถูกลบ',async()=>{await svDelete(code);SV.open='';SV.edit=null;render();toast('ลบแล้ว');});return;}
   if(a==='addnew'){SV.addNew=!SV.addNew;return render();}
   if(a==='addgo'){const nm=$('#svNewName').value.trim(),dp=$('#svNewDept').value;if(!nm){toast('ใส่ชื่อก่อน');return;}
     const code='N'+Date.now().toString(36).slice(-5);SV.addNew=false;if(await svSave(code,{name:nm,dept:dp,subj:[],act:[],req:{off:[],note:''},status:'draft'}))render();return;}

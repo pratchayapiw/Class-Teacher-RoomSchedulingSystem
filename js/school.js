@@ -43,6 +43,7 @@ function fromSchool(list,meta){
   db.source={table:'sub_timetable',id:meta.id,term:meta.term||'',updated_at:meta.updated_at||'',imported_at:new Date().toISOString()};
   return db;}
 function carryOver(nd,od){if(!od)return nd;
+  const adm=new Set((od.teachers||[]).filter(t=>t.admin).map(t=>t.code));nd.teachers.forEach(t=>{if(adm.has(t.code))t.admin=true;});
   ['settings','tcons','absences','pending'].forEach(k=>{if(od[k])nd[k]=od[k];});
   const day=s=>{const [y,m,d]=String(s).split('-').map(Number);const w=new Date(y,m-1,d).getDay();return w-1;};
   nd.subs=(od.subs||[]).map(s=>{if(nd.lessons.some(L=>L.id===s.lid))return s;
