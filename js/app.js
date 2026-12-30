@@ -15,7 +15,7 @@ const tShort=t=>!t?'?':/^(นางสาว|นาย|นาง)/.test(t.name)?
 const tSorted=()=>[...DB.teachers].sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
 const subjOf=c=>DB.subjects.find(s=>s.code===c);
 function subjInfo(code){
-  const g={'อ':'ภาษาอังกฤษ','จ':'ภาษาจีน','ญ':'ภาษาญี่ปุ่น','ส':'สังคมศึกษาฯ','ฝ':'ภาษาฝรั่งเศส','ก':'ภาษาเกาหลี'}[code?.[0]];
+  const g={'อ':'ภาษาอังกฤษ','จ':'ภาษาจีน','ญ':'ภาษาญี่ปุ่น','ส':'สังคมศึกษาฯ','ฝ':'ภาษาฝรั่งเศส','ท':'ภาษาไทย','ค':'คณิตศาสตร์','ว':'วิทยาศาสตร์และเทคโนโลยี','พ':'สุขศึกษาและพลศึกษา','ศ':'ศิลปะ','ง':'การงานอาชีพ','ก':'แนะแนว / กิจกรรม'}[code?.[0]];
   const m=String(code||'').match(/^\D(\d)(\d)(\d)\d\d$/);
   if(isNative(code))return'สอนโดยครูต่างชาติ';
   if(!g||!m)return'';
@@ -25,7 +25,7 @@ function subjInfo(code){
 const subjTitle=c=>{const s=subjOf(c);return (s&&s.name)||subjInfo(c)||'';};
 function kind(L){if(L.type==='act')return /^ค้นคว้า/.test(L.act)?'k-is':'k-act';const c=L.code||'';
   if(isNative(c))return'k-nat'; const m=c.match(/^\D\d\d(\d)/);
-  if(c[0]==='อ')return m&&m[1]==='2'?'k-en2':'k-en1'; if(c[0]==='จ')return'k-zh'; if(c[0]==='ญ')return'k-ja'; if(c[0]==='ส')return'k-so'; return'k-act';}
+  if(c[0]==='อ')return m&&m[1]==='2'?'k-en2':'k-en1'; return({'จ':'k-zh','ญ':'k-ja','ส':'k-so','ท':'k-th','ค':'k-ma','ว':'k-sc','พ':'k-pe','ศ':'k-ar','ง':'k-ca','ก':'k-gu'})[c[0]]||'k-act';}
 const codeLabel=c=>c==='Ind.Study'?'Ind. Study':c;
 const lLabel=L=>L.type==='act'?L.act:`${codeLabel(L.code)} ${L.cls}`;
 function clsKey(c){const m=String(c).match(/^(\d+)\/(\d+)(.*)$/);return m?[+m[1],+m[2],m[3]]:[99,99,String(c)];}
