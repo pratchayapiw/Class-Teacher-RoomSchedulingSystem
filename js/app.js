@@ -299,6 +299,7 @@ function refreshLists(){
 /* ---------- editor ---------- */
 let ED=null;
 function openEditor(o){
+  {const q=document.getElementById('edTQ');if(q)q.value='';}
   const L=o.id?LB(o.id):null;
   ED={id:L?L.id:null,type:L?L.type:(o.type||'subj'),tids:new Set(L?L.tids:(o.tids||[])),slots:new Set(L?[L.d+'|'+L.p]:(o.slots||[])),row:o.row||null};
   $('#edTitle').textContent=L?'แก้ไขคาบ':o.dup?'ทำสำเนาคาบ':'เพิ่มคาบ';
@@ -319,11 +320,19 @@ function slotIssues(d,p,v){const out=[];
 function edRefresh(){if(!ED)return;const v=edVals();
   $('#edCodeHint').textContent=v.code?(subjTitle(v.code)||'รหัสใหม่ จะถูกเพิ่มในรายวิชา'):'';
   const busyT=u=>[...ED.slots].some(k=>{const [d,p]=k.split('|').map(Number);return IDX[d][p].some(L=>L.id!==ED.id&&L.tids.includes(u));});
-  $('#edTeachers').innerHTML=tSorted().map(t=>{const b=busyT(t.uid);return`<button type="button" data-et="${t.uid}" aria-pressed="${ED.tids.has(t.uid)}" class="${b?'busy':''}"><span class="code">${esc(t.code)}</span>${esc(tShort(t))}${b?'<span class="tag">ไม่ว่าง</span>':''}</button>`;}).join('');
+  /* selected teachers as chips · search to add more · a few suggestions (same department, native teachers) */
+  const chip=(t,on)=>{const b=busyT(t.uid);return`<button type="button" data-et="${t.uid}" aria-pressed="${on}" class="${b?'busy':''}"><span class="code">${esc(t.code)}</span>${esc(tShort(t))}${b?'<span class="tag">ไม่ว่าง</span>':on?'':'<span class="tag ok">ว่าง</span>'}${on?' <b aria-hidden="true">×</b>':''}</button>`;};
+  const sel=tSorted().filter(t=>ED.tids.has(t.uid));
+  $('#edTeachers').innerHTML=sel.map(t=>chip(t,true)).join('')||'<span class="note">ยังไม่ได้เลือกครู · พิมพ์ชื่อด้านล่าง</span>';
+  const q=($('#edTQ').value||'').trim().toLowerCase().replace(/^ครู/,'');let pool;
+  if(q)pool=tSorted().filter(t=>!ED.tids.has(t.uid)&&(t.code+' '+t.name+' '+tShort(t)).toLowerCase().includes(q));
+  else{const ds=new Set(sel.slice(0,1).map(tDept));pool=tSorted().filter(t=>!ED.tids.has(t.uid)&&(/^ENG/i.test(t.name)||(ds.size&&ds.has(tDept(t)))));}
+  pool.sort((a,b)=>busyT(a.uid)-busyT(b.uid));
+  $('#edTRes').innerHTML=pool.length?`<span class="note">${q?'ผลการค้นหา':'แนะนำ (กลุ่มสาระเดียวกัน · ครูต่างชาติ)'}</span>`+pool.slice(0,q?12:8).map(t=>chip(t,false)).join('')+(pool.length>(q?12:8)?`<span class="note">และอีก ${pool.length-(q?12:8)} คน · พิมพ์ให้เจาะจงขึ้น</span>`:''):(q?'<span class="note">ไม่พบครู</span>':'');
   let sg='<table class="sg"><thead><tr><th></th>'+TIMES.map((_,p)=>`<th>${p+1}</th>`).join('')+'</tr></thead><tbody>';
   for(let d=0;d<5;d++){sg+=`<tr><th>${DAYS[d].slice(0,d===3?3:2)}</th>`;
     for(let p=0;p<NP;p++){const k=d+'|'+p,iss=slotIssues(d,p,v),on=ED.slots.has(k);
-      sg+=`<td><button type="button" data-es="${k}" aria-pressed="${on}" class="${iss.length?'busy':''}" title="${esc(DAYS[d]+' คาบ '+(p+1)+(iss.length?' — '+iss.join(' / '):' — ว่าง'))}">${iss.length?'ไม่ว่าง':on?'✓':''}</button></td>`;}
+      sg+=`<td><button type="button" data-es="${k}" aria-pressed="${on}" class="${iss.length?'busy':''}" title="${esc(DAYS[d]+' คาบ '+(p+1)+(iss.length?' — '+iss.join(' / '):' — ว่าง'))}">${on?'✓':''}</button></td>`;}
     sg+='</tr>';}
   $('#edSlots').innerHTML=sg+'</tbody></table>';
   $('#edSlotLbl').textContent=ED.id?'วันและคาบ (เลือก 1 ช่อง)':`วันและคาบ · เลือกแล้ว ${ED.slots.size} ช่อง`;
@@ -331,7 +340,9 @@ function edRefresh(){if(!ED)return;const v=edVals();
   $('#edWarn').innerHTML=w.length?`<div class="warn bad">${w.slice(0,6).map(s=>'<span>⚠ '+esc(s)+'</span>').join('')}${w.length>6?`<span>และอีก ${w.length-6} รายการ</span>`:''}<span style="opacity:.8">บันทึกได้ แต่ระบบจะแสดงเป็นคาบชน</span></div>`:(ED.slots.size?'<div class="warn good">ไม่ชนกับคาบอื่น</div>':'');
   $('#edSave').textContent=ED.id?'บันทึก':ED.slots.size>1?`เพิ่ม ${ED.slots.size} คาบ`:'เพิ่มคาบ';
 }
-$('#edTeachers').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;const u=b.dataset.et;ED.tids.has(u)?ED.tids.delete(u):ED.tids.add(u);edRefresh();});
+['#edTeachers','#edTRes'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;const u=b.dataset.et;if(ED.tids.has(u))ED.tids.delete(u);else{ED.tids.add(u);$('#edTQ').value='';}edRefresh();}));
+$('#edTQ').addEventListener('input',()=>edRefresh());
+$('#edTQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('#edTRes [data-et]');if(b)b.click();}});
 $('#edSlots').addEventListener('click',e=>{const b=e.target.closest('[data-es]');if(!b)return;const k=b.dataset.es;
   if(ED.id){ED.slots=new Set([k]);}else{ED.slots.has(k)?ED.slots.delete(k):ED.slots.add(k);}edRefresh();});
 ['#edCode','#edRoom','#edAct'].forEach(s=>$(s).addEventListener('input',edRefresh));

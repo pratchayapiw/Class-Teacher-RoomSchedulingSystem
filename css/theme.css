@@ -250,3 +250,18 @@ body.sim .hero{border-color:#2d2a6e;box-shadow:inset 0 0 0 2px #2d2a6e}
 .hquick button[data-go-view="plan"] span{color:#ffe9e2}
 .simbox.real{border-color:var(--accent);background:var(--accent-soft);margin-bottom:10px}
 .vtabs{align-self:flex-start;margin-bottom:4px}
+/* lesson editor: compact teacher picker */
+.tsel,.tres{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tsel button,.tres button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:14.5px;display:inline-flex;gap:6px;align-items:baseline}
+.tsel button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tsel button[aria-pressed="true"] .code{color:#ffe3da}
+.tsel button.busy[aria-pressed="true"]{background:#b23a2e;border-color:#b23a2e}
+.tres button:hover{border-color:var(--accent)}
+.tres .note{width:100%;font-size:13px}
+.tsel .tag,.tres .tag{font-size:11.5px;border-radius:6px;padding:0 6px;background:#fbe3df;color:#9b2c22}
+.tres .tag.ok{background:#e3f4e8;color:#1f7a45}
+.tadd{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.tadd input{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;background:var(--surface);max-width:420px}
+.tadd input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+table.sg button.busy{background:repeating-linear-gradient(135deg,#f1ece6 0 5px,#faf7f4 5px 10px)!important;color:transparent}
+table.sg button.busy[aria-pressed="true"]{background:#b23a2e!important;color:#fff}
