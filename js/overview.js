@@ -31,7 +31,7 @@ function homeHTML(){const I=schoolIssues(),cnt=s=>I.filter(x=>x.sev===s).length,
       <button class="btn primary sm" data-go-view="check">เปิดหน้าตรวจสอบ ›</button></div>
     <div class="hstat">${['red','orange','yellow'].map(s=>`<div class="hs ${s}"><b>${cnt(s)}</b><span>${SEV[s][0]} ${SEV[s][1]}</span></div>`).join('')}</div>
     <ul class="hlist">${Object.entries(kinds).sort().map(([k,n])=>{const [s,kd]=k.split('|');return`<li>${SEV[s][0]} ${esc(kd)} <b>${n}</b></li>`;}).join('')||'<li>✓ ไม่พบปัญหา</li>'}</ul></div>
-  <div class="hquick">${[['plan','จัดตาราง','แตะวิชาแล้ววางในช่องสีเขียว'],['check','ตรวจสอบ','สรุปปัญหาทั้งโรงเรียน'],['free','หาห้อง/ครูว่าง','ตามวันและคาบ'],['teacher','ตารางครู','ดูและพิมพ์รายคน'],['setup','ตั้งค่าระบบ','เงื่อนไข ตำแหน่ง ไฟล์สำรวจ']].map(([v,l,s])=>`<button data-go-view="${v}"><b>${l}</b><span>${s}</span></button>`).join('')}
+  <div class="hquick">${[['plan','จัดตาราง ›','เมนูหลัก · แตะวิชาแล้ววางในช่องสีเขียว'],['check','ตรวจสอบ','สรุปปัญหาทั้งโรงเรียน'],['free','หาห้อง/ครูว่าง','ตามวันและคาบ'],['teacher','ตารางครู','ดูและพิมพ์รายคน'],['setup','ตั้งค่าระบบ','เงื่อนไข ตำแหน่ง ไฟล์สำรวจ']].map(([v,l,s])=>`<button data-go-view="${v}"><b>${l}</b><span>${s}</span></button>`).join('')}
     <a href="find.html" target="_blank" rel="noopener"><b>หน้าครูหาตาราง ↗</b><span>ลิงก์สำหรับครูทุกคน</span></a></div>`;}
 
 function checkHTML(){const I=schoolIssues(),f=V.cf||'all',sh=I.filter(x=>f==='all'||x.sev===f),by={};sh.forEach(x=>(by[x.sev+'|'+x.kind]??=[]).push(x));

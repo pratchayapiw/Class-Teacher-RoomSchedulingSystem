@@ -3,7 +3,7 @@ const TERM_SEL=(()=>{try{return localStorage.getItem('wr-term')||'';}catch(e){re
 const LS2='wr-ftt-'+TERM_SEL+'-v2', LS1='wr-ftt-2569-2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let DB=null, V={view:'home',t:'t0905',c:'',r:'',day:Math.min(4,Math.max(0,new Date().getDay()-1)),fd:0,fp:0,dtab:'teachers'};
+let DB=null, V={view:'plan',t:'t0905',c:'',r:'',day:Math.min(4,Math.max(0,new Date().getDay()-1)),fd:0,fp:0,dtab:'teachers'};
 try{const r=localStorage.getItem(LS2); if(r){const o=JSON.parse(r); if(o.db&&Array.isArray(o.db.lessons))DB=o.db; if(o.v)Object.assign(V,o.v);}
   else if(TERM_SEL===TERM_DEF){const r1=localStorage.getItem(LS1); if(r1){const o=JSON.parse(r1); if(Array.isArray(o.teachers)&&o.teachers[0]?.slots)DB=fromTeacherSlots(o.teachers);}}}catch(e){}
 if(!DB)DB=TERM_SEL===TERM_DEF?seedDB():finishDB({teachers:[],lessons:[]});

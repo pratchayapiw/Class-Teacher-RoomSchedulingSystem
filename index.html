@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;500;600;700&display=swap">
 <link rel="icon" href="img/emblem.png">
-<link rel="stylesheet" href="css/app.css?v=2.2.0">
-<link rel="stylesheet" href="css/official.css?v=2.2.0">
-<link rel="stylesheet" href="css/theme.css?v=2.2.0">
+<link rel="stylesheet" href="css/app.css?v=2.2.1">
+<link rel="stylesheet" href="css/official.css?v=2.2.1">
+<link rel="stylesheet" href="css/theme.css?v=2.2.1">
 </head>
 <body>
 <div class="app">
@@ -18,6 +18,7 @@
     <div class="brand"><img src="img/emblem.png" alt="ตราโรงเรียน"><div><b id="brandName">ระบบจัดตารางสอน ตารางเรียน และตารางการใช้ห้อง</b><span id="brandSchool">โรงเรียนวรราชาทินัดดามาตุวิทยา</span><span id="brandDept" class="bdept">กลุ่มบริหารวิชาการ · งานจัดตารางสอน</span></div></div>
     <label class="termbox">ภาคเรียน <select id="termSel" class="termsel" aria-label="ภาคเรียน"></select></label>
     <nav class="nav" id="nav">
+      <button data-view="plan" class="navmain"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/><path d="M12 13.5l1.5 1.5 3-3" /></svg><span>จัดตาราง</span></button>
       <button data-view="home"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>ภาพรวม</span></button>
       <div class="nav-h">ตาราง</div>
       <button data-view="teacher"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span>ตารางครู</span></button>
@@ -25,7 +26,6 @@
       <button data-view="room"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V5a1 1 0 0 1 1-1h9v16"/><path d="M14 8h5v12"/><path d="M2 20h20"/><circle cx="11" cy="12.5" r=".8" fill="currentColor"/></svg><span>ตารางห้อง</span></button>
       <button data-view="day"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>ภาพรวมรายวัน</span></button>
       <div class="nav-h">งานวิชาการ</div>
-      <button data-view="plan"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/><path d="M12 13.5l1.5 1.5 3-3" /></svg><span>จัดตาราง</span></button>
       <button data-view="check"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><span>ตรวจสอบ</span></button>
       <button data-view="free"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6M11 8v6"/></svg><span>หาห้อง / ครูว่าง</span></button>
       <button data-view="load"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>สรุปข้อมูล</span></button>
@@ -100,31 +100,31 @@
 <datalist id="dlCode"></datalist><datalist id="dlCls"></datalist><datalist id="dlRoom"></datalist><datalist id="dlAct"></datalist>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/core.js?v=2.2.0"></script>
-<script src="js/app.js?v=2.2.0"></script>
-<script src="js/shared.js?v=2.2.0"></script>
-<script src="js/reference.js?v=2.2.0"></script>
-<script src="js/signed-data.js?v=2.2.0"></script>
-<script src="js/school.js?v=2.2.0"></script>
-<script src="js/trwin.js?v=2.2.0"></script>
-<script src="js/summary.js?v=2.2.0"></script>
-<script src="js/cover.js?v=2.2.0"></script>
-<script src="js/auto.js?v=2.2.0"></script>
-<script src="js/official.js?v=2.2.0"></script>
-<script src="js/export.js?v=2.2.0"></script>
-<script src="js/rules.js?v=2.2.0"></script>
-<script src="js/positions.js?v=2.2.0"></script>
-<script src="js/plan.js?v=2.2.0"></script>
-<script src="js/req-data.js?v=2.2.0"></script>
-<script src="js/req.js?v=2.2.0"></script>
-<script src="js/place.js?v=2.2.0"></script>
-<script src="js/setup.js?v=2.2.0"></script>
-<script src="js/sim-data.js?v=2.2.0"></script>
-<script src="js/sim.js?v=2.2.0"></script>
-<script src="js/overview.js?v=2.2.0"></script>
-<script src="js/version.js?v=2.2.0"></script>
-<script src="js/survey.js?v=2.2.0"></script>
-<script src="js/cloud.js?v=2.2.0"></script>
-<script src="js/boot.js?v=2.2.0"></script>
+<script src="js/core.js?v=2.2.1"></script>
+<script src="js/app.js?v=2.2.1"></script>
+<script src="js/shared.js?v=2.2.1"></script>
+<script src="js/reference.js?v=2.2.1"></script>
+<script src="js/signed-data.js?v=2.2.1"></script>
+<script src="js/school.js?v=2.2.1"></script>
+<script src="js/trwin.js?v=2.2.1"></script>
+<script src="js/summary.js?v=2.2.1"></script>
+<script src="js/cover.js?v=2.2.1"></script>
+<script src="js/auto.js?v=2.2.1"></script>
+<script src="js/official.js?v=2.2.1"></script>
+<script src="js/export.js?v=2.2.1"></script>
+<script src="js/rules.js?v=2.2.1"></script>
+<script src="js/positions.js?v=2.2.1"></script>
+<script src="js/plan.js?v=2.2.1"></script>
+<script src="js/req-data.js?v=2.2.1"></script>
+<script src="js/req.js?v=2.2.1"></script>
+<script src="js/place.js?v=2.2.1"></script>
+<script src="js/setup.js?v=2.2.1"></script>
+<script src="js/sim-data.js?v=2.2.1"></script>
+<script src="js/sim.js?v=2.2.1"></script>
+<script src="js/overview.js?v=2.2.1"></script>
+<script src="js/version.js?v=2.2.1"></script>
+<script src="js/survey.js?v=2.2.1"></script>
+<script src="js/cloud.js?v=2.2.1"></script>
+<script src="js/boot.js?v=2.2.1"></script>
 </body>
 </html>
