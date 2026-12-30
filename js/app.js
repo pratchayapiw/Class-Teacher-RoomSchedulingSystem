@@ -125,12 +125,12 @@ function renderPicker(){
   const pk=$('#picker');
   if(V.view==='teacher'){if(!TU(V.t))V.t=tSorted()[0]?.uid||'';
     if(V.dept===undefined)V.dept=tDept(TU(V.t));
-    pk.innerHTML=deptBar()+teacherChipsByDept('data-pick-t',u=>u===V.t);}
+    pk.innerHTML=teacherPickerHTML('data-pick-t',u=>u===V.t);}
   else if(V.view==='class'){const cs=DB.classes.map(c=>c.id).sort(sortCls);if(!cs.includes(V.c))V.c=cs[0]||'';
     const lv={};cs.forEach(c=>(lv[clsKey(c)[0]]??=[]).push(c));
-    pk.innerHTML=Object.entries(lv).map(([l,a])=>`<div class="chips"><span class="lvl">${l<99?'ม.'+l:'อื่น ๆ'}</span>${a.map(c=>`<button class="chip" data-pick-c="${esc(c)}" aria-pressed="${c===V.c}">${esc(c)}</button>`).join('')}</div>`).join('');}
+    pk.innerHTML='<div class="qscope">'+searchBox('พิมพ์ชั้น เช่น 2/5 หรือ 4/3Com หรือ Jap')+Object.entries(lv).map(([l,a])=>`<div class="chips qg"><span class="lvl">${l<99?'ม.'+l:'อื่น ๆ'}</span>${a.map(c=>`<button class="chip" data-pick-c="${esc(c)}" data-q="${esc(c.toLowerCase())}" aria-pressed="${c===V.c}">${esc(c)}</button>`).join('')}</div>`).join('')+'</div>';}
   else if(V.view==='room'){const rs=DB.rooms.map(r=>r.id).sort(numSort);if(!rs.includes(V.r))V.r=rs[0]||'';
-    pk.innerHTML='<div class="chips">'+rs.map(r=>`<button class="chip" data-pick-r="${esc(r)}" aria-pressed="${r===V.r}">${esc(r)}</button>`).join('')+'</div>';}
+    pk.innerHTML='<div class="qscope">'+searchBox('พิมพ์เลขห้อง หรือชื่อห้อง เช่น 421 หรือ ศูนย์จีน')+'<div class="chips qg">'+rs.map(r=>{const nt=(DB.rooms.find(x=>x.id===r)||{}).note||'';return`<button class="chip" data-pick-r="${esc(r)}" data-q="${esc((r+' '+nt).toLowerCase())}" aria-pressed="${r===V.r}" title="${esc(nt)}">${esc(r)}</button>`;}).join('')+'</div></div>';}
   else if(V.view==='day')pk.innerHTML='<div class="chips">'+DAYS.map((d,i)=>`<button class="chip" data-pick-d="${i}" aria-pressed="${i===V.day}">${d}</button>`).join('')+'</div>'+deptBar();
   else if(V.view==='sub')pk.innerHTML=subPickerHTML();
   else if(V.view==='load')pk.innerHTML=sumPickerHTML();

@@ -3,12 +3,28 @@ const DEPT_ORDER=['ภาษาไทย','คณิตศาสตร์','ว�
 const tDept=t=>(t&&t.dept)||'';
 function depts(){const s=new Set(DB.teachers.map(tDept).filter(Boolean));const o=DEPT_ORDER.filter(d=>s.has(d));s.forEach(d=>{if(!o.includes(d))o.push(d);});return o;}
 const tView=()=>tSorted().filter(t=>!V.dept||tDept(t)===V.dept);
+const DEPT_DOT={'ภาษาไทย':'#c0603f','คณิตศาสตร์':'#4166a8','วิทยาศาสตร์':'#2f8a6b','คอมพิวเตอร์':'#7a6a2a','สังคมศึกษาฯ':'#5a8a45','สุขศึกษาและพลศึกษา':'#c27a1f','ศิลปะ':'#a2457f','การงานอาชีพ':'#8a6f3a','ภาษาต่างประเทศ':'#b04a5a','แนะแนว':'#6b7a4f'};
+/* search box: filters the chips inside the nearest .qscope as you type · Enter picks the first match */
+function searchBox(ph){return`<label class="qbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="pk-q" type="search" autocomplete="off" placeholder="${esc(ph)}" value="${esc(V.pqv===V.view?V.pq||'':'')}"><span class="qn"></span></label>`;}
+/* department tabs */
 function deptBar(){const ds=depts();if(ds.length<2)return'';
-  return`<div class="chips deptbar"><span class="lvl">กลุ่มสาระ</span><button class="chip" data-dept="" aria-pressed="${!V.dept}">ทั้งหมด</button>${ds.map(d=>`<button class="chip" data-dept="${esc(d)}" aria-pressed="${V.dept===d}">${esc(d)} <span class="code">${DB.teachers.filter(t=>tDept(t)===d).length}</span></button>`).join('')}</div>`;}
+  return`<div class="dtabs" role="tablist" aria-label="กลุ่มสาระ"><button role="tab" data-dept="" aria-selected="${!V.dept}">ทั้งหมด <span class="code">${DB.teachers.length}</span></button>${ds.map(d=>`<button role="tab" data-dept="${esc(d)}" aria-selected="${V.dept===d}" style="--dot:${DEPT_DOT[d]||'var(--muted)'}"><i></i>${esc(d.replace(/ฯ$/,''))} <span class="code">${DB.teachers.filter(t=>tDept(t)===d).length}</span></button>`).join('')}</div>`;}
+const tq=t=>esc((t.code+' '+t.name+' '+tShort(t)).toLowerCase());
 function teacherChipsByDept(attr,isOn){
-  const ds=depts();
-  if(ds.length<2)return`<div class="chips">${tSorted().map(t=>`<button class="chip" ${attr}="${t.uid}" aria-pressed="${isOn(t.uid)}"><span class="code">${esc(t.code)}</span>${esc(tShort(t))}</button>`).join('')}</div>`;
-  return ds.filter(d=>!V.dept||d===V.dept).map(d=>`<div class="chips"><span class="lvl wide">${esc(d)}</span>${tSorted().filter(t=>tDept(t)===d).map(t=>`<button class="chip" ${attr}="${t.uid}" aria-pressed="${isOn(t.uid)}"><span class="code">${esc(t.code)}</span>${esc(tShort(t))}</button>`).join('')}</div>`).join('');}
+  const ds=depts(),chip=t=>`<button class="chip" ${attr}="${t.uid}" data-q="${tq(t)}" aria-pressed="${isOn(t.uid)}"><span class="code">${esc(t.code)}</span>${esc(tShort(t))}</button>`;
+  if(ds.length<2)return`<div class="chips qg">${tSorted().map(chip).join('')}</div>`;
+  return ds.map(d=>`<div class="chips qg${V.dept&&d!==V.dept?' dhide':''}"><span class="lvl wide" style="--dot:${DEPT_DOT[d]||'var(--muted)'}">${esc(d)}</span>${tSorted().filter(t=>tDept(t)===d).map(chip).join('')}</div>`).join('');}
+function teacherPickerHTML(attr,isOn){return`<div class="qscope">${searchBox('พิมพ์ชื่อหรือรหัสครู เช่น ปรัชญา หรือ 0905')}${deptBar()}${teacherChipsByDept(attr,isOn)}</div>`;}
+function applyQ(scope){if(!scope)return;const inp=scope.querySelector('.pk-q');if(!inp)return;
+  const q=inp.value.trim().toLowerCase().replace(/^ม\.?\s*/,'').replace(/^ครู/,'');scope.classList.toggle('searching',!!q);let n=0;
+  scope.querySelectorAll('.chip[data-q]').forEach(c=>{const on=!q||c.dataset.q.includes(q);c.hidden=!on;if(on&&q)n++;});
+  scope.querySelectorAll('.qg').forEach(g=>{g.classList.toggle('qnone',!!q&&!g.querySelector('.chip[data-q]:not([hidden])'));});
+  const qn=scope.querySelector('.qn');if(qn)qn.textContent=q?(n?`พบ ${n}`:'ไม่พบ'):'';}
+document.addEventListener('input',e=>{if(!e.target.classList.contains('pk-q'))return;V.pq=e.target.value;V.pqv=V.view;applyQ(e.target.closest('.qscope'));});
+document.addEventListener('keydown',e=>{if(!e.target.classList||!e.target.classList.contains('pk-q'))return;
+  if(e.key==='Enter'){e.preventDefault();const c=e.target.closest('.qscope').querySelector('.chip[data-q]:not([hidden])');if(c){const keep=V.pq;c.click();V.pq='';const i=document.querySelector('#picker .pk-q');if(i){i.value='';applyQ(i.closest('.qscope'));}}}
+  if(e.key==='Escape'){e.target.value='';V.pq='';applyQ(e.target.closest('.qscope'));}});
+AFTER.push(()=>document.querySelectorAll('.qscope').forEach(applyQ));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dept]');if(!b||!b.closest('#picker,#view'))return;V.dept=b.dataset.dept;
   if(V.view==='teacher'&&V.dept&&tDept(TU(V.t))!==V.dept){const f=tSorted().find(t=>tDept(t)===V.dept);if(f)V.t=f.uid;}render();});
 

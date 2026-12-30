@@ -95,7 +95,7 @@ function autoHTML(){const S=settings(),job=buildJob();
   const need=job.reqs.reduce((a,r)=>a+r.n,0);
   let h=`<div class="sheet"><div class="sheet-head"><div><h2><span class="code">1</span>เลือกครูที่จะจัดตาราง</h2><div class="meta">เลือกคนเดียวหรือหลายคนก็ได้ · คาบกิจกรรมและคาบที่ล็อกไว้จะอยู่ที่เดิม</div></div>
     <div class="row"><button class="btn sm" data-au="all">เลือกทั้งหมด</button><button class="btn sm" data-au="none">ล้าง</button></div></div>
-    ${deptBar()}${teacherChipsByDept('data-au-t',u=>AU.sel.has(u))}
+    ${teacherPickerHTML('data-au-t',u=>AU.sel.has(u))}
     <div class="seg"><button type="button" data-aum="all" aria-pressed="${AU.mode==='all'}">จัดใหม่ทุกคาบที่ไม่ล็อก</button><button type="button" data-aum="pending" aria-pressed="${AU.mode==='pending'}">จัดเฉพาะภาระงานที่ยังไม่ลงตาราง</button></div>
     <div class="row"><div class="stats"><span><b>${AU.sel.size}</b>ครู</span><span><b>${need}</b>คาบที่จะจัด</span><span><b>${lockedN}</b>คาบล็อก (คงเดิม)</span></div>
     <span class="spacer"></span><button class="btn sm" data-au="lock" ${AU.sel.size?'':'disabled'}>ล็อกคาบปัจจุบันของครูที่เลือก</button><button class="btn sm" data-au="unlock" ${AU.sel.size?'':'disabled'}>ปลดล็อก</button></div></div>`;
