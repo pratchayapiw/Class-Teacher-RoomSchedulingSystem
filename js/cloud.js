@@ -53,7 +53,7 @@ async function openAcc(){const box=$('#accBody'),close='<button type="button" cl
   if(CL.st==='error'||CL.st==='offline')h+=`<div class="warn bad"><span>${esc(CL.msg||'บันทึกไม่สำเร็จ')}</span></div><div class="row"><button class="btn primary" data-acc="retry">ลองบันทึกอีกครั้ง</button></div>`;
   if(!CL.user){h+=`<form class="dlg" id="loginForm" style="padding:0"><div class="field"><label for="lgEmail">อีเมล</label><input id="lgEmail" type="email" autocomplete="username" required></div>
     <div class="field"><label for="lgPass">รหัสผ่าน</label><input id="lgPass" type="password" autocomplete="current-password" required></div><div id="lgMsg"></div>
-    <div class="dlg-actions"><button class="btn ghost" type="button" data-acc="forgot">ลืมรหัสผ่าน?</button><span class="spacer"></span><button class="btn primary" type="submit">เข้าสู่ระบบ</button></div><div class="note">ทุกคนเปิดดูตารางได้ ส่วนการแก้ไขต้องใช้บัญชีที่ผู้ดูแลระบบเพิ่มให้</div></form>`;
+    <div class="dlg-actions"><button class="btn ghost" type="button" data-acc="forgot">ลืมรหัสผ่าน?</button><button class="btn ghost" type="button" data-acc="signup">สร้างบัญชีครั้งแรก</button><span class="spacer"></span><button class="btn primary" type="submit">เข้าสู่ระบบ</button></div><div class="note">ทุกคนเปิดดูตารางได้ ส่วนการแก้ไขต้องใช้บัญชีที่ผู้ดูแลระบบเพิ่มให้</div></form>`;
     box.innerHTML=`<div class="dlg-head"><div><h3>เข้าสู่ระบบเพื่อแก้ไข</h3></div>${close}</div>`+h;}
   else{box.innerHTML=`<div class="dlg-head"><div><h3>บัญชีของฉัน</h3><div class="sub">${esc(CL.user.email)} · ${CL.editor?'แก้ไขได้':'ดูอย่างเดียว (ยังไม่อยู่ในรายชื่อผู้แก้ไข)'}</div></div>${close}</div>${h}
     <div class="note">${CL.meta&&CL.meta.updated_at?`บันทึกล่าสุด ${new Date(CL.meta.updated_at).toLocaleString('th-TH')} ${CL.meta.updated_by_email?'โดย '+esc(CL.meta.updated_by_email):''} · `:''}เวอร์ชัน ${CL.ver}</div>
@@ -80,6 +80,13 @@ $('#dlgAcc').addEventListener('submit',async e=>{if(e.target.id!=='loginForm')re
   await setUser(data.user);await pull();openAcc();toast(CL.editor?'เข้าสู่ระบบแล้ว แก้ไขตารางได้':'เข้าสู่ระบบแล้ว แต่บัญชีนี้ยังไม่มีสิทธิ์แก้ไข');});
 $('#dlgAcc').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.acc;
   if(a==='close')return $('#dlgAcc').close();
+  if(a==='signup'){const em=$('#lgEmail').value.trim(),pw=$('#lgPass').value;
+    if(!em||pw.length<8){$('#lgMsg').innerHTML='<div class="warn bad">ใส่อีเมล และตั้งรหัสผ่านอย่างน้อย 8 ตัวในช่องรหัสผ่าน แล้วกด "สร้างบัญชีครั้งแรก"</div>';return;}
+    $('#lgMsg').innerHTML='<span class="note">กำลังสร้างบัญชี…</span>';
+    const {data,error}=await SB.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(error){$('#lgMsg').innerHTML=`<div class="warn bad">${esc(/registered|exists/i.test(error.message)?'อีเมลนี้มีบัญชีแล้ว ให้กด "ลืมรหัสผ่าน?" แทน':error.message)}</div>`;return;}
+    if(data.session){await setUser(data.user);await pull();openAcc();toast(CL.editor?'สร้างบัญชีแล้ว แก้ไขตารางได้':'สร้างบัญชีแล้ว (ยังไม่มีสิทธิ์แก้ไข)');return;}
+    $('#lgMsg').innerHTML=`<div class="warn ok"><span>สร้างบัญชีแล้ว · เปิดอีเมล ${esc(em)} แล้วกดลิงก์ยืนยัน จากนั้นกลับมาเข้าสู่ระบบด้วยรหัสผ่านที่ตั้งไว้ (ถ้าไม่เห็น ให้ดูในจดหมายขยะ)</span></div>`;return;}
   if(a==='forgot'){const em=$('#lgEmail').value.trim();if(!em){$('#lgMsg').innerHTML='<div class="warn bad">ใส่อีเมลก่อน แล้วกด "ลืมรหัสผ่าน?" อีกครั้ง</div>';$('#lgEmail').focus();return;}
     $('#lgMsg').innerHTML='<span class="note">กำลังส่งอีเมล…</span>';
     const {error}=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
