@@ -105,6 +105,9 @@ function gridTSV(title,filter,txt){
 }
 
 /* ---------- views ---------- */
+/* link to the signed scan of this timetable (find.html), when the current term has one */
+function signedLink(type,key){const S=typeof SIGNED_SETS!=='undefined'&&SIGNED_SETS[typeof TERM_SEL!=='undefined'?TERM_SEL:''];
+  if(!S||!S[type]||!S[type][key])return'';return`<a class="btn sm signed" href="find.html#${type}/${encodeURIComponent(key)}" target="_blank" rel="noopener" title="${esc(S.edition)}">ฉบับลงนาม</a>`;}
 const TITLES={teacher:'ตารางสอนรายบุคคล',class:'ตารางเรียนรายชั้น',room:'ตารางการใช้ห้อง',day:'ภาพรวมรายวัน',load:'สรุปข้อมูล',sub:'สอนแทนและแลกคาบ',survey:'สำรวจรายวิชาที่สอน',auto:'จัดตารางอัตโนมัติ',data:'จัดการข้อมูล'};
 function render(){
   buildIdx(); C=findConflicts(DB); persist();
@@ -144,7 +147,7 @@ function renderView(){
     m.innerHTML=`<div class="sheet"><div class="sheet-head"><div><h2><span class="code">${esc(t.code)}</span>${esc(t.name)}</h2>
       <div class="meta">${tDept(t)?esc(tDept(t))+' · ':''}${advisedBy(t.code).length?'ครูที่ปรึกษา ม.'+esc(advisedBy(t.code).join(', ม.'))+' · ':''}รายวิชา: ${subs.map(esc).join(', ')||'—'}</div></div>
       <div class="row"><div class="stats"><span><b>${n}</b>คาบสอน</span><span><b>${a}</b>กิจกรรม/ค้นคว้า</span></div>
-      <button class="btn sm" data-copy="grid">คัดลอกไปวางใน Excel</button></div></div>
+      ${signedLink('teacher',t.code)}<button class="btn sm" data-copy="grid">คัดลอกไปวางใน Excel</button></div></div>
       ${grid(f,'teacher')}${sumHTML('teacher',t.uid)}
       <div class="note">ลากคาบไปช่องว่างเพื่อย้าย · วางทับคาบอื่นเพื่อสลับ · แตะคาบเพื่อแก้ไข · แตะช่องว่างเพื่อเพิ่ม</div>${subNoticeHTML(t.uid)}</div>`;}
   else if(V.view==='class'||V.view==='room'){const isC=V.view==='class',key=isC?V.c:V.r;
@@ -152,7 +155,7 @@ function renderView(){
     const f=viewFilter(),{n}=countFor(f),cl=isC?DB.classes.find(c=>c.id===key):null,rm=!isC?DB.rooms.find(r=>r.id===key):null;
     m.innerHTML=`<div class="sheet"><div class="sheet-head"><div><h2>${isC?'ชั้น ม.'+esc(key):'ห้อง '+esc(key)}</h2>
       <div class="meta">${isC?'ห้องประจำ '+esc(cl?.room||'—')+(advisorsOf(key).length?' · ครูที่ปรึกษา '+esc(advisorsOf(key).join(', ')):''):esc(rm?.note||'')}</div></div>
-      <div class="row"><div class="stats"><span><b>${n}</b>คาบ/สัปดาห์</span></div><button class="btn sm" data-copy="grid">คัดลอกไปวางใน Excel</button></div></div>
+      <div class="row"><div class="stats"><span><b>${n}</b>คาบ/สัปดาห์</span></div>${signedLink(V.view,key)}<button class="btn sm" data-copy="grid">คัดลอกไปวางใน Excel</button></div></div>
       ${grid(f,isC?'class':'room')}${sumHTML(V.view,key)}
       <div class="note">ลากเพื่อย้ายหรือสลับคาบ · แตะช่องว่างเพื่อเพิ่มคาบให้${isC?'ชั้นนี้':'ห้องนี้'}</div></div>`;}
   else if(V.view==='day')m.innerHTML=dayHTML();

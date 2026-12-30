@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ค้นหาตารางสอน ตารางเรียน และตารางการใช้ห้อง ฉบับลงนาม โรงเรียนวรราชาทินัดดามาตุวิทยา">
+<title>ค้นหาตาราง · วรราชาทินัดดามาตุวิทยา</title>
+<link rel="icon" href="img/emblem.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500&family=Sarabun:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#faf8f6;--surface:#fff;--ink:#22201e;--muted:#6f6a66;--line:#e7e2de;--soft:#f3efec;
+  --t:#b4553d;--t-soft:#f8e5df;            /* ตารางสอน  — ดินเผา */
+  --c:#3f7a5a;--c-soft:#e1efe6;            /* ตารางเรียน — เขียวเสจ */
+  --r:#3d6294;--r-soft:#e2eaf5;            /* ตารางห้อง  — น้ำเงิน */
+  --k:var(--t);--k-soft:var(--t-soft);
+  --display:"Kanit","Sarabun",system-ui,sans-serif;--body:"Sarabun",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#171514;--surface:#211f1d;--ink:#eeeae6;--muted:#a59f99;--line:#363230;--soft:#2a2725;
+  --t:#e8957f;--t-soft:#3f2820;--c:#8cc6a2;--c-soft:#1f3328;--r:#94b5e6;--r-soft:#1f2b3d;color-scheme:dark}}
+body[data-type="class"]{--k:var(--c);--k-soft:var(--c-soft)}
+body[data-type="room"]{--k:var(--r);--k-soft:var(--r-soft)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+
+.top{max-width:1180px;margin:0 auto;padding:20px 20px 8px;display:flex;align-items:center;gap:14px}
+.top img{width:46px;height:auto}
+.top h1{font-family:var(--display);font-weight:500;font-size:22px;margin:0;line-height:1.2}
+.top p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.top .back{margin-left:auto;font-size:14px;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.top .back:hover{color:var(--ink);border-color:var(--muted)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:24px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.top .back span{display:none}}
+
+/* type switch */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:var(--display);font-size:15px;transition:background .15s,border-color .15s}
+.seg button small{font-family:var(--body);font-size:12px;color:var(--muted)}
+.seg button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot);margin-bottom:3px}
+.seg [data-t="teacher"]{--dot:var(--t);--fill:var(--t-soft)} .seg [data-t="class"]{--dot:var(--c);--fill:var(--c-soft)} .seg [data-t="room"]{--dot:var(--r);--fill:var(--r-soft)}
+.seg button[aria-pressed="true"]{background:var(--fill);border-color:var(--dot)}
+
+.search{position:relative;margin-bottom:10px}
+.search input{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px 12px 40px;font-size:16px}
+.search input:focus{border-color:var(--k);outline:none;box-shadow:0 0 0 3px var(--k-soft)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 11px;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.chips button i{width:8px;height:8px;border-radius:50%;background:var(--g,var(--k))}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+.mine{display:none;align-items:center;gap:10px;border:1px dashed var(--k);border-radius:12px;padding:8px 12px;margin-bottom:12px;background:var(--surface);cursor:pointer;width:100%;text-align:left}
+.mine.on{display:flex}
+.mine b{font-weight:600}
+.mine span{color:var(--muted);font-size:13px;margin-left:auto}
+
+.list{display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 330px);min-height:240px;overflow:auto;padding-right:4px}
+@media (max-width:860px){.list{max-height:46vh}}
+.list .h{font-size:12px;color:var(--muted);letter-spacing:.02em;padding:10px 10px 4px;display:flex;align-items:center;gap:6px}
+.list .h i{width:8px;height:8px;border-radius:50%;background:var(--g,var(--k))}
+.item{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:10px;border-left:3px solid transparent}
+.item:hover{background:var(--soft)}
+.item[aria-current="true"]{background:var(--k-soft);border-left-color:var(--k)}
+.item code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--muted);min-width:38px}
+.item em{font-style:normal;color:var(--muted);font-size:13px;margin-left:auto;white-space:nowrap}
+.empty{color:var(--muted);padding:24px 10px;text-align:center}
+.count{font-size:13px;color:var(--muted);margin:0 0 6px 2px}
+
+/* viewer */
+.view{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:sticky;top:16px}
+.vh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:4px solid var(--k)}
+.vh h2{font-family:var(--display);font-weight:500;font-size:19px;margin:0;line-height:1.3}
+.vh .sub{color:var(--muted);font-size:13.5px}
+.vh .tag{display:inline-block;background:var(--k-soft);color:var(--k);border-radius:6px;padding:1px 8px;font-size:12.5px;font-weight:600;margin-right:6px}
+.acts{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 12px;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--k);border-color:var(--k);color:#fff}
+@media (prefers-color-scheme:dark){.btn.pri{color:#151312}}
+.btn svg{width:16px;height:16px}
+.vb{padding:14px;background:var(--soft)}
+.vb img{display:block;width:100%;height:auto;border-radius:6px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.note{font-size:13px;color:var(--muted);padding:10px 18px;border-top:1px solid var(--line)}
+.blank{padding:60px 24px;text-align:center;color:var(--muted)}
+.blank b{display:block;font-family:var(--display);font-weight:500;color:var(--ink);font-size:18px;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+#printArea{display:none}
+@media print{
+  @page{size:A4 portrait;margin:8mm}
+  body{background:#fff}
+  .top,.wrap,.toast{display:none!important}
+  #printArea{display:block}
+  #printArea img{display:block;width:100%;height:auto;break-inside:avoid}
+  #printArea img+img{margin-top:6mm}
+  #printArea .pb{break-after:page;page-break-after:always;height:0}
+}
+</style>
+</head>
+<body data-type="teacher">
+<header class="top">
+  <img src="img/emblem.png" alt="ตราโรงเรียน">
+  <div><h1>ค้นหาตาราง</h1><p id="sub">โรงเรียนวรราชาทินัดดามาตุวิทยา</p></div>
+  <a class="back" href="./">← <span>ระบบจัดตาราง</span></a>
+</header>
+
+<main class="wrap">
+  <section aria-label="ค้นหา">
+    <div class="seg" role="group" aria-label="ประเภทตาราง">
+      <button data-t="teacher" aria-pressed="true">ตารางสอน<small>ครู</small></button>
+      <button data-t="class" aria-pressed="false">ตารางเรียน<small>ชั้นเรียน</small></button>
+      <button data-t="room" aria-pressed="false">ตารางห้อง<small>การใช้ห้อง</small></button>
+    </div>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="พิมพ์ชื่อครู หรือรหัส เช่น 0905"></label>
+    <div class="chips" id="chips"></div>
+    <button class="mine" id="mine" type="button"></button>
+    <p class="count" id="count"></p>
+    <div class="list" id="list" role="list"></div>
+  </section>
+  <section class="view" id="view" aria-live="polite"></section>
+</main>
+<div id="printArea" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/signed-data.js"></script>
+<script>
+(function(){
+const SET=SIGNED_SETS[Object.keys(SIGNED_SETS).sort().pop()];
+const BASE='signed/'+SET.term+'/';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEPT_COL={'ภาษาไทย':'#c0603f','คณิตศาสตร์':'#4166a8','วิทยาศาสตร์':'#2f8a6b','คอมพิวเตอร์':'#7a6a2a','สังคมศึกษาฯ':'#5a8a45','สุขศึกษาและพลศึกษา':'#c27a1f','ศิลปะ':'#a2457f','การงานอาชีพ':'#8a6f3a','ภาษาต่างประเทศ':'#b04a5a','แนะแนว':'#6b7a4f'};
+const DEPT_ORDER=Object.keys(DEPT_COL);
+const store={get(k){try{return JSON.parse(localStorage.getItem('find-'+k));}catch(e){return null;}},set(k,v){try{localStorage.setItem('find-'+k,JSON.stringify(v));}catch(e){}}};
+const S={type:'teacher',q:'',g:'',sel:null};
+$('#sub').textContent=`${SET.termLabel} · ${SET.edition} · ลงนามแล้ว`;
+
+const items={
+  teacher:Object.entries(SET.teacher).map(([k,v])=>({k,title:v.name,code:k,group:v.dept,v,search:(k+' '+v.name).toLowerCase()})).sort((a,b)=>DEPT_ORDER.indexOf(a.group)-DEPT_ORDER.indexOf(b.group)||a.k.localeCompare(b.k)),
+  class:Object.entries(SET.class).map(([k,v])=>({k,title:'ม.'+k,group:'ม.'+k.split('/')[0],v,search:('ม.'+k+' '+k+' ม'+k).toLowerCase()})),
+  room:Object.entries(SET.room).map(([k,v])=>({k,title:/^\d/.test(k)?'ห้อง '+k:k,label:v.label,group:/^\d/.test(k)?'อาคาร '+k[0]:'สนามและอาคารกีฬา',v,search:(k+' '+v.label+' ห้อง'+k).toLowerCase()}))
+};
+const PH={teacher:'พิมพ์ชื่อครู หรือรหัส เช่น 0905',class:'พิมพ์ชั้น เช่น 2/5 หรือ 4/3Com',room:'พิมพ์เลขห้อง เช่น 421 หรือ โดม'};
+const TYPE_LBL={teacher:'ตารางสอน',class:'ตารางเรียน',room:'ตารางการใช้ห้อง'};
+const groupCol=g=>DEPT_COL[g]||'';
+
+function visible(){const q=S.q.trim().toLowerCase().replace(/^ม\.?\s*/,'');
+  return items[S.type].filter(it=>(!S.g||it.group===S.g)&&(!q||it.search.includes(q)));}
+function renderChips(){const gs=[...new Set(items[S.type].map(i=>i.group))];
+  $('#chips').innerHTML=`<button type="button" data-g="" aria-pressed="${!S.g}">ทั้งหมด</button>`+gs.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${S.g===g}" style="${groupCol(g)?'--g:'+groupCol(g):''}"><i></i>${esc(g)}</button>`).join('');}
+function renderList(){const v=visible();let h='',last=null;
+  v.forEach(it=>{if(it.group!==last){last=it.group;h+=`<div class="h" style="${groupCol(it.group)?'--g:'+groupCol(it.group):''}"><i></i>${esc(it.group)}</div>`;}
+    const cur=S.sel&&S.sel.type===S.type&&S.sel.k===it.k;
+    h+=`<button class="item" role="listitem" type="button" data-k="${esc(it.k)}" aria-current="${cur}">${S.type==='teacher'?`<code>${esc(it.code)}</code>`:''}<span>${esc(it.title)}</span>${S.type==='room'?`<em>${esc(it.label)}</em>`:''}</button>`;});
+  $('#list').innerHTML=h||`<div class="empty">ไม่พบ “${esc(S.q)}”</div>`;
+  $('#count').innerHTML=`${v.length} ตาราง${v.length>1?` · <a href="#" id="printAll">พิมพ์ทั้งหมดในรายการ</a>`:''}`;}
+function renderMine(){const m=store.get('mine');const b=$('#mine');
+  if(m&&SET[m.type]&&SET[m.type][m.k]){const it=items[m.type].find(i=>i.k===m.k);b.classList.add('on');b.innerHTML=`★ <b>ตารางของฉัน</b> ${esc(it.title)}<span>แตะเพื่อเปิด</span>`;b.onclick=()=>open(m.type,m.k);}
+  else b.classList.remove('on');}
+function setType(t,keepQ){S.type=t;S.g='';if(!keepQ){S.q='';$('#q').value='';}document.body.dataset.type=t;$('#q').placeholder=PH[t];
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));renderChips();renderList();}
+const ico={print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>',
+  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>',
+  pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6v18h12V7zM14 3v4h4"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>'};
+function renderView(){const v=$('#view');
+  if(!S.sel){v.innerHTML=`<div class="blank"><b>เลือกตารางจากรายการ</b>ค้นหาด้วยชื่อ รหัส ชั้น หรือห้อง แล้วตารางฉบับลงนามจะแสดงที่นี่ พร้อมปุ่มพิมพ์</div>`;return;}
+  const {type,k}=S.sel,it=items[type].find(i=>i.k===k),e=it.v,img=BASE+e.img,mine=store.get('mine'),isMine=mine&&mine.type===type&&mine.k===k;
+  const sub=type==='teacher'?`<span class="tag">${esc(e.dept)}</span>รหัส ${esc(k)}`:type==='room'?`<span class="tag">${esc(e.label)}</span>`:'';
+  v.innerHTML=`<div class="vh"><div><h2>${TYPE_LBL[type]} ${esc(type==='teacher'?it.title:it.title)}</h2><div class="sub">${sub} ${esc(SET.termLabel)}</div></div>
+    <div class="acts"><button class="btn pri" type="button" id="pr">${ico.print}พิมพ์</button>
+      <a class="btn" href="${esc(img)}" download="${esc(TYPE_LBL[type]+'_'+k.replace('/','-'))}.jpg">${ico.dl}ภาพ</a>
+      <a class="btn" href="${esc(BASE+SET.pdf[type])}#page=${e.page}" target="_blank" rel="noopener">${ico.pdf}PDF หน้า ${e.page}</a>
+      <button class="btn" type="button" id="cp" title="คัดลอกลิงก์">${ico.link}ลิงก์</button>
+      <button class="btn" type="button" id="me" aria-pressed="${isMine}" title="ตั้งเป็นตารางของฉัน">${ico.star}${isMine?'ของฉัน':'ตั้งเป็นของฉัน'}</button></div></div>
+    <div class="vb"><a href="${esc(img)}" target="_blank" rel="noopener" title="แตะเพื่อดูภาพขนาดเต็ม"><img src="${esc(img)}" alt="${esc(TYPE_LBL[type]+' '+it.title)} ฉบับลงนาม"></a></div>
+    <div class="note">ภาพสแกนจากเอกสารที่ลงนามแล้ว ${esc(SET.edition)} · หากมีการเปลี่ยนแปลงภายหลัง ให้ยึดประกาศฉบับล่าสุด</div>`;
+  $('#pr').onclick=()=>printImgs([img]);
+  $('#cp').onclick=()=>{const u=location.href.split('#')[0]+'#'+type+'/'+encodeURIComponent(k);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>prompt('คัดลอกลิงก์นี้',u));};
+  $('#me').onclick=()=>{if(isMine)store.set('mine',null);else store.set('mine',{type,k});renderMine();renderView();toast(isMine?'ยกเลิกตารางของฉันแล้ว':'ตั้งเป็นตารางของฉันแล้ว · เปิดหน้านี้ครั้งต่อไปจะเห็นทันที');};}
+function open(type,k){if(!SET[type]||!SET[type][k])return;if(S.type!==type)setType(type);S.sel={type,k};
+  history.replaceState(null,'','#'+type+'/'+encodeURIComponent(k));renderList();renderView();
+  const el=document.querySelector(`.item[data-k="${CSS.escape(k)}"]`);if(el)el.scrollIntoView({block:'nearest'});
+  if(matchMedia('(max-width:860px)').matches)$('#view').scrollIntoView({behavior:'smooth',block:'start'});}
+function printImgs(srcs){const pa=$('#printArea');
+  pa.innerHTML=srcs.map((s,i)=>`<img src="${esc(s)}" alt="">${i%2===1&&i<srcs.length-1?'<div class="pb"></div>':''}`).join('');
+  const ims=[...pa.querySelectorAll('img')];toast(srcs.length>1?`กำลังเตรียม ${srcs.length} ตาราง…`:'กำลังเตรียมพิมพ์…');
+  Promise.all(ims.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r;}))).then(()=>setTimeout(()=>window.print(),50));}
+window.addEventListener('afterprint',()=>{$('#printArea').innerHTML='';});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600);}
+
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setType(b.dataset.t);});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;renderList();});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=visible();if(v.length)open(S.type,v[0].k);}});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.g=b.dataset.g;renderChips();renderList();});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b)open(S.type,b.dataset.k);});
+$('#count').addEventListener('click',e=>{if(e.target.id!=='printAll')return;e.preventDefault();const v=visible();
+  if(v.length>20&&!confirm(`พิมพ์ ${v.length} ตาราง (${Math.ceil(v.length/2)} หน้า A4) ใช่ไหม`))return;printImgs(v.map(it=>BASE+it.v.img));});
+
+/* start: link in URL → saved "mine" → empty */
+const m=decodeURIComponent(location.hash.slice(1)).match(/^(teacher|class|room)\/(.+)$/);
+setType(m?m[1]:'teacher');renderMine();
+if(m)open(m[1],m[2]);else{const mine=store.get('mine');if(mine)open(mine.type,mine.k);else renderView();}
+})();
+</script>
+</body>
+</html>

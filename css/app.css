@@ -377,3 +377,33 @@ table.pv{min-width:760px}
 .od-s{padding-left:6.5cm;margin-top:8px !important}
 .od-sig{text-align:center;margin-top:48px !important;padding-left:4cm}
 @media print{@page ordp{size:A4 portrait;margin:1.8cm 2cm 1.5cm 3cm}.ordp{page:ordp}.ordp .ordoc{max-width:none}}
+
+/* official print layout — A4 portrait, two timetables per page (like the signed school copies) */
+@media print{
+  @page offp{size:A4 portrait;margin:7mm 8mm}
+  .pp.off{page:offp;display:block;gap:0;font-family:"Sarabun",var(--body)}
+  .ofb{height:139mm;display:flex;flex-direction:column;overflow:hidden}
+  .ofb+.ofb{margin-top:5mm;border-top:.5pt dashed #bbb;padding-top:4mm;height:134mm}
+  .ofh{display:flex;align-items:center;gap:3mm;margin:0 0 1.5mm 6mm}
+  .ofh img{width:13mm;height:auto}
+  .ofh div{font-size:12pt;font-weight:600;padding-top:3mm}
+  table.oft{width:100%;border-collapse:collapse;table-layout:fixed;flex:1}
+  .oft th,.oft td{border:.7pt solid #222;text-align:center;vertical-align:middle;padding:.3mm .4mm;font-size:8.5pt;line-height:1.15;overflow:hidden}
+  .oft thead th{font-weight:500;background:#f3f0ee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .oft tr.tm th{font-size:7pt;font-weight:400;white-space:nowrap}
+  .oft .c0{width:15mm}
+  .oft tbody th.c0{font-size:11pt;font-weight:700}
+  .oft tbody td{height:19mm}
+  .oc{border-radius:1mm;padding:.4mm .2mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .oc+.oc{margin-top:.5mm}
+  .oc span{display:block;font-size:8pt}
+  .oc span:first-child{font-weight:600;font-size:8.5pt}
+  .mono .oc{background:none!important;color:#000!important}
+  .ofs{display:grid;grid-template-columns:auto 40mm auto auto 40mm auto;justify-content:center;align-items:end;gap:1.5mm;font-size:10.5pt;margin-top:3mm}
+  .ofs i{border-bottom:.8pt dotted #000;height:4mm}
+}
+.nav a.navlink{color:var(--side-muted);text-decoration:none;padding:9px 12px;border-radius:8px;font-family:var(--display);font-size:15px;white-space:nowrap;display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-left:3px solid transparent}
+.nav a.navlink small{font-family:var(--body);font-size:11px;opacity:.7}
+.nav a.navlink:hover{color:var(--side-ink);background:rgba(255,255,255,.06)}
+a.btn.signed{text-decoration:none}
+a.btn.signed::before{content:"✓";margin-right:4px;color:var(--ok)}
