@@ -265,3 +265,13 @@ body.sim .hero{border-color:#2d2a6e;box-shadow:inset 0 0 0 2px #2d2a6e}
 .tadd input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 table.sg button.busy{background:repeating-linear-gradient(135deg,#f1ece6 0 5px,#faf7f4 5px 10px)!important;color:transparent}
 table.sg button.busy[aria-pressed="true"]{background:#b23a2e!important;color:#fff}
+/* quick add in the lesson dialog */
+#edQuick .qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#edQuick button{border:1px solid transparent;border-left:4px solid currentColor;border-radius:8px;padding:6px 10px;font-size:14px;text-align:left}
+#edQuick button em{font-style:normal;font-size:12px;opacity:.85}
+#edQuick button.on{outline:2px solid #1d1d1f;outline-offset:1px}
+details.slotbox summary{cursor:pointer;list-style:none;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+details.slotbox summary::-webkit-details-marker{display:none}
+details.slotbox summary::after{content:" ▾";color:var(--muted)}
+details.slotbox[open] summary{margin-bottom:6px}
+@media screen and (min-width:1280px){#edQuick button{font-size:15.5px}}
