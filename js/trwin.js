@@ -57,11 +57,14 @@ function trwinApply(R,meta){
       if(ns.length===L.tids.length&&!nd.lessons.some(N=>N.d===L.d&&N.p===L.p&&N.tids.some(u=>ns.includes(u)))&&nd.teachers.some(t=>ns.includes(t.uid))){nd.lessons.push({...L,id:uid(),tids:[...ns]});kept++;}});
     R.keptNative=kept;}
   nd.subjects.forEach(s=>{if(R.subjects[s.code])s.name=R.subjects[s.code];});
-  nd.rooms.forEach(r=>{if(R.rooms[r.id])r.note=R.rooms[r.id];});
-  nd.classes.forEach(c=>{if(R.homes[c.id])c.room=R.homes[c.id];});
+  /* teacher names, classes and rooms follow the current data (1 ธ.ค.); TRWIN only fills what is missing */
+  const oldT={},oldR={},oldC={};DB.teachers.forEach(t=>oldT[t.code]=t);DB.rooms.forEach(r=>oldR[r.id]=r);DB.classes.forEach(c=>oldC[c.id]=c);
+  nd.teachers.forEach(t=>{const o=oldT[t.code];if(o){t.name=o.name;if(o.dept)t.dept=o.dept;}});
+  nd.rooms.forEach(r=>{const o=oldR[r.id];r.note=(o&&o.note)||R.rooms[r.id]||r.note||'';});
+  nd.classes.forEach(c=>{const o=oldC[c.id];c.room=(o&&o.room)||R.homes[c.id]||c.room;});
   return nd;}
 function trwinHTML(){const F=TRW.files,R=TRW.res,names=Object.keys(F);
-  let h=`<div class="sheet"><div class="sheet-head"><div><h2>นำเข้าจากโปรแกรมจัดตารางสอน TRWIN</h2><div class="meta">เลือกไฟล์จากโฟลเดอร์ข้อมูลของโปรแกรม (เช่น C:\\TRWIN606) อย่างน้อย <b>teach.dbf</b> · ใส่ subj.dbf room.dbf stud.dbf ด้วยจะได้ชื่อวิชา ชื่อห้อง และห้องประจำชั้น</div></div></div>
+  let h=`<div class="sheet"><div class="sheet-head"><div><h2>นำเข้าจากโปรแกรมจัดตารางสอน TRWIN</h2><div class="meta">เลือกไฟล์จากโฟลเดอร์ข้อมูลของโปรแกรม (เช่น C:\\TRWIN606) อย่างน้อย <b>teach.dbf</b> · ใส่ subj.dbf ด้วยจะได้ชื่อวิชา · ชื่อครู ชั้นเรียน และห้อง ยึดข้อมูลล่าสุด 1 ธ.ค. ในระบบ (ใช้ของ TRWIN เฉพาะที่ยังไม่มี)</div></div></div>
     <label class="btn"><input type="file" id="trwFiles" accept=".dbf,.DBF" multiple hidden>เลือกไฟล์ .dbf</label>
     ${names.length?`<div class="note">ไฟล์ที่เลือก: ${names.map(n=>`<b>${esc(n)}.dbf</b> (${F[n].rows.length} แถว)`).join(' · ')}</div>`:''}
     ${TRW.err?`<div class="warn bad"><span>${esc(TRW.err)}</span></div>`:''}`;

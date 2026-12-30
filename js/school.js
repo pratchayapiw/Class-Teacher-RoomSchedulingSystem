@@ -31,7 +31,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dept]');if
 /* --- convert sub_timetable rows → this app's data --- */
 function fromSchool(list,meta){
   const teachers=[],raw=[];
-  list.forEach(t=>{if(!t||!t.id)return;const u='t'+t.id,on=typeof ORDER_NAMES!=='undefined'&&ORDER_NAMES[String(t.id)];teachers.push({uid:u,code:String(t.id),name:on||t.name||String(t.id),dept:t.dept||'',...(on&&on!==t.name?{srcName:t.name}:{})});
+  list.forEach(t=>{if(!t||!t.id)return;const u='t'+t.id,on='';teachers.push({uid:u,code:String(t.id),name:on||t.name||String(t.id),dept:t.dept||'',...(on&&on!==t.name?{srcName:t.name}:{})});
     (t.e||[]).forEach(x=>{const d=+x[0]-1,p=+x[1]-1,code=String(x[2]||'');if(!(d>=0&&d<5&&p>=0&&p<NP)||!code)return;
       if(code[0]==='~')raw.push({type:'act',act:code.slice(1).trim(),d,p,tids:[u]});
       else raw.push({type:'subj',code,cls:String(x[3]||''),room:String(x[4]||''),d,p,tids:[u]});});});
@@ -55,7 +55,11 @@ async function fetchSchool(){const sb=sbc();if(!sb)return null;
   if(error){SCH.err=error.message;return null;}SCH.row=data;SCH.err='';return data;}
 async function loadSchoolInitial(){const r=await fetchSchool();if(!r||!Array.isArray(r.data)||!r.data.length)return false;
   DB=carryOver(fromSchool(r.data,r),DB);UNDO=[];REDO=[];render();toast(`ดึงตารางของโรงเรียนแล้ว · ครู ${DB.teachers.length} คน`);return true;}
-async function checkSchoolNewer(){const r=await fetchSchool();if(!r)return;
+/* names follow the school's own timetable data (ข้อมูลล่าสุด 1 ธ.ค. 2569) */
+function syncSchoolNames(r){if(!r||!Array.isArray(r.data)||!DB.source||DB.source.table!=='sub_timetable')return 0;let n=0;
+  r.data.forEach(x=>{const t=DB.teachers.find(y=>y.code===String(x.id));if(t&&x.name&&t.name!==x.name){t.name=x.name;delete t.srcName;n++;}});
+  if(n){persist();render();}return n;}
+async function checkSchoolNewer(){const r=await fetchSchool();if(!r)return;syncSchoolNames(r);
   if(DB.source&&r.updated_at&&r.updated_at>DB.source.updated_at){toast('ตารางของโรงเรียนมีข้อมูลใหม่ · ไปที่ จัดการข้อมูล → ตารางโรงเรียน');}
   if(V.view==='data'&&V.dtab==='school')render();}
 function schoolHTML(){const src=DB.source,r=SCH.row,fmt=s=>s?new Date(s).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'–';
@@ -67,7 +71,7 @@ function schoolHTML(){const src=DB.source,r=SCH.row,fmt=s=>s?new Date(s).toLocal
     <div class="tile"><span>ตารางโรงเรียนล่าสุด</span><b style="font-size:16px">${r?esc(r.label||r.term||r.id):SCH.err?'อ่านไม่ได้':'กำลังตรวจสอบ…'}</b><small>${r?`${r.data.length} ครู · อัปเดต ${fmt(r.updated_at)}`:esc(SCH.err)}</small></div></div>
     ${newer?'<div class="warn bad"><span>ตารางของโรงเรียนมีการแก้ไขหลังจากที่ดึงมาครั้งล่าสุด</span></div>':src&&r?'<div class="warn good"><span>ข้อมูลตรงกับตารางของโรงเรียนล่าสุดแล้ว</span></div>':''}
     <div class="row"><button class="btn primary" id="schPull" ${r?'':'disabled'}>ดึงข้อมูลล่าสุดจากตารางโรงเรียน</button><button class="btn" id="schCheck">ตรวจสอบอีกครั้ง</button></div>
-    <div class="note">การดึงข้อมูลจะแทนที่ครู รายวิชา และคาบสอนทั้งหมดด้วยข้อมูลของโรงเรียน ชื่อครูใช้ตามคำสั่งโรงเรียน (ข้อมูลล่าสุด) ส่วนการตั้งค่า เงื่อนไขจัดตาราง ประวัติการลา สอนแทน และแลกคาบยังอยู่ครบ · กด "เลิกทำ" ได้ถ้าเปลี่ยนใจ</div></div>`;
+    <div class="note">การดึงข้อมูลจะแทนที่ครู รายวิชา และคาบสอนทั้งหมดด้วยข้อมูลของโรงเรียน ชื่อครู ชั้นเรียน และห้องใช้ตามตารางของโรงเรียน (ข้อมูลล่าสุด 1 ธ.ค. 2569) ส่วนการตั้งค่า เงื่อนไขจัดตาราง ประวัติการลา สอนแทน และแลกคาบยังอยู่ครบ · กด "เลิกทำ" ได้ถ้าเปลี่ยนใจ</div></div>`;
   return h;}
 document.addEventListener('click',async e=>{const b=e.target.closest('#schPull,#schCheck');if(!b)return;
   if(b.id==='schCheck'){SCH.row=null;render();await fetchSchool();return render();}

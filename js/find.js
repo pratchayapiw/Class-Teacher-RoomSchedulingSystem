@@ -20,7 +20,7 @@ const [yy,tt]=TERM.split('-');$('#heroTerm').textContent=`ภาคเรีย�
 /* --- data: saved timetable (timetables) → whole-school import (sub_timetable) --- */
 function uid(){return Math.random().toString(36).slice(2,10);}
 function fromSchool(list){const teachers=[],raw=[];
-  list.forEach(t=>{if(!t||!t.id)return;const u='t'+t.id,on=typeof ORDER_NAMES!=='undefined'&&ORDER_NAMES[String(t.id)];teachers.push({uid:u,code:String(t.id),name:on||t.name||String(t.id),dept:t.dept||''});
+  list.forEach(t=>{if(!t||!t.id)return;const u='t'+t.id,on='';teachers.push({uid:u,code:String(t.id),name:on||t.name||String(t.id),dept:t.dept||''});
     (t.e||[]).forEach(x=>{const d=+x[0]-1,p=+x[1]-1,code=String(x[2]||'');if(!(d>=0&&d<5&&p>=0&&p<NP)||!code)return;
       if(code[0]==='~')raw.push({type:'act',act:code.slice(1).trim(),d,p,tids:[u]});
       else raw.push({type:'subj',code,cls:String(x[3]||''),room:String(x[4]||''),d,p,tids:[u]});});});
