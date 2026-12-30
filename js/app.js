@@ -22,7 +22,7 @@ function subjInfo(code){
   const lv=m[1]==='2'?+m[2]:m[1]==='3'?+m[2]+3:0;
   return `${g} · ${m[3]==='1'?'พื้นฐาน':'เพิ่มเติม'}${lv?' · ม.'+lv:''}`;
 }
-const subjTitle=c=>{const s=subjOf(c);return (s&&s.name)||subjInfo(c)||'';};
+const subjTitle=c=>{const s=subjOf(c);return (s&&s.name)||(typeof SUBJECT_NAMES!=='undefined'&&SUBJECT_NAMES[c])||subjInfo(c)||'';};
 function kind(L){if(L.type==='act')return /^ค้นคว้า/.test(L.act)?'k-is':'k-act';const c=L.code||'';
   if(isNative(c))return'k-nat'; const m=c.match(/^\D\d\d(\d)/);
   if(c[0]==='อ')return m&&m[1]==='2'?'k-en2':'k-en1'; return({'จ':'k-zh','ญ':'k-ja','ส':'k-so','ท':'k-th','ค':'k-ma','ว':'k-sc','พ':'k-pe','ศ':'k-ar','ง':'k-ca','ก':'k-gu'})[c[0]]||'k-act';}

@@ -343,3 +343,10 @@ table.pv{min-width:760px}
 .k-th{background:var(--th);color:var(--th-ink)} .k-ma{background:var(--ma);color:var(--ma-ink)} .k-sc{background:var(--sc);color:var(--sc-ink)}
 .k-pe{background:var(--pe);color:var(--pe-ink)} .k-ar{background:var(--ar);color:var(--ar-ink)} .k-ca{background:var(--ca);color:var(--ca-ink)} .k-gu{background:var(--gu);color:var(--gu-ink)}
 .deptbar .lvl{width:auto;white-space:nowrap}
+
+.ord{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface-2)}
+.ord-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ord-h b{font-family:var(--display);font-weight:500;font-size:15px;margin-right:4px}
+.ord ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 18px}
+.ord li{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;border-bottom:1px dotted var(--line);padding:3px 0}
+.ord li b{font-variant-numeric:tabular-nums}

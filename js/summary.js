@@ -32,6 +32,11 @@ function sumData(ctx,key){
   const f=ctx==='teacher'?L=>L.tids.includes(key):ctx==='class'?L=>inClass(L,key):L=>L.type==='subj'&&L.room===key;
   const self=ctx==='teacher'?key:null,s=summarize(DB.lessons.filter(f),self);
   return{s,self,tiles:tilesFor(ctx,s,self)};}
+const ordOf=code=>(typeof ORDER_WORKLOAD!=='undefined'&&ORDER_WORKLOAD[code])||null;
+function ordStatus(o,s){if(!o)return'';const tot=s.teach+s.act+s.is;return o.subj===s.teach&&o.total===tot?'ตรง':o.subj===s.teach?'คาบสอนตรง':'ต่าง';}
+function orderHTML(code,s){const o=ordOf(code);if(!o)return'';const tot=s.teach+s.act+s.is,okS=o.subj===s.teach,okT=o.total===tot;
+  return`<div class="ord"><div class="ord-h"><b>ภาระงานตามคำสั่ง ${esc(ORDER_TERM)}</b><span class="pill ${okS?'ok':'wait'}">คาบสอน ${okS?o.subj+' · ตรงกับตาราง':`คำสั่ง ${o.subj} · ตาราง ${s.teach}`}</span><span class="pill ${okT?'ok':'wait'}">รวม ${okT?o.total+' · ตรงกับตาราง':`คำสั่ง ${o.total??'–'} · ตาราง ${tot}`}</span></div>
+    <ul>${o.items.map(([t,n])=>`<li><span>${esc(t)}</span><b>${n}</b></li>`).join('')}</ul><div class="note">ตัวเลขในตารางนับจากคาบที่ลงเวลาไว้จริง คาบที่ต่างกันมักเป็นกิจกรรมที่นับต่างกัน เช่น ติว ONET ซ่อมเสริม หรือประชุม</div></div>`;}
 function sumHTML(ctx,key){if(!key)return'';const {s,self,tiles}=sumData(ctx,key);
   const rows=Object.values(s.bySubj).sort((a,b)=>numSort(a.code,b.code)||sortCls(a.cls,b.cls));
   const who=g=>[...g.tids].filter(u=>u!==self).map(u=>tShort(TU(u))).join(' + ');
@@ -43,6 +48,7 @@ function sumHTML(ctx,key){if(!key)return'';const {s,self,tiles}=sumData(ctx,key)
     </tbody><tfoot><tr><th colspan="4">รวม</th><th class="num">${rows.reduce((a,g)=>a+g.n,0)}</th><th></th></tr></tfoot></table></div>`;
   const acts=Object.entries(s.byAct).sort((a,b)=>b[1].n-a[1].n);
   if(acts.length)h+=`<div class="acts"><span class="lbl">กิจกรรมและค้นคว้า</span>${acts.map(([a,g])=>`<span class="${g.k==='is'?'k-is':'k-act'}">${esc(a)} · ${g.n}</span>`).join('')}</div>`;
+  if(ctx==='teacher'&&TU(key))h+=orderHTML(TU(key).code,s);
   return h+'</div>';}
 function sumTSV(ctx,key){ctx=ctx||V.view;key=key||(ctx==='teacher'?V.t:ctx==='class'?V.c:V.r);if(!key)return'';
   const {s,self,tiles}=sumData(ctx,key),o=['สรุป',tiles.map(t=>t[0]).join('\t'),tiles.map(t=>t[1]).join('\t'),'','รหัสวิชา\tรายวิชา\tชั้น\tครูผู้สอน\tห้อง\tคาบ/สัปดาห์'];
@@ -64,13 +70,13 @@ function sumTable(){const eng=ENGT();
       rows:rows.map(({r,s})=>({open:`data-open-r="${esc(r.id)}"`,cells:[r.id,r.note||'',s.slots.size,Math.round(s.slots.size/(NP*5)*100)+'%',[...s.cls].sort(sortCls).join(', '),...eng.map(e=>s.eng[e.uid]||0)]})),sum:[2,...eng.map((_,i)=>5+i)]};}
   const rows=tView().map(t=>({t,s:summarize(DB.lessons.filter(L=>L.tids.includes(t.uid)),t.uid)}));
   return{title:V.dept?'สรุปรายคน · '+V.dept:'สรุปรายคน',meta:'ต่อสัปดาห์ ไม่รวมโฮมรูมและ PLC · คาบสอนร่วมนับให้ครูทุกคนในคาบ · แถว ENG แสดงคาบที่สอนร่วมกับครูไทย (ไม่นับซ้ำในแถวรวม)',
-    head:['รหัส','ชื่อ-นามสกุล','คาบสอน','กิจกรรม','ค้นคว้า',...eng.map(e=>'ร่วม '+engShort(e)),'รวม'],num:[2,3,4,...eng.map((_,i)=>5+i),5+eng.length],
-    rows:rows.map(({t,s})=>({skip:isNativeT(t.uid)?eng.map((_,i)=>5+i):[],open:`data-open-t="${t.uid}"`,cells:[t.code,t.name,s.teach,s.act,s.is,...eng.map(e=>e.uid===t.uid?s.co:(s.eng[e.uid]||0)),s.teach+s.act+s.is]})),
-    sum:[2,3,4,...eng.map((_,i)=>5+i),5+eng.length]};}
+    head:['รหัส','ชื่อ-นามสกุล','คาบสอน','กิจกรรม','ค้นคว้า',...eng.map(e=>'ร่วม '+engShort(e)),'รวม','สอนตามคำสั่ง','รวมตามคำสั่ง','เทียบคำสั่ง'],num:[2,3,4,...eng.map((_,i)=>5+i),5+eng.length,6+eng.length,7+eng.length],
+    rows:rows.map(({t,s})=>({skip:isNativeT(t.uid)?eng.map((_,i)=>5+i):[],open:`data-open-t="${t.uid}"`,cells:[t.code,t.name,s.teach,s.act,s.is,...eng.map(e=>e.uid===t.uid?s.co:(s.eng[e.uid]||0)),s.teach+s.act+s.is,ordOf(t.code)?.subj??'',ordOf(t.code)?.total??'',ordStatus(ordOf(t.code),s)||'ไม่มีในคำสั่ง']})),
+    sum:[2,3,4,...eng.map((_,i)=>5+i),5+eng.length,6+eng.length,7+eng.length]};}
 function sumPageHTML(){const T=sumTable(),tot=T.head.map((_,i)=>T.sum.includes(i)?T.rows.reduce((a,r)=>a+((r.skip||[]).includes(i)?0:(+r.cells[i]||0)),0):'');tot[0]='รวม';
   return`<div class="sheet"><div class="sheet-head"><div><h2>${T.title}</h2><div class="meta">${T.meta} · แตะแถวเพื่อเปิดตาราง</div></div><button class="btn sm" data-sumcopy="1">คัดลอกไปวางใน Excel</button></div>
     <div class="tt-wrap" style="border:0"><table class="dt"><thead><tr>${T.head.map((h,i)=>`<th class="${T.num.includes(i)?'num':''}">${esc(h)}</th>`).join('')}</tr></thead>
-    <tbody>${T.rows.map(r=>`<tr class="click" ${r.open}>${r.cells.map((c,i)=>`<td class="${T.num.includes(i)?'num':''}">${i===2?`<b>${esc(c)}</b>`:esc(c===0?'–':c)}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tbody>${T.rows.map(r=>`<tr class="click" ${r.open}>${r.cells.map((c,i)=>`<td class="${T.num.includes(i)?'num':''}">${i===2?`<b>${esc(c)}</b>`:c==='ตรง'?'<span class="pill ok">ตรง</span>':c==='ต่าง'||c==='คาบสอนตรง'||c==='ไม่มีในคำสั่ง'?`<span class="pill wait">${esc(c)}</span>`:esc(c===0?'–':c)}</td>`).join('')}</tr>`).join('')}</tbody>
     <tfoot><tr>${tot.map((c,i)=>`<th class="${T.num.includes(i)?'num':''}">${esc(c)}</th>`).join('')}</tr></tfoot></table></div></div>`;}
 $('#picker').addEventListener('click',e=>{const b=e.target.closest('[data-sumtab]');if(!b)return;V.sumtab=b.dataset.sumtab;render();});
 $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-sumcopy]');if(!b)return;const T=sumTable();
