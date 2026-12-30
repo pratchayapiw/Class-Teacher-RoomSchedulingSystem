@@ -54,7 +54,7 @@ function pageHTML(it,opt){const S=settings(),f=itemFilter(it);
   return pageHead(itemTitle(it),tg)+g+sum+(opt.sig?signBlock(roles):'');}
 
 /* --- official layout (js/official.js): A4 portrait, 2 per page, same department --- */
-function offTerm(){const [y,t]=String(typeof TERM_SEL!=='undefined'?TERM_SEL:'').split('-');return y&&t?`ภาคเรียนที่ ${t}/${y}`:settings().term;}
+function offTerm(){const [y,t]=String(typeof TERM_SEL!=='undefined'?TERM_SEL:'').replace(/^sim-/,'').split('-');return y&&t?`ภาคเรียนที่ ${t}/${y}`:settings().term;}
 function offModel(){const S=settings();
   return{teachers:DB.teachers,lessons:DB.lessons,classes:DB.classes,rooms:DB.rooms,school:S.school,term:offTerm(),lunch:S.lunch||{lower:3,upper:4},NP,TIMES,
     subjName:c=>subjTitle(c)||'',kind,sig:true,share:SHARE,rules:S.rules||[],advLv:t=>new Set(advisedBy(t.code).map(OFF.lvOf))};}

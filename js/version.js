@@ -1,6 +1,7 @@
 /* ---------- เวอร์ชันของระบบ · มีอะไรใหม่ · แจ้งเมื่อมีเวอร์ชันใหม่ขึ้นเว็บ ---------- */
-const APP_VERSION='2.1.0',APP_BUILD='2026-12-30';
+const APP_VERSION='2.2.0',APP_BUILD='2026-12-30';
 const CHANGELOG=[
+  ['2.2.0','30 ธ.ค. 2569',['โหมดจำลองภาคเรียนใหม่: ทดลองสำรวจและจัดตารางภาคเรียนที่ 1/2570 กลุ่มสาระภาษาต่างประเทศ โดยไม่กระทบตารางจริง (ตั้งค่าระบบ → รายวิชาที่สอน → เริ่มจำลอง)','ไฟล์สำรวจรองรับชั้นที่มีสาย เช่น 4/5Chi 5/6Math']],
   ['2.1.0','30 ธ.ค. 2569',['ตั้งชื่อเว็บ โรงเรียน ฝ่าย และงานได้ (ตั้งค่าระบบ → ทั่วไป) แสดงที่หัวเว็บของทุกคน','ระบบอัปเดตเวอร์ชัน: แสดงเวอร์ชัน มีอะไรใหม่ และแจ้งเมื่อมีเวอร์ชันใหม่ให้กดโหลด']],
   ['2.0.0','30 ธ.ค. 2569',['หน้าภาพรวม ตรวจสอบทั้งโรงเรียน ค้นหากลาง หาห้อง/ครูว่าง','เมนูจัดตาราง: ตารางสอน ตารางเรียน ตารางห้องเชื่อมกัน แตะวิชาจากไฟล์สำรวจแล้ววางในช่องสีเขียว แก้ไขแบบเรียลไทม์','ตั้งค่าระบบ: เงื่อนไขประจำ เงื่อนไขรายบุคคล ตำแหน่ง รายวิชาที่สอน ครูที่ปรึกษา','นำเข้าจากโปรแกรม TRWIN · การลบต้องยืนยัน 2 ครั้ง','พิมพ์แบบประกาศ A4 แนวตั้ง 2 ตาราง/หน้า ลายเซ็นสแกน ฟอนต์ TH SarabunIT๙ · หน้าครูหาตาราง · ธีมมินิมอล']],
   ['1.5.0','ธ.ค. 2569',['ดึงตารางทั้งโรงเรียนจากฐานข้อมูล แยกตามกลุ่มสาระ','เทียบภาระงานตามคำสั่ง · ครูที่ปรึกษา · สำรวจรายวิชาออนไลน์ ร่างคำสั่ง Word','ฉบับสแกนลงนาม ธ.ค. 2569']],
@@ -15,7 +16,7 @@ $('#verChip').onclick=openVer;
 AFTER.push(()=>{const S=settings(),dep=[S.division,S.work].filter(Boolean).join(' · ');
   const set=(id,v)=>{const el=document.getElementById(id);if(el&&el.textContent!==v)el.textContent=v;};
   set('brandName',S.appName);set('brandSchool',S.school);set('brandDept',dep);set('heroName',S.appName);set('heroSub',[S.school,dep].filter(Boolean).join(' · '));
-  set('verChip',`เวอร์ชัน ${APP_VERSION} · มีอะไรใหม่`);const t=`${S.appName} · ${S.school}`;if(document.title!==t)document.title=t;});
+  set('heroTerm',(typeof offTerm==='function'?offTerm():'')+(typeof IS_SIM!=='undefined'&&IS_SIM?' · จำลอง':''));set('verChip',`เวอร์ชัน ${APP_VERSION} · มีอะไรใหม่`);const t=`${S.appName} · ${S.school}`;if(document.title!==t)document.title=t;});
 /* tell people once after an update */
 setTimeout(()=>{let seen='';try{seen=localStorage.getItem('wr-ver')||'';localStorage.setItem('wr-ver',APP_VERSION);}catch(e){}
   if(seen&&seen!==APP_VERSION)toast(`อัปเดตเป็นเวอร์ชัน ${APP_VERSION} แล้ว · กด "มีอะไรใหม่" ที่แถบซ้ายเพื่อดูรายละเอียด`);},1800);

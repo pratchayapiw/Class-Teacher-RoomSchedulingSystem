@@ -8,7 +8,7 @@ function reqCls(v){const out=[];if(v==null||v==='')return out;
   let lv=null;
   s.split(/[,\s]+/).filter(Boolean).forEach(tok=>{let m=tok.match(/^(\d)\/(\d+)-(?:(\d)\/)?(\d+)$/);
     if(m){lv=m[1];for(let i=+m[2];i<=+m[4];i++)out.push(`${lv}/${i}`);return;}
-    m=tok.match(/^(\d)\/(\d+)$/);if(m){lv=m[1];out.push(`${lv}/${m[2]}`);return;}
+    m=tok.match(/^(\d)\/(\d+)([A-Za-z]*)$/);if(m){lv=m[1];out.push(`${lv}/${m[2]}${m[3]}`);return;}
     m=tok.match(/^\/?(\d+)$/);if(m&&lv){out.push(`${lv}/${m[1]}`);return;}
     m=tok.match(/^(\d)$/);if(m&&!lv)lv=m[1];});
   return[...new Set(out)];}

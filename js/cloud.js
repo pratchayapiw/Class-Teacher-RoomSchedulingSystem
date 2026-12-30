@@ -14,6 +14,7 @@ function paintChip(){const b=$('#cloudChip');if(!b)return;const [k,l]=ST[CL.st]|
 AFTER.push(paintChip);
 
 async function cloudInit(){
+  if(String(TERM).startsWith('sim-')){setSt('local','โหมดจำลอง · เก็บในเครื่องนี้');return;}
   if(!CFG.supabaseUrl||!CFG.supabaseAnonKey||!window.supabase){setSt('local');return;}
   SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);CL.on=true;setSt('loading');
   try{const {data}=await SB.auth.getSession();await setUser(data.session?.user||null,true);}catch(e){}

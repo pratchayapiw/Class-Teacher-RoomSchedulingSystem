@@ -1,8 +1,8 @@
 /* ---------- online subject survey → next-term timetable & teaching order ---------- */
 const SV_CFG=window.APP_CONFIG||{};
 const SVT=SV_CFG.surveyTerm||(()=>{const [y,s]=String(SV_CFG.termId||'2569-2').split('-').map(Number);return s===2?`${y+1}-1`:`${y}-2`;})();
-const termLabel=id=>{const [y,s]=String(id).split('-');return`ภาคเรียนที่ ${s} ปีการศึกษา ${y}`;};
-const termShort=id=>{const [y,s]=String(id).split('-');return`${s}/${y}`;};
+const termLabel=id=>{const sim=String(id).startsWith('sim-'),[y,s]=String(id).replace(/^sim-/,'').split('-');return`ภาคเรียนที่ ${s} ปีการศึกษา ${y}${sim?' (จำลอง)':''}`;};
+const termShort=id=>{const [y,s]=String(id).replace(/^sim-/,'').split('-');return`${s}/${y}`;};
 const SV_Q=new URLSearchParams(location.search),SV_LINK=SV_Q.get('survey')||'',SV_LINKDEPT=SV_Q.get('dept')||'';
 const SV={key:'',rows:{},loaded:false,loading:false,err:'',open:'',edit:null,addNew:false};
 const SV_LS='wr-survey-'+SVT;
