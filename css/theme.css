@@ -198,3 +198,30 @@ table.pgrid{border-collapse:collapse;width:100%;max-width:1100px;table-layout:fi
 .advgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .advgrid div{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column}
 .advgrid span{color:var(--muted);font-size:14px}
+/* overview */
+.gsearch{order:-1;flex:1 1 100%;max-width:640px;position:relative;display:flex;align-items:center}
+.gsearch svg{position:absolute;left:12px;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.gsearch input{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px 10px 40px;font-size:16px}
+.gsearch input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.gres{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.14);max-height:60vh;overflow:auto;padding:4px}
+.gres button{display:grid;grid-template-columns:76px auto 1fr;gap:10px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px}
+.gres button.on,.gres button:hover{background:var(--accent-soft)}
+.gres em{font-style:normal;font-size:12px;color:var(--muted)} .gres span{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.htile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.htile span{color:var(--muted);font-size:14px} .htile b{font-family:var(--display);font-weight:500;font-size:34px;line-height:1.1} .htile small{color:var(--muted)}
+.htile.big{grid-column:span 2} .htile .pbar{height:10px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin:4px 0}.htile .pbar i{display:block;height:100%;background:#2f9e5b}
+.hstat{display:flex;gap:10px;flex-wrap:wrap}
+.hs{flex:1;min-width:150px;border-radius:12px;padding:12px 16px;display:flex;align-items:baseline;gap:10px}
+.hs b{font-size:30px;font-family:var(--display);font-weight:500}.hs.red{background:#fbe3df;color:#9b2c22}.hs.orange{background:#fdecd6;color:#8a4b0c}.hs.yellow{background:#fbf3d3;color:#6f5a0c}
+.hlist{margin:0;padding-left:18px;columns:2;font-size:15px}.hlist li{margin:3px 0}
+.hquick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.hquick button,.hquick a{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit}
+.hquick button:hover,.hquick a:hover{border-color:var(--accent)} .hquick b{font-size:17px} .hquick span{color:var(--muted);font-size:14px}
+details.cgrp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:8px}
+details.cgrp summary{cursor:pointer;font-size:16px} details.cgrp ul{margin:6px 0 2px;padding-left:4px;list-style:none;max-height:360px;overflow:auto}
+details.cgrp li button{border:0;background:none;text-align:left;padding:5px 8px;border-radius:6px;width:100%;font-size:14.5px}
+details.cgrp li button:hover{background:var(--surface-2)}
+details.cgrp.red{border-left:4px solid #c0392b}details.cgrp.orange{border-left:4px solid #d9822b}details.cgrp.yellow{border-left:4px solid #c9a227}
+button.lnk{border:0;background:none;color:var(--accent);padding:0;text-decoration:underline;text-underline-offset:2px}
+@media screen and (min-width:1280px){.gsearch input{font-size:18px;padding:12px 14px 12px 44px}.htile b{font-size:40px}}
