@@ -59,3 +59,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#schPull,#
   ask('ดึงข้อมูลจากตารางโรงเรียน?',`ครูและคาบสอนทั้งหมดในระบบนี้จะถูกแทนที่ด้วยตารางของโรงเรียน (${r.data.length} ครู) กดเลิกทำได้ภายหลัง`,()=>mutate(()=>{DB=carryOver(fromSchool(r.data,r),DB);return`ดึงตารางของโรงเรียนแล้ว · ครู ${DB.teachers.length} คน ${DB.lessons.length} คาบ`;}));});
 
 AFTER.push(()=>{if(V.view==='data'&&V.dtab==='school'&&!SCH.row&&!SCH.err&&!SCH.loading&&sbc()){SCH.loading=true;fetchSchool().then(()=>{SCH.loading=false;render();});}});
+
+/* --- class advisors (ครูที่ปรึกษา) --- */
+function advisorsOf(cls){if(typeof CLASS_ADVISORS==='undefined')return[];const b=baseCls(cls)||cls;
+  return(CLASS_ADVISORS[b]||[]).map(a=>{const t=a.id&&TU('t'+a.id);return t?tShort(t):'ครู'+a.n;});}
+function advisedBy(code){if(typeof CLASS_ADVISORS==='undefined')return[];return Object.keys(CLASS_ADVISORS).filter(c=>CLASS_ADVISORS[c].some(a=>a.id===code)).sort(sortCls);}

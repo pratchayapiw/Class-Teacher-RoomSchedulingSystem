@@ -14,7 +14,7 @@ let EX={scope:'cur',pick:new Set()};
 const GRIDV=['teacher','class','room'];
 function curItem(){if(V.view==='teacher')return{ctx:'teacher',key:V.t};if(V.view==='class')return{ctx:'class',key:V.c};if(V.view==='room')return{ctx:'room',key:V.r};return null;}
 function itemTitle(it){if(it.ctx==='teacher'){const t=TU(it.key);return`ตารางสอน ${t.code} ${t.name}`;}
-  if(it.ctx==='class'){const c=DB.classes.find(x=>x.id===it.key);return`ตารางเรียน ชั้นมัธยมศึกษาปีที่ ${it.key}${c&&c.room?` · ห้องประจำ ${c.room}`:''}`;}
+  if(it.ctx==='class'){const c=DB.classes.find(x=>x.id===it.key);const ad=advisorsOf(it.key);return`ตารางเรียน ชั้นมัธยมศึกษาปีที่ ${it.key}${c&&c.room?` · ห้องประจำ ${c.room}`:''}${ad.length?` · ครูที่ปรึกษา ${ad.join(', ')}`:''}`;}
   const r=DB.rooms.find(x=>x.id===it.key);return`ตารางการใช้ห้อง ${it.key}${r&&r.note?` · ${r.note}`:''}`;}
 function itemFilter(it){return it.ctx==='teacher'?L=>L.tids.includes(it.key):it.ctx==='class'?L=>inClass(L,it.key):L=>L.type==='subj'&&L.room===it.key;}
 function cellLines(it,L){const who=L.tids.filter(u=>u!==it.key).map(u=>tShort(TU(u))).join(' + ');

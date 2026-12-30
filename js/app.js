@@ -139,7 +139,7 @@ function renderView(){
     const subs=[...new Set(DB.lessons.filter(L=>f(L)&&L.type==='subj').map(L=>L.code))].sort();
     const used=new Set(DB.lessons.filter(f).map(L=>L.d+'|'+L.p)).size;
     m.innerHTML=`<div class="sheet"><div class="sheet-head"><div><h2><span class="code">${esc(t.code)}</span>${esc(t.name)}</h2>
-      <div class="meta">รายวิชา: ${subs.map(esc).join(', ')||'—'}</div></div>
+      <div class="meta">${tDept(t)?esc(tDept(t))+' · ':''}${advisedBy(t.code).length?'ครูที่ปรึกษา ม.'+esc(advisedBy(t.code).join(', ม.'))+' · ':''}รายวิชา: ${subs.map(esc).join(', ')||'—'}</div></div>
       <div class="row"><div class="stats"><span><b>${n}</b>คาบสอน</span><span><b>${a}</b>กิจกรรม/ค้นคว้า</span></div>
       <button class="btn sm" data-copy="grid">คัดลอกไปวางใน Excel</button></div></div>
       ${grid(f,'teacher')}${sumHTML('teacher',t.uid)}
@@ -148,7 +148,7 @@ function renderView(){
     if(!key){m.innerHTML='<div class="sheet"><p class="note">ยังไม่มีข้อมูล เพิ่มได้ที่ "จัดการข้อมูล"</p></div>';return;}
     const f=viewFilter(),{n}=countFor(f),cl=isC?DB.classes.find(c=>c.id===key):null,rm=!isC?DB.rooms.find(r=>r.id===key):null;
     m.innerHTML=`<div class="sheet"><div class="sheet-head"><div><h2>${isC?'ชั้น ม.'+esc(key):'ห้อง '+esc(key)}</h2>
-      <div class="meta">${isC?'ห้องประจำ '+esc(cl?.room||'—'):esc(rm?.note||'')}</div></div>
+      <div class="meta">${isC?'ห้องประจำ '+esc(cl?.room||'—')+(advisorsOf(key).length?' · ครูที่ปรึกษา '+esc(advisorsOf(key).join(', ')):''):esc(rm?.note||'')}</div></div>
       <div class="row"><div class="stats"><span><b>${n}</b>คาบ/สัปดาห์</span></div><button class="btn sm" data-copy="grid">คัดลอกไปวางใน Excel</button></div></div>
       ${grid(f,isC?'class':'room')}${sumHTML(V.view,key)}
       <div class="note">ลากเพื่อย้ายหรือสลับคาบ · แตะช่องว่างเพื่อเพิ่มคาบให้${isC?'ชั้นนี้':'ห้องนี้'}</div></div>`;}
