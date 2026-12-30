@@ -7,6 +7,8 @@ let DB=null, V={view:'plan',t:'t0905',c:'',r:'',day:Math.min(4,Math.max(0,new Da
 try{const r=localStorage.getItem(LS2); if(r){const o=JSON.parse(r); if(o.db&&Array.isArray(o.db.lessons))DB=o.db; if(o.v)Object.assign(V,o.v);}
   else if(TERM_SEL===TERM_DEF){const r1=localStorage.getItem(LS1); if(r1){const o=JSON.parse(r1); if(Array.isArray(o.teachers)&&o.teachers[0]?.slots)DB=fromTeacherSlots(o.teachers);}}}catch(e){}
 if(!DB)DB=TERM_SEL===TERM_DEF?seedDB():finishDB({teachers:[],lessons:[]});
+/* an empty next-term opened by mistake → back to the current term */
+if(TERM_SEL!==TERM_DEF&&!String(TERM_SEL).startsWith('sim-')&&!DB.teachers.length){try{localStorage.setItem('wr-term',TERM_DEF);}catch(e){}location.reload();}
 let UNDO=[],REDO=[],IDX=null,C={list:[],flag:new Set()},MOVE=null,DRAG=null,IMP=null;
 function persist(){try{localStorage.setItem(LS2,JSON.stringify({db:DB,v:V}));}catch(e){}}
 
@@ -142,7 +144,7 @@ function renderPicker(){
   else if(V.view==='sub')pk.innerHTML=subPickerHTML();
   else if(V.view==='load')pk.innerHTML=sumPickerHTML();
   else if(V.view==='survey')pk.innerHTML=svPickerHTML();
-  else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['school','ตารางโรงเรียน'],['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'<button class="chip" data-goview="setup">ตั้งค่าระบบ ›</button><button class="chip" data-goview="survey">สำรวจรายวิชา / ลิงก์หัวหน้ากลุ่มสาระ ›</button></div>';
+  else if(V.view==='data')pk.innerHTML='<div class="subtabs">'+[['school','ตารางโรงเรียน'],['teachers','ครู'],['subjects','รายวิชา'],['classes','ชั้นเรียน'],['rooms','ห้องเรียน'],['import','เพิ่มคาบจำนวนมาก'],['backup','สำรอง / กู้คืน']].map(([k,l])=>`<button class="chip" data-dtab="${k}" aria-pressed="${k===V.dtab}">${l}</button>`).join('')+'<button class="chip" data-goview="survey">สำรวจรายวิชา / ลิงก์หัวหน้ากลุ่มสาระ ›</button></div>';
   else pk.innerHTML='';
 }
 function countFor(filter){let n=0,a=0;DB.lessons.forEach(L=>{if(filter(L)){L.type==='act'?a++:n++;}});return{n,a};}

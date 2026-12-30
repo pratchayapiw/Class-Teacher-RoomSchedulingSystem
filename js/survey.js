@@ -259,7 +259,8 @@ document.addEventListener('change',async e=>{if(V.view!=='survey')return;const t
 /* --- term switcher --- */
 AFTER.push(()=>{const sel=document.getElementById('termSel');if(!sel)return;
   let extra=[];try{extra=[localStorage.getItem('wr-term-new')||''];}catch(e){}
-  const ids=[...new Set([TERM_DEF,SVT,TERM_SEL,...extra].filter(Boolean))].sort();
+  let built=[];try{built=[SVT,'sim-2570-1'].filter(id=>{try{const o=JSON.parse(localStorage.getItem('wr-ftt-'+id+'-v2')||'null');return o&&o.db&&o.db.teachers&&o.db.teachers.length;}catch(e){return false;}});}catch(e){}
+  const ids=[...new Set([TERM_DEF,TERM_SEL,...built,...extra].filter(Boolean))].sort();
   const html=ids.map(id=>`<option value="${esc(id)}" ${id===TERM_SEL?'selected':''}>${esc(termLabel(id))}${id===TERM_DEF?' (ปัจจุบัน)':''}</option>`).join('');
   if(sel.dataset.h!==html){sel.innerHTML=html;sel.dataset.h=html;}});
 document.addEventListener('change',e=>{if(e.target.id!=='termSel')return;try{localStorage.setItem('wr-term',e.target.value);}catch(err){}location.reload();});

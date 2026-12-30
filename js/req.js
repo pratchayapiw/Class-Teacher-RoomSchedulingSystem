@@ -37,7 +37,8 @@ function reqResolve(code,base){if(DB.classes.some(c=>c.id===base))return base;co
 /* items with how many periods are already in the timetable */
 function reqItems(mode,key){const R=reqData(),out=[];
   const push=(t,it)=>{const cls=reqResolve(it.code,it.cls);const placed=DB.lessons.filter(L=>L.type==='subj'&&L.code===it.code&&L.tids.includes(t.uid)&&(L.cls===cls||baseCls(L.cls)===it.cls)).length;
-    out.push({id:`R|${t.uid}|${it.code}|${cls}`,code:it.code,name:it.name,cls,room:(DB.classes.find(c=>c.id===cls)||{}).room||'',tids:[t.uid],per:it.per,placed,n:it.per-placed,req:true});};
+    const co=(it.co||[]).map(c=>(DB.teachers.find(x=>x.code===c)||{}).uid).filter(Boolean);
+    out.push({id:`R|${t.uid}|${it.code}|${cls}`,code:it.code,name:it.name,cls,room:it.room||(DB.classes.find(c=>c.id===cls)||{}).room||'',tids:[t.uid,...co],per:it.per,placed,n:it.per-placed,req:true});};
   Object.entries(R.t).forEach(([code,items])=>{const t=DB.teachers.find(x=>x.code===code);if(!t)return;
     items.forEach(it=>{const cls=reqResolve(it.code,it.cls);
       if(mode==='teacher'&&t.uid!==key)return;if(mode==='class'&&cls!==key)return;
