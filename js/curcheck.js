@@ -2,6 +2,8 @@
    ต่อชั้นเรียน: วิชาครบ/ขาด/เกินตามหลักสูตร · วิชานอกหลักสูตร
    ต่อคาบ: ครูตรงกับแบบสำรวจไหม · ห้องมีในระบบไหม · ห้องเหมาะกับวิชาไหม · ห้องตรงกับคาบอื่นของวิชาเดียวกันไหม */
 const VENUE=/โดม|สนาม|สน\.|โรงยิม|อเนก/;
+/* หลักสูตรที่ใช้: แก้ได้ในตั้งค่าระบบ → หลักสูตร (เก็บใน settings.curriculum) ถ้ายังไม่แก้ใช้ค่าจากไฟล์ */
+function curData(){const S=typeof DB!=='undefined'&&DB.settings;return(S&&S.curriculum)||(typeof CURRICULUM!=='undefined'?CURRICULUM:null);}
 /* ระดับชั้นที่ยังใช้รหัสวิชาเดิม (ไม่ตรวจกับโครงสร้างใหม่) ต่อปีการศึกษา · ม.6 ปี 2570 ยังใช้รหัสของปี 2569 */
 const CUR_OLD={'2569':[6],'2570':[6]};
 const curYear=()=>(String(typeof TERM_SEL!=='undefined'?TERM_SEL:'').match(/(\d{4})-\d$/)||[])[1]||'';
@@ -12,9 +14,9 @@ function curKey(c){const m=String(c).match(/^(\d)\/(\d+)(\D*)$/);if(!m)return nu
   if(!suf)return null;            /* 4/2, 5/3 … are base groups of split classes */
   if(suf==='Sci')suf=+m[2]===1?'Sci1':'Sci2';
   return lv+'|'+suf;}
-function curExpect(c){if(typeof CURRICULUM==='undefined')return null;if(curOldLv().includes(+String(c)[0]))return null;const k=curKey(c),C=k&&CURRICULUM[k];if(!C)return null;
+function curExpect(c){if(!curData())return null;if(curOldLv().includes(+String(c)[0]))return null;const k=curKey(c),C=k&&curData()[k];if(!C)return null;
   const m={};(C[curTerm()]||[]).forEach(([code,name,per])=>m[code]={name,per});return{title:C.title,m};}
-function curIssues(){const out=[];if(typeof CURRICULUM==='undefined')return out;
+function curIssues(){const out=[];if(!curData())return out;
   const R=typeof reqData==='function'?reqData():{t:{}};
   DB.classes.forEach(cl=>{const E=curExpect(cl.id);if(!E)return;const got={};
     DB.lessons.forEach(L=>{if(L.type!=='subj'||!L.code||!inClass(L,cl.id))return;if(/^(ก|ENG|Ind)/i.test(L.code))return;got[L.code]=(got[L.code]||0)+1;});
@@ -37,7 +39,7 @@ function curIssues(){const out=[];if(typeof CURRICULUM==='undefined')return out;
   Object.values(tmis).forEach(({t,L,n})=>out.push({sev:'yellow',kind:'ครูไม่ตรงกับแบบสำรวจ',text:`${tShort(t)} · ${L.code} ${subjTitle(L.code)||''} ม.${L.cls} · ${n} คาบ (แบบสำรวจของครูไม่มีวิชา/ชั้นนี้)`,go:{lid:L.id}}));
   return out;}
 /* per-class summary table for the check page */
-function curHTML(){if(typeof CURRICULUM==='undefined')return'';const term=curTerm()==='t1'?'ภาคเรียนที่ 1':'ภาคเรียนที่ 2';
+function curHTML(){if(!curData())return'';const term=curTerm()==='t1'?'ภาคเรียนที่ 1':'ภาคเรียนที่ 2';
   const rows=DB.classes.filter(c=>curExpect(c.id)).sort((a,b)=>sortCls(a.id,b.id)).map(cl=>{const E=curExpect(cl.id),got={};
     DB.lessons.forEach(L=>{if(L.type==='subj'&&L.code&&!/^(ก|ENG|Ind)/i.test(L.code)&&inClass(L,cl.id))got[L.code]=(got[L.code]||0)+1;});
     const need=Object.values(E.m).reduce((a,x)=>a+x.per,0),have=Object.entries(got).filter(([k])=>E.m[k]).reduce((a,[k,n])=>a+Math.min(n,E.m[k].per),0);
@@ -61,7 +63,7 @@ function svItems(){const R=typeof reqData==='function'?reqData():{t:{}},out=[];
 /* code level must match the class level: 21–23 → ม.1–3 · 31–33 → ม.4–6 · 30xxx = ม.ปลายทุกระดับ */
 function lvOk(code,cls){const m=String(code).match(/^\S(\d)(\d)/),l=+String(cls)[0];if(!m||!l)return true;if(m[1]==='3'&&m[2]==='0')return l>=4;return(+m[1]===2&&+m[2]===l)||(+m[1]===3&&+m[2]+3===l);}
 const svGood=()=>svItems().filter(x=>!x.bad);
-function stage1(){const ALL=svItems(),S=ALL.filter(x=>!x.bad),out=[];if(!ALL.length||typeof CURRICULUM==='undefined')return{out,skip:!ALL.length};
+function stage1(){const ALL=svItems(),S=ALL.filter(x=>!x.bad),out=[];if(!ALL.length||!curData())return{out,skip:!ALL.length};
   const badAgg={};ALL.filter(x=>x.bad).forEach(x=>{const k=x.t.code+'|'+x.code;(badAgg[k]??={x,cls:[]}).cls.push(x.cls);});
   Object.values(badAgg).forEach(({x,cls})=>out.push({sev:'orange',kind:'แบบสำรวจกรอกรหัสไม่ตรงระดับชั้น',text:`${tShort(x.t)} · ${x.code} กับ ม.${cls.join(', ')}`,go:{t:x.t.uid}}));
   const byCls={};S.forEach(x=>{const m=(byCls[x.cls]??={});m[x.code]=Math.max(m[x.code]||0,x.per);});
@@ -73,7 +75,7 @@ function stage1(){const ALL=svItems(),S=ALL.filter(x=>!x.bad),out=[];if(!ALL.len
     Object.entries(mine).forEach(([k,p])=>{if(!E.m[k]&&!Object.keys(E.m).some(kk=>fam(kk)===fam(k)&&mine[kk]==null))out.push({sev:'yellow',kind:'รหัสในแบบสำรวจไม่อยู่ในหลักสูตรของแผนนี้',text:`ม.${cl.id} · ${k} ${subjTitle(k)||''} (${p} คาบ)`,go:{c:cl.id}});
       else if(!E.m[k])out.push({sev:'yellow',kind:'รหัสในแบบสำรวจต่างจากหลักสูตร',text:`ม.${cl.id} · แบบสำรวจ ${k} · หลักสูตร ${Object.keys(E.m).find(kk=>fam(kk)===fam(k))} ${E.m[Object.keys(E.m).find(kk=>fam(kk)===fam(k))].name}`,go:{c:cl.id}});});});
   return{out};}
-function stageT(){const out=[];if(typeof CURRICULUM==='undefined')return{out};
+function stageT(){const out=[];if(!curData())return{out};
   curIssues().filter(x=>/หลักสูตร/.test(x.kind)).forEach(x=>out.push({...x,kind:'ตารางเรียน: '+x.kind}));
   const tAgg={},rAgg={};
   DB.lessons.forEach(L=>{if(L.type!=='subj'||!L.code||/^(ก|ENG|Ind)/i.test(L.code)||!L.cls)return;const E=curExpect(L.cls);if(!E||E.m[L.code])return;
