@@ -117,7 +117,7 @@ function gridTSV(title,filter,txt){
 /* link to the signed scan of this timetable (find.html), when the current term has one */
 function signedLink(type,key){const S=typeof SIGNED_SETS!=='undefined'&&SIGNED_SETS[typeof TERM_SEL!=='undefined'?TERM_SEL:''];
   if(!S||!S[type]||!S[type][key])return'';return`<a class="btn sm signed" href="find.html#${type}/${encodeURIComponent(key)}" target="_blank" rel="noopener" title="${esc(S.edition)}">ฉบับลงนาม</a>`;}
-const TITLES={plan:'จัดตาราง (เชื่อมตารางสอน ตารางเรียน ตารางห้อง)',survey:'สำรวจรายวิชาที่สอน',teacher:'ตารางสอนรายบุคคล',class:'ตารางเรียนรายชั้น',room:'ตารางการใช้ห้อง',day:'ภาพรวมรายวัน',load:'สรุปข้อมูล',sub:'สอนแทนและแลกคาบ',auto:'จัดตารางอัตโนมัติ',data:'จัดการข้อมูล'};
+const TITLES={plan:'จัดตาราง',survey:'สำรวจรายวิชาที่สอน',teacher:'ตารางสอนรายบุคคล',class:'ตารางเรียนรายชั้น',room:'ตารางการใช้ห้อง',day:'ภาพรวมรายวัน',load:'สรุปข้อมูล',sub:'สอนแทนและแลกคาบ',auto:'จัดตารางอัตโนมัติ',data:'จัดการข้อมูล'};
 function render(){
   if(!TITLES[V.view])V.view='teacher';
   buildIdx(); C=findConflicts(DB); persist();

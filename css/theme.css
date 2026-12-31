@@ -361,3 +361,57 @@ body.onescreen .one-cr .sheet.planpane td.cell{height:calc((100vh - 300px) * .44
 .kpi{border:1px solid var(--line,#e5e0d8);border-radius:10px;padding:6px 12px;min-width:110px;display:flex;flex-direction:column}
 .kpi b{font-size:1.4rem}.kpi.ok b{color:#2f7d4f}.kpi.bad b{color:#b23b2a}.kpi.info b{color:#2d5f9a}.kpi.wait b{color:#a8670f}
 .termpick{display:flex;gap:6px;align-items:center;font-size:.9rem;margin-right:12px}
+/* ===== หน้าจอสะอาด (v2.13) ===== */
+.hero{display:none}
+body[data-view="home"] .hero{display:block}
+.side-foot{display:none!important}
+body[data-view="plan"] .gsearch{display:none}
+.rtbar>span:not(.dot){display:none}
+.sheet.planpane[data-pane="class"]+.slegend,.sheet.planpane[data-pane="room"]+.slegend,
+.planpane[data-pane="class"] .slegend,.planpane[data-pane="room"] .slegend{display:none}
+.planpane .tt .hr,.planpane .tt .plc{display:none}
+.planpane table.tt{min-width:760px}
+.sheet.tray .sheet-head .meta{font-size:.85rem}
+.pmtabs{display:none}
+details.fold{margin:6px 0}details.fold>summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:4px 0}
+@media (max-width:760px){
+  .brand small,.brand div>span,.vchip,.termbox{font-size:12px}
+  .brand div>*:not(b){display:none}
+  .vchip{display:none}
+  .bar h1{font-size:1.25rem}
+  .pmtabs{display:flex;margin:8px 0;position:sticky;top:0;z-index:5;background:var(--bg,#faf7f2)}
+  .pmtabs button{flex:1;font-size:13px;padding:8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body[data-view="plan"]:not(.onescreen) .planpane{display:none}
+  body[data-view="plan"][data-pm="teacher"] .planpane[data-pane="teacher"],
+  body[data-view="plan"][data-pm="class"] .planpane[data-pane="class"],
+  body[data-view="plan"][data-pm="room"] .planpane[data-pane="room"]{display:block}
+  .planpane{padding:8px 6px!important}
+  .planpane .tt-wrap{overflow:visible;border:0}
+  .planpane table.tt{min-width:0}
+  .planpane .tt thead th{font-size:12px;padding:3px 0}
+  .planpane .tt thead th span{display:none}
+  .planpane .tt th.corner{width:26px;font-size:0}
+  .planpane .tt tbody th.day{font-size:0;width:26px;padding:0}
+  .planpane .tt tbody th.day small{display:none}
+  .planpane .tt tbody tr:nth-child(1) th.day::after{content:'จ'}
+  .planpane .tt tbody tr:nth-child(2) th.day::after{content:'อ'}
+  .planpane .tt tbody tr:nth-child(3) th.day::after{content:'พ'}
+  .planpane .tt tbody tr:nth-child(4) th.day::after{content:'พฤ'}
+  .planpane .tt tbody tr:nth-child(5) th.day::after{content:'ศ'}
+  .planpane .tt tbody th.day::after{font-size:13px;font-weight:600}
+  .sheet.planpane td.cell{height:62px;padding:1px}
+  .planpane .lz{padding:2px 1px;min-height:0;font-size:9px;line-height:1.2;overflow:hidden}
+  .planpane .lz b{font-size:9.5px;letter-spacing:-.2px}
+  .planpane .lz *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .planpane td.cell .plus{font-size:14px;line-height:56px}
+  .planpane td.cell .rulez{font-size:8.5px;padding:1px;margin:0;border-width:1px}
+  .planpane .sheet-head h2{font-size:1.05rem}
+  .sheet.tray{padding:10px}
+  .sheet.tray h2{font-size:1.05rem}
+}
+@media (max-width:760px){
+  .planpane .lz{padding:2px 0;border-left-width:2px!important;font-size:8.5px;letter-spacing:-.3px}
+  .planpane .lz b{font-size:9px;letter-spacing:-.45px;text-overflow:clip}
+  .planpane .tt td,.planpane .tt th{border-width:1px}
+}
+@media (max-width:760px){.planpane .lz *{text-overflow:clip;letter-spacing:-.5px}}
