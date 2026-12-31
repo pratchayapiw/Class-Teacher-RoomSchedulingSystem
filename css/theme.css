@@ -286,5 +286,5 @@ body.bysubj .main > .legend{display:none}
 .tag.k-miss{background:#fdecec;color:#a33;border-color:#f3c4c4}.tag.k-over{background:#fff4e0;color:#9a5b00;border-color:#f1d49a}.tag.k-extra{background:#eef1f6;color:#44546a;border-color:#d5dbe5}
 .curt td{vertical-align:top}
 .steps3{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:8px}.steps3>i{align-self:center;font-style:normal;color:var(--muted);font-size:1.4rem}
-.step3{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line,#ddd);border-radius:12px;text-decoration:none;color:inherit;background:var(--card,#fff)}
+.step3{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line,#ddd);border-radius:12px;text-decoration:none;color:inherit;background:var(--card,#fff)}
 .step3 b{font-size:1.4rem;color:var(--accent,#b5523b)}.step3 small{color:var(--muted)}

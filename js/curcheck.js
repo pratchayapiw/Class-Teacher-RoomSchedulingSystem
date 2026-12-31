@@ -69,9 +69,18 @@ function stage1(){const ALL=svItems(),S=ALL.filter(x=>!x.bad),out=[];if(!ALL.len
     Object.entries(byCls).forEach(([c,m])=>{if(c===cl.id||(b&&baseCls(c)===b)||c===b)Object.entries(m).forEach(([k,p])=>{if(c===cl.id||E.m[k])mine[k]=Math.max(mine[k]||0,p);});});
     Object.entries(E.m).forEach(([k,x])=>{const sv=mine[k]??Object.entries(mine).find(([kk])=>fam(kk)===fam(k)&&!E.m[kk])?.[1];
       if(sv==null)out.push({sev:'orange',kind:'วิชาในหลักสูตรที่แบบสำรวจยังไม่มีผู้สอน',text:`ม.${cl.id} · ${k} ${x.name} (${x.per} คาบ)`,go:{c:cl.id}});
-      else if(mine[k]!=null&&mine[k]!==x.per)out.push({sev:'info',kind:'จำนวนคาบในแบบสำรวจต่างจากหลักสูตร (ใช้ตามแบบสำรวจ)',text:`ม.${cl.id} · ${k} ${x.name} · แบบสำรวจ ${mine[k]} · หลักสูตร ${x.per}`,go:{c:cl.id}});});
+      else if(mine[k]!=null&&mine[k]!==x.per)out.push({sev:'orange',kind:'จำนวนคาบในแบบสำรวจไม่ตรงหลักสูตร',text:`ม.${cl.id} · ${k} ${x.name} · แบบสำรวจ ${mine[k]} · หลักสูตร ${x.per}`,go:{c:cl.id}});});
     Object.entries(mine).forEach(([k,p])=>{if(!E.m[k]&&!Object.keys(E.m).some(kk=>fam(kk)===fam(k)&&mine[kk]==null))out.push({sev:'yellow',kind:'รหัสในแบบสำรวจไม่อยู่ในหลักสูตรของแผนนี้',text:`ม.${cl.id} · ${k} ${subjTitle(k)||''} (${p} คาบ)`,go:{c:cl.id}});
       else if(!E.m[k])out.push({sev:'yellow',kind:'รหัสในแบบสำรวจต่างจากหลักสูตร',text:`ม.${cl.id} · แบบสำรวจ ${k} · หลักสูตร ${Object.keys(E.m).find(kk=>fam(kk)===fam(k))} ${E.m[Object.keys(E.m).find(kk=>fam(kk)===fam(k))].name}`,go:{c:cl.id}});});});
+  return{out};}
+function stageT(){const out=[];if(typeof CURRICULUM==='undefined')return{out};
+  curIssues().filter(x=>/หลักสูตร/.test(x.kind)).forEach(x=>out.push({...x,kind:'ตารางเรียน: '+x.kind}));
+  const tAgg={},rAgg={};
+  DB.lessons.forEach(L=>{if(L.type!=='subj'||!L.code||/^(ก|ENG|Ind)/i.test(L.code)||!L.cls)return;const E=curExpect(L.cls);if(!E||E.m[L.code])return;
+    L.tids.forEach(u=>{const k=u+'|'+L.code+'|'+L.cls;(tAgg[k]??={u,L,n:0}).n++;});
+    if(L.room){const k=L.room+'|'+L.code+'|'+L.cls;(rAgg[k]??={L,n:0}).n++;}});
+  Object.values(tAgg).forEach(({u,L,n})=>out.push({sev:'yellow',kind:'ตารางสอน: สอนรหัสที่ไม่อยู่ในหลักสูตรของชั้นนั้น',text:`${tShort(TU(u))} · ${L.code} ${subjTitle(L.code)||''} ม.${L.cls} · ${n} คาบ`,go:{t:u}}));
+  Object.values(rAgg).forEach(({L,n})=>out.push({sev:'yellow',kind:'ตารางใช้ห้อง: ใช้ห้องกับรหัสที่ไม่อยู่ในหลักสูตร',text:`ห้อง ${L.room} · ${L.code} ม.${L.cls} · ${n} คาบ`,go:{lid:L.id}}));
   return{out};}
 function stage2(){const S=svGood(),out=[];if(!svItems().length)return{out,skip:true};
   const subj=DB.lessons.filter(L=>L.type==='subj'&&L.code&&!/^(ก|ENG|Ind)/i.test(L.code)),used=new Set();
@@ -93,15 +102,16 @@ function stage3(){const out=[],CT={teacher:'ครูสอนซ้อน (ต�
       if(got!==w)out.push({sev:got<w?'orange':'yellow',kind:'คาบรวมในตารางเรียนไม่เท่าแบบสำรวจ',text:`ม.${cl.id} · ตารางเรียน ${got} คาบ · แบบสำรวจ ${w} คาบ`,go:{c:cl.id}});});}
   return{out};}
 const SEV3={red:['🔴','ต้องแก้'],orange:['🟠','ควรแก้'],yellow:['🟡','ตรวจ'],info:['ℹ️','ข้อมูล']};
-function stagedHTML(){const st=[['1','ไฟล์หลักสูตร ↔ แบบสำรวจ','วิชาในโครงสร้างหลักสูตรของแต่ละแผน มีผู้สอนในแบบสำรวจครบไหม รหัสตรงไหม (จำนวนคาบใช้ตามแบบสำรวจ ต่างจากหลักสูตรเป็นข้อมูลประกอบ)',stage1()],
-  ['2','แบบสำรวจ ↔ ตารางสอน','ทุกรายการในแบบสำรวจลงตารางครบตามจำนวนคาบไหม และมีคาบในตารางที่ไม่อยู่ในแบบสำรวจไหม',stage2()],
-  ['3','ตารางสอน ↔ ตารางเรียน ↔ ตารางใช้ห้อง','คาบชนของครู ชั้น ห้อง · คาบไม่มีห้อง · ห้องไม่เหมาะ · คาบรวมของแต่ละชั้นเทียบแบบสำรวจ',stage3()]];
+function stagedHTML(){const st=[['1','หลักสูตร ↔ แบบสำรวจ','ยึดโครงสร้างหลักสูตรเป็นหลัก: วิชาในหลักสูตรของแต่ละแผนมีผู้สอนในแบบสำรวจครบไหม รหัสและจำนวนคาบตรงหลักสูตรไหม',stage1()],
+  ['2','หลักสูตร ↔ ตารางเรียน · ตารางสอน · ตารางใช้ห้อง','ทุกชั้นลงวิชาครบ ไม่ขาด ไม่เกินตามหลักสูตร · ครูและห้องใช้กับรหัสที่อยู่ในหลักสูตรของชั้นนั้น',stageT()],
+  ['3','แบบสำรวจ ↔ ตารางสอน','ทุกรายการในแบบสำรวจลงตารางครบตามจำนวนคาบไหม และมีคาบในตารางที่ไม่อยู่ในแบบสำรวจไหม',stage2()],
+  ['4','ตารางสอน ↔ ตารางเรียน ↔ ตารางใช้ห้อง','คาบชนของครู ชั้น ห้อง · คาบไม่มีห้อง · ห้องไม่เหมาะ · คาบรวมของแต่ละชั้นเทียบแบบสำรวจ',stage3()]];
   const src=(typeof reqData==='function'&&reqData().src)||'';
   const grp=list=>{const by={};list.forEach(x=>(by[x.sev+'|'+x.kind]??=[]).push(x));const ord={red:0,orange:1,yellow:2,info:3};
     return Object.entries(by).sort((a,b)=>ord[a[0].split('|')[0]]-ord[b[0].split('|')[0]]).map(([k,xs])=>{const [s,kd]=k.split('|');
       return`<details class="cgrp ${s==='info'?'yellow':s}" ${xs.length<=8?'open':''}><summary>${SEV3[s][0]} <b>${esc(kd)}</b> <span class="code">${xs.length}</span></summary><ul>${xs.map(x=>`<li><button ${goAttr(x.go||{})}>${esc(x.text)}</button></li>`).join('')}</ul></details>`;}).join('');};
-  return`<div class="sheet"><div class="sheet-head"><div><h2>ตรวจความสอดคล้อง 3 ขั้น</h2><div class="meta">เรียงตามลำดับการทำงาน: ไฟล์หลักสูตร → แบบสำรวจ${src?` (${esc(src)})`:''} → ตารางสอน · ตารางเรียน · ตารางใช้ห้อง · แก้จากขั้นที่ 1 ก่อน</div></div></div>
-    <div class="steps3">${st.map(([n,t,d,r])=>{const c=s=>r.out.filter(x=>x.sev===s).length;return`<a class="step3" href="#st${n}"><b>${n}</b><span>${esc(t)}</span><small>${r.skip?'ยังไม่มีแบบสำรวจของภาคเรียนนี้':r.out.filter(x=>x.sev!=='info').length?['red','orange','yellow'].map(s=>c(s)?SEV3[s][0]+' '+c(s):'').join(' '):'✓ ไม่พบจุดต่าง'}</small></a>`;}).join('<i>→</i>')}</div></div>
+  return`<div class="sheet"><div class="sheet-head"><div><h2>ตรวจความสอดคล้อง · ยึดหลักสูตรเป็นหลัก</h2><div class="meta">เรียงตามลำดับงาน: ไฟล์หลักสูตร → แบบสำรวจ${src?` (${esc(src)})`:''} → ตารางสอน · ตารางเรียน · ตารางใช้ห้อง · จุดที่ไม่ตรงหลักสูตรแจ้งเตือนทุกขั้น · แก้จากขั้นที่ 1 ก่อน</div></div></div>
+    <div class="steps3">${st.map(([n,t,d,r])=>{const c=s=>r.out.filter(x=>x.sev===s).length;return`<a class="step3" href="#st${n}"><b>${n}</b><span>${esc(t)}</span><small>${r.skip?'ยังไม่มีแบบสำรวจของภาคเรียนนี้':r.out.filter(x=>x.sev!=='info').length?['red','orange','yellow'].map(s=>c(s)?SEV3[s][0]+' '+c(s):'').join(' '):'✓ ไม่พบจุดต่าง'}</small></a>`;}).join('<i>→</i>')}</div>${curOldLv().length?`<div class="note">ม.${curOldLv().join(', ม.')} ปีการศึกษา ${curYear()} ใช้รหัสวิชาเดิม ไม่ตรวจกับหลักสูตรใหม่</div>`:''}</div>
   ${st.map(([n,t,d,r])=>`<div class="sheet" id="st${n}"><div class="sheet-head"><div><h2><span class="code">ขั้น ${n}</span> ${esc(t)}</h2><div class="meta">${esc(d)}</div></div></div>
     ${r.skip?'<div class="note">ยังไม่มีแบบสำรวจของภาคเรียนนี้ (นำเข้าได้ที่ ตั้งค่าระบบ → รายวิชาที่สอน)</div>':r.out.length?grp(r.out):'<div class="warn good"><span>✓ ไม่พบจุดที่ไม่ตรงกัน</span></div>'}</div>`).join('')}`;}
 /* the staged check replaces the curriculum table + issue list on the check page */
