@@ -8,7 +8,7 @@
 <link rel="icon" href="img/emblem.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500&family=Sarabun:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/official.css?v=2.20.1">
+<link rel="stylesheet" href="css/official.css?v=2.20.2">
 <style>
 :root{
   --bg:#f6f6f4;--surface:#fff;--ink:#22201e;--muted:#6f6a66;--line:#e7e2de;--soft:#f3efec;
@@ -63,7 +63,7 @@ a{color:inherit}
 .mine b{font-weight:600}
 .mine span{color:var(--muted);font-size:13px;margin-left:auto}
 
-.list{display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 330px);min-height:240px;overflow:auto;padding-right:4px}
+.list{display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 330px);overflow:auto;padding-right:4px}
 @media (max-width:860px){.list{max-height:46vh}}
 .list .h{font-size:12px;color:var(--muted);letter-spacing:.02em;padding:10px 10px 4px;display:flex;align-items:center;gap:6px}
 .list .h i{width:8px;height:8px;border-radius:50%;background:var(--g,var(--k))}
@@ -99,7 +99,9 @@ a{color:inherit}
 body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(0,0,0,.05) 1px,transparent 0) 0 0/22px 22px}
 .top{max-width:1240px}
 .wrap{max-width:1240px}
-.hero{max-width:1200px;margin:4px auto 10px;border:1px solid var(--line);border-radius:16px;background:var(--surface) url(img/hero.svg?v=3) right center/auto 100% no-repeat;padding:18px 22px;min-height:96px;display:flex;flex-direction:column;justify-content:center}
+.list[hidden]{display:none}
+@media (max-width:860px){.view:has(.blank){display:none}}
+.hero{max-width:1200px;margin:4px auto 10px;border:1px solid var(--line);border-radius:16px;background:var(--surface) url(img/hero.svg?v=3) right center/auto 100% no-repeat;padding:12px 18px;min-height:0;display:flex;flex-direction:column;justify-content:center}
 .hero small{color:var(--t);font-weight:600;font-size:13px}
 .hero b{font-family:var(--display);font-weight:500;font-size:clamp(18px,2.4vw,24px);line-height:1.25}
 .hero span{color:var(--muted);font-size:14px}
@@ -125,7 +127,7 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(0,0,0,.05) 1px,
   .scanp img+img{margin-top:6mm}
 }
 </style>
-<link rel="stylesheet" href="css/brand.css?v=2.20.1">
+<link rel="stylesheet" href="css/brand.css?v=2.20.2">
 <meta name="theme-color" content="#3d1a63">
 </head>
 <body data-type="teacher">
@@ -134,7 +136,7 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(0,0,0,.05) 1px,
   <div><h1>ค้นหาตาราง</h1><p>โรงเรียนวรราชาทินัดดามาตุวิทยา · กลุ่มบริหารวิชาการ · งานจัดตารางสอน</p></div>
   <a class="back" href="./">← <span>ระบบจัดตาราง</span></a>
 </header>
-<div class="hero"><small id="heroTerm">ภาคเรียนที่ 2/2569</small><b>หาตารางของคุณ แล้วพิมพ์ได้ทันที</b><span>พิมพ์ชื่อหรือรหัสครู ชั้นเรียน หรือเลขห้อง</span></div>
+<div class="hero"><small id="heroTerm">ภาคเรียนที่ 2/2569</small><span>พิมพ์ชื่อหรือรหัสครู ชั้นเรียน หรือเลขห้อง</span></div>
 
 <main class="wrap">
   <section aria-label="ค้นหา">
@@ -147,7 +149,6 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(0,0,0,.05) 1px,
       <input id="q" type="search" autocomplete="off" placeholder="พิมพ์ชื่อครู หรือรหัส เช่น 0905"></label>
     <div class="chips" id="chips"></div>
     <button class="mine" id="mine" type="button"></button>
-    <p class="count" id="count"></p>
     <div class="list" id="list" role="list"><div class="load">กำลังโหลดตาราง…</div></div>
   </section>
   <section class="view" id="view" aria-live="polite"></section>
@@ -157,10 +158,10 @@ body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(0,0,0,.05) 1px,
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/reference.js?v=2.20.1"></script>
-<script src="js/signed-data.js?v=2.20.1"></script>
-<script src="js/official.js?v=2.20.1"></script>
-<script src="js/pdf.js?v=2.20.1"></script>
-<script src="js/find.js?v=2.20.1"></script>
+<script src="js/reference.js?v=2.20.2"></script>
+<script src="js/signed-data.js?v=2.20.2"></script>
+<script src="js/official.js?v=2.20.2"></script>
+<script src="js/pdf.js?v=2.20.2"></script>
+<script src="js/find.js?v=2.20.2"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ const DEPT_ORDER=Object.keys(DEPT_COL);
 const store={get(k){try{return JSON.parse(localStorage.getItem('find-'+k));}catch(e){return null;}},set(k,v){try{localStorage.setItem('find-'+k,JSON.stringify(v));}catch(e){}}};
 const S={type:'teacher',q:'',g:'',sel:null,tab:'live',opt:Object.assign({sig:true,col:false},store.get('opt')||{})};
 let M=null,items={teacher:[],class:[],room:[]};
-const [yy,tt]=TERM.split('-');$('#heroTerm').textContent=`ภาคเรียนที่ ${tt}/${yy}`+(SET?` · ฉบับลงนาม ${SET.edition.replace(/^ฉบับ/,'')}`:'');
+const [yy,tt]=TERM.split('-');$('#heroTerm').textContent=`ภาคเรียนที่ ${tt}/${yy}`;
 
 /* --- data: saved timetable (timetables) → whole-school import (sub_timetable) --- */
 function uid(){return Math.random().toString(36).slice(2,10);}
@@ -70,13 +70,13 @@ const TYPE_LBL={teacher:'ตารางสอน',class:'ตารางเร�
 const gcol=g=>DEPT_COL[g]?'--g:'+DEPT_COL[g]:'';
 function visible(){const q=S.q.trim().toLowerCase().replace(/^ม\.?\s*/,'');return items[S.type].filter(it=>(!S.g||it.group===S.g)&&(!q||it.search.includes(q)));}
 function renderChips(){const gs=[...new Set(items[S.type].map(i=>i.group))];
-  $('#chips').innerHTML=`<button type="button" data-g="" aria-pressed="${!S.g}">ทั้งหมด</button>`+gs.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${S.g===g}" style="${gcol(g)}"><i></i>${esc(g)}</button>`).join('');}
-function renderList(){const v=visible();let h='',last=null;
+  $('#chips').innerHTML=gs.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${S.g===g}" style="${gcol(g)}"><i></i>${esc(g)}</button>`).join('');}
+/* รายชื่อแสดงเฉพาะตอนพิมพ์ค้นหาหรือแตะเลือกกลุ่ม เลือกแล้วซ่อน */
+function renderList(){const on=!!(S.q.trim()||S.g);$('#list').hidden=!on;if(!on){$('#list').innerHTML='';return;}const v=visible();let h='',last=null;
   v.forEach(it=>{if(it.group!==last){last=it.group;h+=`<div class="h" style="${gcol(it.group)}"><i></i>${esc(it.group)}</div>`;}
     const cur=S.sel&&S.sel.type===S.type&&S.sel.k===it.k;
     h+=`<button class="item" role="listitem" type="button" data-k="${esc(it.k)}" aria-current="${cur}">${S.type==='teacher'?`<code>${esc(it.code)}</code>`:''}<span>${esc(it.title)}</span>${it.label?`<em>${esc(it.label)}</em>`:it.sub?`<em>${esc(it.sub)}</em>`:''}</button>`;});
-  $('#list').innerHTML=h||`<div class="empty">ไม่พบ “${esc(S.q)}”</div>`;
-  $('#count').innerHTML=`${v.length} ตาราง${v.length>1?` · <a href="#" id="printAll">พิมพ์ทั้งหมดในรายการ (${M?Math.ceil(v.length/2):Math.ceil(v.length/2)} หน้า A4)</a>`:''}`;}
+  $('#list').innerHTML=h||`<div class="empty">ไม่พบ “${esc(S.q)}”</div>`;}
 function renderMine(){const m=store.get('mine'),b=$('#mine');const it=m&&itemOf(m.type,m.k);
   if(it){b.classList.add('on');b.innerHTML=`★ <b>ตารางของฉัน</b> ${esc(it.title)}<span>แตะเพื่อเปิด</span>`;b.onclick=()=>open(m.type,m.k);}else b.classList.remove('on');}
 function setType(t){S.type=t;S.g='';S.q='';$('#q').value='';document.body.dataset.type=t;$('#q').placeholder=PH[t];
@@ -87,7 +87,7 @@ const ico={print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
   star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
   grp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.6-3 3-4.5 6-4.5s5.4 1.5 6 4.5M15 15.5c2.6 0 4.5 1.3 5 4"/></svg>'};
 function renderView(){const v=$('#view');
-  if(!S.sel){v.innerHTML=`<div class="blank"><b>เลือกตารางจากรายการ</b>ค้นหาด้วยชื่อ รหัส ชั้น หรือห้อง แล้วตารางจะแสดงที่นี่ พร้อมปุ่มพิมพ์</div>`;return;}
+  if(!S.sel){v.innerHTML=`<div class="blank">ตารางจะแสดงที่นี่</div>`;return;}
   const {type,k}=S.sel,it=itemOf(type,k),sc=scanOf(type,k),mine=store.get('mine'),isMine=mine&&mine.type===type&&mine.k===k;
   if(!M||!it)S.tab='scan';else if(!sc)S.tab='live';
   const sub=type==='teacher'?`<span class="tag">${esc(it.group)}</span>รหัส ${esc(k)}`:type==='room'&&it.label?`<span class="tag">${esc(it.label)}</span>`:it.sub?esc(it.sub):'';
@@ -108,7 +108,7 @@ function renderView(){const v=$('#view');
   $('#me').onclick=()=>{store.set('mine',isMine?null:{type,k});renderMine();renderView();toast(isMine?'ยกเลิกตารางของฉันแล้ว':'ตั้งเป็นตารางของฉันแล้ว · เปิดหน้านี้ครั้งต่อไปจะเห็นทันที');};
   v.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;renderView();});
   [['oSig','sig'],['oCol','col'],['oSize','size']].forEach(([id,key])=>{const c=$('#'+id);if(c)c.onchange=()=>{S.opt[key]=id==='oCol'?c.checked:id==='oSig'?!!c.value:c.value;store.set('opt',S.opt);renderView();};});}
-function open(type,k){if(!itemOf(type,k))return;if(S.type!==type)setType(type);S.sel={type,k};
+function open(type,k){if(!itemOf(type,k))return;if(S.type!==type)setType(type);S.sel={type,k};S.g='';S.q='';$('#q').value='';renderChips();
   history.replaceState(null,'','#'+type+'/'+encodeURIComponent(k));renderList();renderView();
   const el=document.querySelector(`.item[data-k="${CSS.escape(k)}"]`);if(el)el.scrollIntoView({block:'nearest'});
   if(matchMedia('(max-width:860px)').matches)$('#view').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -128,14 +128,11 @@ let tmo;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('o
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setType(b.dataset.t);});
 $('#q').addEventListener('input',e=>{S.q=e.target.value;renderList();});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=visible();if(v.length)open(S.type,v[0].k);}});
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.g=b.dataset.g;renderChips();renderList();});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.g=S.g===b.dataset.g?'':b.dataset.g;renderChips();renderList();});
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b)open(S.type,b.dataset.k);});
-$('#count').addEventListener('click',e=>{if(e.target.id!=='printAll')return;e.preventDefault();const v=visible();
-  if(v.length>20&&!confirm(`พิมพ์ ${v.length} ตาราง ใช่ไหม`))return;
-  if(M)printOff(v.map(it=>offIt(S.type,it.k)));else printImgs(v.map(it=>scanOf(S.type,it.k)).filter(Boolean).map(s=>BASE+s.img));});
 
 function start(){buildItems();const m=decodeURIComponent(location.hash.slice(1)).match(/^(teacher|class|room)\/(.+)$/);
   setType(m?m[1]:'teacher');renderMine();
   if(m)open(m[1],m[2]);else{const mine=store.get('mine');if(mine&&itemOf(mine.type,mine.k))open(mine.type,mine.k);else renderView();}}
-load().then(start,err=>{console.warn(err);M=null;if(!SET){$('#list').innerHTML='<div class="empty">โหลดตารางไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่</div>';return;}start();toast('แสดงฉบับสแกนลงนาม (โหลดตารางล่าสุดไม่สำเร็จ)');});
+load().then(start,err=>{console.warn(err);M=null;if(!SET){$('#list').hidden=false;$('#list').innerHTML='<div class="empty">โหลดตารางไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่</div>';return;}start();toast('แสดงฉบับสแกนลงนาม (โหลดตารางล่าสุดไม่สำเร็จ)');});
 })();
