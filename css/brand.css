@@ -178,3 +178,19 @@ body[data-view="home"] .bar{justify-content:flex-end}
 @media (min-width:980px){.side .nav button[aria-current="true"]{box-shadow:0 -3px 0 #f2e2a6 inset}}
 .sheet-head h2 .code,.bar h1{letter-spacing:-.01em}
 .sheet{border-color:var(--line)}
+
+/* สีเต็มช่อง สีเดียวทั้งช่อง ไม่มีแถบเข้มด้านซ้าย */
+.lz,.legend i,.oc,.oc.rule{border-left:0!important}
+.tcard,.slegend span,#edQuick button{border-left-width:1px!important;border-left-color:transparent!important}
+.lz{border:0!important;border-radius:0}
+.lz.shared{background-image:none}
+.lz:hover{box-shadow:inset 0 0 0 1.5px currentColor}
+.lz.bad{box-shadow:inset 0 0 0 3px var(--danger)}
+.lz.src{outline-offset:-2px}.lz.hl{outline-offset:-3px}
+table.tt td.cell{position:relative}
+table.tt.full td.cell .stack{position:absolute;inset:0;gap:1px}
+table.tt.full td.cell .lz{flex:1 1 0;min-height:0!important}
+td.cell .rulez,td.cell .rulez.lunchz{border:0;background:none}
+:where(table.tt td.cell.empty:has(>.rulez)){background:#efeef2}
+td.cell.empty:has(>.rulez):not([class*="ok"]):not(.over){background:color-mix(in srgb,var(--muted) 11%,var(--surface))}
+:is(.planpane,.vpane) .tt tbody :is(.hr,.plc){vertical-align:middle;padding-top:0}

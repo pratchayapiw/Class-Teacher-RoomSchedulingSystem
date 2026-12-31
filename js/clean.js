@@ -63,7 +63,7 @@ const roTap=e=>{if(canEdit()||![...TVIEWS,'plan'].includes(V.view))return;if(e.t
 $('#view').addEventListener('click',roTap,true);$('#view').addEventListener('keydown',roTap,true);
 
 /* ข้อความในช่องตาราง: ชื่อครูอยู่บรรทัดเดียว กิจกรรมตัดระหว่างคำ ย่อให้พอดีช่อง */
-{let rz;const fitGrid=()=>{document.querySelectorAll('#view table.tt .lz :is(b,span,i):not(.with),#view table.tt .rulez').forEach(x=>{if(!x.children.length||x.dataset.t)OFF.fitCell(x);});document.querySelectorAll('#view :is(.planpane,.vpane) table.tt').forEach(t=>{if(t.offsetWidth){t.querySelectorAll('td.tight').forEach(d=>d.classList.remove('tight'));t.querySelectorAll('.lz .with').forEach(x=>x.style.fontSize='');OFF.even(t,'.lz :is(b,span,i),.rulez');}});};
+{let rz;const fitGrid=()=>{document.querySelectorAll('#view table.tt .lz :is(b,span,i):not(.with),#view table.tt .rulez').forEach(x=>{if(!x.children.length||x.dataset.t)OFF.fitCell(x);});document.querySelectorAll('#view :is(.planpane,.vpane) table.tt').forEach(t=>{if(t.offsetWidth){t.classList.remove('full');t.querySelectorAll('td.tight').forEach(d=>d.classList.remove('tight'));t.querySelectorAll('.lz .with').forEach(x=>x.style.fontSize='');OFF.even(t,'.lz :is(b,span,i),.rulez');t.classList.add('full');}});};
 AFTER.push(fitGrid);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitGrid);addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fitGrid,150);});}
 
 /* ปุ่มซ่อน/แสดงเมนู */
