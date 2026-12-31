@@ -44,6 +44,8 @@ const PDFX=(()=>{
         else if(seg&&/[ก-๙]/.test(r)&&r.length>9){[...seg.segment(r)].forEach((s,i)=>out.push([s.segment,i===0&&r.length===tok.length]));r='';}else{out.push([r,r.length===tok.length]);r='';}}});
     return out;}
   function wrap(D,t,max,z){const L=[];let cur='';words(t).forEach(([w,sp])=>{const n=cur?cur+(sp?' ':'')+w:w;if(cur&&D.w(n,z)>max){L.push(cur);cur=w;}else cur=n;});if(cur)L.push(cur);return L;}
+  /* ข้อความที่ต้องย่อมากเกินไป ให้ขึ้นบรรทัดใหม่ตรง + , หรือช่องว่างแทน */
+  function split(D,t,max,z){t=String(t);if(D.w(t,z)<=max)return[t];const ps=t.replace(/\s*\+\s*/g,' +|').replace(/,\s*/g,',|').replace(/ (?!\+)/g,'|').split('|').filter(Boolean);if(ps.length<2)return[t];const L=[];let c='';ps.forEach(q=>{const n=c?c+' '+q:q;if(c&&D.w(n,z)>max){L.push(c);c=q;}else c=n;});L.push(c);return L;}
   const COL={'k-th':'#fbe4da','k-ma':'#e1e9f7','k-sc':'#dcf0e8','k-so':'#e5efdc','k-pe':'#fde9d1','k-ar':'#f5e0f0','k-ca':'#efe9d6','k-gu':'#e8ecdd','k-en1':'#fbe1e4','k-en2':'#e9e3f4','k-nat':'#f6ecc9','k-zh':'#fde5cc','k-ja':'#f8e0ea','k-act':'#efefec','k-is':'#dcefea'};
   const DAYN=['จันทร์','อังคาร','พุธ','พฤหัสฯ','ศุกร์'],num=(a,b)=>String(a).localeCompare(String(b),'th',{numeric:true});
   /* ตารางหนึ่งตารางในกรอบ x,y,w,h */
@@ -61,6 +63,7 @@ const PDFX=(()=>{
     for(let d=0;d<5;d++){let mxL=3;for(let p=0;p<NP;p++){const Ls=M.lessons.filter(L=>f(L)&&L.d===d&&L.p===p);let g=[];
         if(Ls.length)Ls.forEach(L=>{g.push({k:M.kind(L),l:L.type==='act'?wrap(D,L.act,inner,zMax*.96):OFF.cell(M,it,L).filter(Boolean)});});
         else if(p===lunchP)g=[{l:['พัก']}];else{const ru=OFF.ruleAt(M,it,d,p);if(ru)g=[{k:'k-act',l:wrap(D,ru,inner,zMax*.96)}];}
+        g.forEach(q=>{q.l=q.l.flatMap(t=>split(D,t,inner,zMax*.72));});
         const c=g.reduce((a,q)=>a+q.l.length,0);mxL=Math.max(mxL,c);(cells[d]??=[])[p]=g;}need[d]=mxL;}
     /* แถวที่มีหลายบรรทัดสูงกว่า · ขนาดตัวอักษรเท่ากันทั้งตาราง ช่องที่ยาวจริงย่อเฉพาะบรรทัดนั้น */
     const tot=need.reduce((a,b)=>a+b,0),rhs=need.map(q=>bh*q/tot),lh=1.04;
@@ -81,8 +84,11 @@ const PDFX=(()=>{
     const bot=by+bh,g=.75;[ty,ty+hh].forEach(q=>D.line(tx,q,tx+tw,q,g));yy=by;for(let d=0;d<=5;d++){D.line(tx,yy,tx+tw,yy,g);yy+=rhs[d]||0;}cols.forEach(q=>D.line(q,ty,q,bot,g));
     if(big)drawSum(D,S,tx,bot+7,tw,rh,sz,it);
     sign(D,A,x+w/2,bot+sh+(big?26:27),big?17:15.5,opt);}
+  /* รายชื่อชั้นที่ยาว ย่อเป็นช่วง เช่น 6/1-6, 4/3-6 */
+  function clsList(set){const a=[...set].sort(num);if(a.length<4)return a;const g={},etc=[];a.forEach(c=>{const m=/^(\d)\/(\d+)/.exec(c);m?(g[m[1]]??=new Set()).add(+m[2]):etc.push(c);});
+    return Object.entries(g).map(([v,q])=>{const n=[...q].sort((x,y)=>x-y),o=[];n.forEach(k=>{const l=o[o.length-1];l&&k===l[1]+1?l[1]=k:o.push([k,k]);});return v+'/'+o.map(([x,y])=>x===y?x:y===x+1?x+','+y:x+'-'+y).join(',');}).concat(etc);}
   function sumRows(M,it){const s=OFF.summary(M,it);const nm=c=>(M.subjName(c)||'').replace(/ · (เพิ่มเติม|พื้นฐาน) · ม\.\d$/,'');
-    const rows=s.rows.map(g=>[g.code,nm(g.code),(it.ctx==='class'?[...g.who]:it.ctx==='room'?[...g.cls].sort(num).concat([...g.who]):[...g.cls].sort(num)).join(', '),g.n]);
+    const rows=s.rows.map(g=>[g.code,nm(g.code),(it.ctx==='class'?[...g.who]:it.ctx==='room'?clsList(g.cls).concat([...g.who]):clsList(g.cls)).join(', '),g.n]);
     if(it.ctx==='teacher'){const a={};M.lessons.filter(OFF.filter(it,M)).forEach(L=>{if(L.type!=='act')return;const k=L.act.replace(/\s*\(.*?\)/,'').replace(/\s*ม\.\s*\d.*$/,'').trim(),c=(L.act.match(/ม\.\s*\d(\/\d+\w*)?/)||[''])[0];const q=a[k]??={n:0,c:new Set()};q.n++;if(c)q.c.add(c.replace(/\s+/g,''));});
       Object.entries(a).forEach(([k,q])=>rows.push(['กิจกรรม',k,[...q.c].join(', '),q.n]));}
     const t=s.teach+(it.ctx==='room'?0:s.act+s.is);return{rows,teach:s.teach,other:s.act+s.is,total:t};}
