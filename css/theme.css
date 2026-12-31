@@ -288,3 +288,71 @@ body.bysubj .main > .legend{display:none}
 .steps3{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:8px}.steps3>i{align-self:center;font-style:normal;color:var(--muted);font-size:1.4rem}
 .step3{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line,#ddd);border-radius:12px;text-decoration:none;color:inherit;background:var(--card,#fff)}
 .step3 b{font-size:1.4rem;color:var(--accent,#b5523b)}.step3 small{color:var(--muted)}
+/* ---- โหมดจอเดียว (TRWIN) ---- */
+body.onescreen .hero,body.onescreen #picker{display:none}
+body.onescreen .main{height:100vh;overflow:hidden;display:flex;flex-direction:column;padding-top:8px;padding-bottom:8px}
+body.onescreen #view{flex:1;min-height:0}
+.one{display:grid;grid-template-columns:230px minmax(0,1fr) 270px;gap:10px;height:100%;min-height:0}
+.one>div{min-height:0}
+.one-list,.one-tray{display:flex;flex-direction:column;background:var(--card,#fff);border:1px solid var(--line,#e5e0d8);border-radius:14px;padding:8px;overflow:hidden}
+.one-tray{overflow:auto}
+.one-tray .sheet{margin:0;border:0;padding:0;box-shadow:none}
+.one-lh{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.one-lh input[type=search]{width:100%}
+.one-chk{font-size:.85rem;display:flex;gap:6px;align-items:center}
+.one-ul{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.one-li{display:grid;grid-template-columns:42px 1fr auto;gap:6px;align-items:center;text-align:left;border:0;background:none;padding:5px 6px;border-radius:8px;font:inherit;font-size:.9rem;cursor:pointer}
+.one-li:hover{background:var(--soft,#f6f1ea)}
+.one-li.on{background:var(--accent,#b5533c);color:#fff}
+.one-li.on .code{color:#fff}
+.one-li .ct{font-variant-numeric:tabular-nums;font-size:.8rem;opacity:.85}
+.one-li.done .ct{color:var(--ok,#2f7d4f)}
+.one-li.on.done .ct{color:#fff}
+.one-li .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.one-foot{padding-top:6px;font-size:.78rem}
+.one-mid{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.one-mid .rtbar{margin:0;padding:6px 10px;font-size:.85rem}
+.one-mid .sheet{margin:0;padding:8px 10px}
+.one-mid .sheet-head{margin-bottom:4px}
+.one-mid .sheet-head h2{font-size:1.05rem}
+.one-mid .sheet-head .meta{font-size:.78rem}
+.one-cr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.one-mid .tt-wrap{font-size:.78rem}
+.one-mid .tt td,.one-mid .tt th{padding:2px 3px}
+.one-mid .lz{font-size:.74rem;line-height:1.25;padding:2px 4px}
+@media (max-width:1400px){.one{grid-template-columns:190px minmax(0,1fr) 230px}.one-cr{grid-template-columns:1fr}}
+body.onescreen .bar{margin-bottom:6px}
+body.onescreen .bar h1{font-size:1.3rem}
+.one-mid{overflow:hidden}
+.one-mid .rtbar>span:not(.dot){display:none}
+.one-mid .tt .hr,.one-mid .tt .plc{display:none}
+.one-mid .tt thead th{font-size:12px;padding:2px}
+.one-mid .tt thead th span{font-size:10px}
+.one-mid .tt tbody th.day{font-size:13px;width:44px}
+.one-mid .tt tbody th.day small{display:none}
+.one-mid .tt th.corner{width:44px;font-size:11px}
+body.onescreen .sheet.planpane td.cell{height:calc((100vh - 330px) * .5 / 5);padding:2px}
+body.onescreen .one-cr .sheet.planpane td.cell{height:calc((100vh - 330px) * .5 / 5 - 4px)}
+.one-mid .lz{min-height:0;padding:1px 3px;font-size:11px;line-height:1.2}
+.one-mid .lz b{font-size:12px}
+.one-mid td.cell .plus{line-height:20px;font-size:14px}
+.one-mid td.cell .rulez{font-size:10.5px;padding:2px;margin:1px}
+.one-mid .legend,.one-mid .colorkey,.one-mid .sheet-head .meta{display:none}
+.one-mid .chips .chip{padding:1px 8px;font-size:12px;min-height:0}
+.one-mid .chips{gap:3px;flex-wrap:wrap}
+.one-mid .sheet-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.one-mid .sel.sm{font-size:12px;padding:1px 4px}
+.one-mid .slegend{display:none}
+.one-mid table.tt{min-width:0}
+body.onescreen .side{display:none}
+body.onescreen .app{grid-template-columns:1fr!important}
+body.onescreen .gsearch{display:none}
+body.onescreen .sheet.planpane td.cell{height:calc((100vh - 300px) * .5 / 5)}
+body.onescreen .one-cr .sheet.planpane td.cell{height:calc((100vh - 300px) * .5 / 5 - 6px)}
+@media (max-height:850px){body.onescreen .main{overflow:auto;height:auto}.one{height:auto}.one-mid{overflow:visible}}
+body.onescreen .sheet.planpane td.cell{height:calc((100vh - 300px) * .44 / 5)}
+body.onescreen .one-cr .sheet.planpane td.cell{height:calc((100vh - 300px) * .44 / 5)}
+.one-cr .lz{font-size:10px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.one-cr .lz b{font-size:10.5px}
+.one-cr .lz *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.one-cr td.cell{overflow:hidden;max-width:0}
