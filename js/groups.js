@@ -5,15 +5,17 @@ const GRP_DEF=[
   {id:'acad',label:'ประชุมวิชาการ',who:'รองผู้อำนวยการฝ่ายวิชาการ เลขานุการฝ่ายบริหารวิชาการ นายทะเบียน หัวหน้างานวัดผล หัวหน้ากลุ่มสาระทั้ง 8 กลุ่มสาระ งานแนะแนว และงานเทคโนโลยี',
    duties:['รองผู้อำนวยการฝ่ายวิชาการ','เลขานุการฝ่ายบริหารวิชาการ','นายทะเบียน','หัวหน้างานวัดผล','หัวหน้ากลุ่มสาระการเรียนรู้','หัวหน้างานแนะแนว','หัวหน้างานเทคโนโลยี']},
   {id:'lvh',label:'ประชุมหัวหน้าระดับ',who:'หัวหน้าระดับชั้น ม.1–ม.6 และผู้ช่วยผู้อำนวยการฝ่ายกิจการนักเรียน (ตามคำสั่ง 2/2569)',duties:['ผู้ช่วยผู้อำนวยการฝ่ายกิจการนักเรียน','ผู้ช่วยหัวหน้าระดับ']}];
-/* from the teaching order 2/2569 (กิจกรรมประชุมหัวหน้าระดับ) + the head of ม.1 named by the user */
-const LVHEAD_DEFAULT={1:'0326',2:'0507',3:'0402',4:'0309',5:'0909',6:'0913'},LVH_EXTRA={'0323':'ผู้ช่วยผู้อำนวยการฝ่ายกิจการนักเรียน'};
+/* from the teaching order 2/2569 (กิจกรรมประชุมหัวหน้าระดับ) + the head of ม.1 named by the user (ครูคณัฐนันท์) */
+const LVHEAD_DEFAULT={1:'0703',2:'0507',3:'0402',4:'0309',5:'0909',6:'0913'},LVH_EXTRA={'0323':'ผู้ช่วยผู้อำนวยการฝ่ายกิจการนักเรียน'};
 const inGrp=(t,g)=>!!t&&(t.grps||[]).includes(g);
 function grpSet(t,g,on){const s=new Set(t.grps||[]);on?s.add(g):s.delete(g);t.grps=[...s];if(!t.grps.length)delete t.grps;}
 /* first run per data set: members of ประชุมวิชาการ from the meeting periods already in the timetable, level heads from the school list */
 function grpSeed(s){const n=(DB.teachers||[]).length;if(!n)return;
-  if((s.lvHeadV||0)<2){const old=Object.values(s.lvHead||{});s.lvHead={...LVHEAD_DEFAULT};s.lvHeadV=2;
+  if((s.lvHeadV||0)<3){const old=Object.values(s.lvHead||{});s.lvHead={...LVHEAD_DEFAULT};s.lvHeadV=3;
     old.forEach(c=>{const t=c&&DB.teachers.find(x=>x.code===c);if(t&&!lvHeadOf(t).length&&!LVH_EXTRA[c])grpSet(t,'lvh',false);});
-    Object.entries(LVH_EXTRA).forEach(([c,d])=>{const t=DB.teachers.find(x=>x.code===c);if(t){grpSet(t,'lvh',true);t.dutyL??=d;}});}
+}
+  /* extra members are added once per data set (they can be removed later and stay removed) */
+  s.lvhX??=[];Object.entries(LVH_EXTRA).forEach(([c,d])=>{const t=DB.teachers.find(x=>x.code===c);if(t&&!s.lvhX.includes(c)){grpSet(t,'lvh',true);t.dutyL??=d;s.lvhX.push(c);}});
   Object.values(s.lvHead).forEach(c=>{const t=c&&DB.teachers.find(x=>x.code===c);if(t&&!inGrp(t,'lvh'))grpSet(t,'lvh',true);});
   if((s.grpSeeded||0)>=n)return;   /* re-seed (adding only) when a larger teacher list arrives, e.g. the whole school after a department file */
   DB.lessons.forEach(L=>{if(L.type==='act'&&/ประชุม\s*วิชาการ/.test(L.act||''))L.tids.forEach(u=>{const t=DB.teachers.find(x=>x.uid===u);if(t)grpSet(t,'acad',true);});});
