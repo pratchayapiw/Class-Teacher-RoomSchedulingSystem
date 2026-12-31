@@ -108,10 +108,11 @@ body{background:var(--bg)!important}
 .pdfb.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 
 /* แบนเนอร์ไล่เฉดม่วง พร้อมลายกราฟิก */
-.hero{border:0!important;color:#fff;background:url(../img/banner.svg?v=4) right center/auto 100% no-repeat,linear-gradient(105deg,#3b2a5c 0%,#5f4b9b 42%,#7d6bbb 74%,#a79bd6 100%)!important;background-blend-mode:normal!important;box-shadow:0 6px 20px rgba(95,75,155,.16)}
+.hero{border:0!important;color:#fff;background:url(../img/banner.svg?v=6) right center/auto 100% no-repeat,linear-gradient(105deg,#3b2a5c 0%,#5f4b9b 42%,#7d6bbb 74%,#a79bd6 100%)!important;background-blend-mode:normal!important;box-shadow:0 6px 20px rgba(95,75,155,.16)}
 .hero small{color:#f2e2a6!important;font-size:14px}.hero b{color:#fff!important}.hero span,.hero .hsub{color:#fff!important}
 body[data-view="home"] .hero{padding:22px 24px}
-@media (max-width:860px){.hero{background:radial-gradient(circle at 96% 0,rgba(242,226,166,.95) 0 26px,transparent 27px),radial-gradient(circle at 84% 100%,rgba(227,191,230,.9) 0 20px,transparent 21px),radial-gradient(circle at 100% 78%,rgba(181,227,216,.9) 0 30px,transparent 31px),linear-gradient(105deg,#3b2a5c 0%,#5f4b9b 46%,#7d6bbb 80%,#a79bd6 100%)!important;padding-right:64px!important}}
+@media (max-width:860px){.hero{background:url(../img/banner-s.svg?v=6) right 12px center/auto min(76%,86px) no-repeat,linear-gradient(105deg,#3b2a5c 0%,#5f4b9b 55%,#8f7fc8 100%)!important;padding-right:134px!important}
+  .side,.top{background:linear-gradient(100deg,#3b2a5c 0%,#54438a 55%,#6f5cab 100%)!important}}
 .btn.primary,.btn.pri,.seg2 button[aria-selected="true"],.opt[aria-pressed="true"]{background-image:linear-gradient(135deg,rgba(255,255,255,.16),transparent 60%)}
 
 /* ซ่อนเมนู: พื้นที่ตารางเต็มจอ */
@@ -126,11 +127,11 @@ body:is(.onescreen,.svlink) #menuTgl{display:none}
 :is(.planpane,.vpane){--rowh:104px}
 body.nomenu :is(.planpane,.vpane){--rowh:max(96px,calc((100vh - 300px)/5))}
 :is(.planpane,.vpane) table.tt :is(.hr,.plc){width:auto}
-:is(.planpane,.vpane) table.tt tbody td.cell{height:var(--rowh)!important;padding:3px;vertical-align:middle}
+:is(.planpane,.vpane) table.tt tbody td.cell{height:var(--rowh)!important;padding:4px;vertical-align:middle}
 :is(.planpane,.vpane) table.tt tbody tr{height:var(--rowh)}
 :is(.planpane,.vpane) td.cell .stack{min-height:0}
 :is(.planpane,.vpane) td.cell .plus{line-height:1.2!important}
-@media (max-width:760px){:is(.planpane,.vpane){--rowh:66px}body.nomenu :is(.planpane,.vpane){--rowh:clamp(66px,calc((100dvh - 190px)/5),84px)}:is(.planpane,.vpane) table.tt tbody td.cell{padding:1px}}
+@media (max-width:760px){:is(.planpane,.vpane){--rowh:66px}body.nomenu :is(.planpane,.vpane){--rowh:clamp(66px,calc((100dvh - 190px)/5),84px)}:is(.planpane,.vpane) table.tt tbody td.cell{padding:2px}:is(.planpane,.vpane) .lz{padding-inline:1px!important}}
 body.onescreen .planpane{--rowh:calc((100vh - 300px)*.44/5)}
 .vb table.oft{--rowh:84px}.vb table.oft tbody td{height:var(--rowh)}
 
@@ -173,24 +174,30 @@ body[data-view="home"] .bar{justify-content:flex-end}
 @media (max-width:760px){.traylist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tcard{min-width:0;padding:8px 8px 8px 10px;font-size:13.5px}.tcard span{overflow-wrap:break-word}}
 
 /* ลายกราฟิกบนแถบเมนูและหัวเว็บ */
-.side{background:url(../img/pattern.svg?v=4) right top/220px 110px repeat,linear-gradient(100deg,#3b2a5c 0%,#54438a 52%,#6f5cab 100%)!important}
-.top{background:url(img/pattern.svg?v=4) right top/220px 110px repeat,linear-gradient(100deg,#3b2a5c 0%,#54438a 55%,#6f5cab 100%)!important}
+.side{background:linear-gradient(90deg,#3b2a5c 0 36%,rgba(75,58,121,0) 50%,rgba(95,75,155,0) 60%,#6552a0 70%,#6f5cab),url(../img/pattern.svg?v=6) right 6px/300px 64px repeat-x,linear-gradient(100deg,#3b2a5c 0%,#54438a 52%,#6f5cab 100%)!important}
+.top{background:linear-gradient(90deg,#3b2a5c 0 36%,rgba(75,58,121,0) 50%,rgba(95,75,155,0) 60%,#6552a0 70%,#6f5cab),url(../img/pattern.svg?v=6) right center/300px 64px repeat-x,linear-gradient(100deg,#3b2a5c 0%,#54438a 55%,#6f5cab 100%)!important}
 @media (min-width:980px){.side .nav button[aria-current="true"]{box-shadow:0 -3px 0 #f2e2a6 inset}}
 .sheet-head h2 .code,.bar h1{letter-spacing:-.01em}
 .sheet{border-color:var(--line)}
 
-/* สีเต็มช่อง สีเดียวทั้งช่อง ไม่มีแถบเข้มด้านซ้าย */
+/* ช่องละสีเดียว เว้นระยะจากเส้นตาราง ไม่มีแถบเข้มด้านซ้าย */
 .lz,.legend i,.oc,.oc.rule{border-left:0!important}
 .tcard,.slegend span,#edQuick button{border-left-width:1px!important;border-left-color:transparent!important}
-.lz{border:0!important;border-radius:0}
+.lz{border:0!important;border-radius:6px}
 .lz.shared{background-image:none}
 .lz:hover{box-shadow:inset 0 0 0 1.5px currentColor}
 .lz.bad{box-shadow:inset 0 0 0 3px var(--danger)}
 .lz.src{outline-offset:-2px}.lz.hl{outline-offset:-3px}
 table.tt td.cell{position:relative}
-table.tt.full td.cell .stack{position:absolute;inset:0;gap:1px}
+table.tt.full td.cell .stack{position:absolute;inset:4px;gap:3px}
 table.tt.full td.cell .lz{flex:1 1 0;min-height:0!important}
 td.cell .rulez,td.cell .rulez.lunchz{border:0;background:none}
-:where(table.tt td.cell.empty:has(>.rulez)){background:#efeef2}
-td.cell.empty:has(>.rulez):not([class*="ok"]):not(.over){background:color-mix(in srgb,var(--muted) 11%,var(--surface))}
+/* พัก ซ่อมเสริม ลูกเสือ และกิจกรรมอื่น: พื้นขาวเรียบ */
+td.cell .lz.k-act{background:var(--surface)!important;color:var(--ink)}
+td.cell .rulez{color:var(--ink)}
+.oft td,.oft td .oc.rule,.oft td.lunch,.oft .lunch{background-image:none!important}
+.oc.rule{background:none!important}
+@media (max-width:760px){table.tt.full td.cell .stack{inset:2px;gap:2px}.lz{border-radius:4px}}
 :is(.planpane,.vpane) .tt tbody :is(.hr,.plc){vertical-align:middle;padding-top:0}
+/* จอเล็ก: แถบบนเรียบ ให้ชื่อระบบอ่านชัด */
+@media (max-width:979px){.side,.top{background:linear-gradient(100deg,#3b2a5c 0%,#54438a 55%,#6f5cab 100%)!important}}

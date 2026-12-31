@@ -46,7 +46,7 @@ const PDFX=(()=>{
   function wrap(D,t,max,z){return OFF.words(t).flatMap(l=>{const o=[];let c=[];l.forEach(k=>{const n=[...c,k];if(c.length&&D.w(OFF.join(n),z)>max){o.push(OFF.join(c));c=[k];}else c=n;});o.push(OFF.join(c));return o;});}
   /* ข้อความที่ต้องย่อมากเกินไป ให้ขึ้นบรรทัดใหม่ตรง + , หรือช่องว่างแทน */
   function split(D,t,max,z){t=String(t);if(D.w(t,z)<=max)return[t];const ps=t.replace(/\s*\+\s*/g,' +|').replace(/,\s*/g,',|').replace(/ (?!\+)/g,'|').split('|').filter(Boolean);if(ps.length<2)return[t];const L=[];let c='';ps.forEach(q=>{const n=c?c+' '+q:q;if(c&&D.w(n,z)>max){L.push(c);c=q;}else c=n;});L.push(c);return L;}
-  const COL={'k-th':'#fbe4da','k-ma':'#e1e9f7','k-sc':'#dcf0e8','k-so':'#e5efdc','k-pe':'#fde9d1','k-ar':'#f5e0f0','k-ca':'#efe9d6','k-gu':'#e8ecdd','k-en1':'#fbe1e4','k-en2':'#e9e3f4','k-nat':'#f6ecc9','k-zh':'#fde5cc','k-ja':'#f8e0ea','k-act':'#efefec','k-is':'#dcefea'};
+  const COL={'k-th':'#fbe4da','k-ma':'#e1e9f7','k-sc':'#dcf0e8','k-so':'#e5efdc','k-pe':'#fde9d1','k-ar':'#f5e0f0','k-ca':'#efe9d6','k-gu':'#e8ecdd','k-en1':'#fbe1e4','k-en2':'#e9e3f4','k-nat':'#f6ecc9','k-zh':'#fde5cc','k-ja':'#f8e0ea','k-is':'#dcefea'};
   const DAYN=['จันทร์','อังคาร','พุธ','พฤหัสฯ','ศุกร์'],num=(a,b)=>String(a).localeCompare(String(b),'th',{numeric:true});
   /* ตารางหนึ่งตารางในกรอบ x,y,w,h */
   function table(D,M,it,R,A,opt){const {x,y,w,h}=R,T=it.ctx==='teacher',f=OFF.filter(it,M),NP=M.NP,big=opt.sum;
@@ -73,7 +73,7 @@ const PDFX=(()=>{
       /* ระยะบรรทัด 1.0 = 20.75 pt ที่ 16 pt ถ้าช่องสูงพอ */pitch=Math.max(p3,Math.min(20.75/16*1.53,p3+(r5/z-k3)/4));};
     calc();const z0=z;cells.flat().forEach(g=>g.forEach(q=>{q.l=q.l.flatMap(t=>split(D,t,inner,z0*.84));}));calc();
     const cols=[tx,tx+dw];for(let i=1;i<=n;i++)cols.push(tx+dw+cw*i);const mid=i=>(cols[i]+cols[i+1])/2;
-    if(opt.col)cells.forEach((r,d)=>{let yy=by+rhs.slice(0,d).reduce((a,b)=>a+b,0);r.forEach((g,p)=>{if(!g.length||!g[0].k||!COL[g[0].k])return;D.box(cols[p+2],yy,cw,rhs[d],{color:D.rgb(COL[g[0].k])});});});
+    if(opt.col)cells.forEach((r,d)=>{let yy=by+rhs.slice(0,d).reduce((a,b)=>a+b,0);r.forEach((g,p)=>{if(!g.length||!g[0].k||!COL[g[0].k])return;D.box(cols[p+2]+2,yy+2,cw-4,rhs[d]-4,{color:D.rgb(COL[g[0].k])});});});
     const heads=['โฮมรูม',...M.TIMES.map((_,i)=>String(i+1)),...(T?['9']:[])],times=['08.20-08.50',...M.TIMES.map(t=>t.replace('–','-')),...(T?['15.30-16.20']:[])];
     const [y1,s1]=D.row(['ชั่วโมงที่','โฮมรูม'],ty,hh,14,1),[y2,s2]=D.row(['เวลา'],ty+hh,h2,13,1),hz=Math.min(D.fit('ชั่วโมงที่',dw-8,s1,{b:1}),D.fit('โฮมรูม',cw-8,s1,{b:1}));
     D.t('ชั่วโมงที่',mid(0),y1,hz,{b:1,c:1});D.t('เวลา',mid(0),y2,Math.min(s2,hz),{b:1,c:1});
