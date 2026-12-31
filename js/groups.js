@@ -57,7 +57,7 @@ const nmAct=x=>String(x||'').replace(/ผู้|\s/g,'');
 function ruleClashes(){const out=[];
   DB.lessons.forEach(L=>{let why='',who=[];
     for(const u of L.tids){const r=appRule('teacher',u,L.d,L.p);if(r&&!(L.type==='act'&&(nmAct(L.act).includes(nmAct(r))||nmAct(r).includes(nmAct(L.act))))){who.push(u);why=why||`${tShort(TU(u))}: ${r}`;}}
-    if(L.cls&&L.type==='subj'){const r=appRule('class',L.cls,L.d,L.p);if(r){why=`ม.${L.cls}: ${r}`;who=[...L.tids];}}
+    if(L.cls&&L.type==='subj'&&!L.appr){const r=appRule('class',L.cls,L.d,L.p);if(r){why=`ม.${L.cls}: ${r}`;who=[...L.tids];}}
     /* a subject moves as a whole (the class moves with it); a shared activity only lets the clashing teachers go */
     if(why)out.push({L,why,who,split:L.type==='act'&&who.length<L.tids.length});});
   return out;}

@@ -360,3 +360,4 @@ body.onescreen .one-cr .sheet.planpane td.cell{height:calc((100vh - 300px) * .44
 .kpis{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
 .kpi{border:1px solid var(--line,#e5e0d8);border-radius:10px;padding:6px 12px;min-width:110px;display:flex;flex-direction:column}
 .kpi b{font-size:1.4rem}.kpi.ok b{color:#2f7d4f}.kpi.bad b{color:#b23b2a}.kpi.info b{color:#2d5f9a}.kpi.wait b{color:#a8670f}
+.termpick{display:flex;gap:6px;align-items:center;font-size:.9rem;margin-right:12px}

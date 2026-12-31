@@ -9,7 +9,7 @@ function schoolIssues(){const S=settings(),out=[],lv=c=>clsKey(c)[0]>=4?'upper':
     if(!L.room)out.push({sev:'orange',kind:'ไม่มีห้องเรียน',text:`${lLabel(L)} · วัน${DAYS[L.d]} คาบ ${L.p+1} · ${L.tids.map(u=>tShort(TU(u))).join(', ')}`,go:{lid:L.id}});
     if(L.cls&&L.p===S.lunch[lv(L.cls)])out.push({sev:'orange',kind:'สอนทับคาบพักกลางวัน',text:`${lLabel(L)} · วัน${DAYS[L.d]} คาบ ${L.p+1}`,go:{lid:L.id}});
     L.tids.forEach(u=>{if((tcon(u).off||[]).includes(L.d*NP+L.p))out.push({sev:'orange',kind:'ครูแจ้งไม่สะดวก',text:`${tShort(TU(u))} · ${lLabel(L)} · วัน${DAYS[L.d]} คาบ ${L.p+1}`,go:{lid:L.id}});});
-    if(L.cls){const r=appRule('class',L.cls,L.d,L.p);if(r)out.push({sev:'yellow',kind:'ทับกิจกรรมประจำ',text:`${lLabel(L)} · วัน${DAYS[L.d]} คาบ ${L.p+1} ทับ "${r}"`,go:{lid:L.id}});}});
+    if(L.cls&&!L.appr){const r=appRule('class',L.cls,L.d,L.p);if(r)out.push({sev:'yellow',kind:'ทับกิจกรรมประจำ',text:`${lLabel(L)} · วัน${DAYS[L.d]} คาบ ${L.p+1} ทับ "${r}"`,go:{lid:L.id}});}});
   if(typeof ruleClashes==='function')ruleClashes().forEach(({L,why})=>{if(why.startsWith('ม.'))return;out.push({sev:'yellow',kind:'ทับประชุม/กิจกรรมของครู',text:`${L.type==='act'?L.act:lLabel(L)} · วัน${DAYS[L.d]} คาบ ${L.p+1} · ${why}`,go:{lid:L.id}});});
   DB.teachers.forEach(t=>{const md=tcon(t.uid).maxDay||S.maxDay;
     for(let d=0;d<5;d++){const ps=[];for(let p=0;p<NP;p++)if(IDX[d][p].some(L=>L.type==='subj'&&L.tids.includes(t.uid)))ps.push(p);

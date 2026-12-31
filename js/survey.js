@@ -1,11 +1,11 @@
 /* ---------- online subject survey → next-term timetable & teaching order ---------- */
 const SV_CFG=window.APP_CONFIG||{};
-const SVT=SV_CFG.surveyTerm||(()=>{const [y,s]=String(SV_CFG.termId||'2569-2').split('-').map(Number);return s===2?`${y+1}-1`:`${y}-2`;})();
+let SVT=SV_CFG.surveyTerm||(()=>{const [y,s]=String(SV_CFG.termId||'2569-2').split('-').map(Number);return s===2?`${y+1}-1`:`${y}-2`;})();
 const termLabel=id=>{const sim=String(id).startsWith('sim-'),[y,s]=String(id).replace(/^sim-/,'').split('-');return`ภาคเรียนที่ ${s} ปีการศึกษา ${y}${sim?' (จำลอง)':''}`;};
 const termShort=id=>{const [y,s]=String(id).replace(/^sim-/,'').split('-');return`${s}/${y}`;};
 const SV_Q=new URLSearchParams(location.search),SV_LINK=SV_Q.get('survey')||'',SV_LINKDEPT=SV_Q.get('dept')||'';
 const SV={key:'',rows:{},loaded:false,loading:false,err:'',open:'',edit:null,addNew:false};
-const SV_LS='wr-survey-'+SVT;
+let SV_LS='wr-survey-'+SVT;
 const SV_ACTS=['กิจกรรมชุมนุม','กิจกรรมลูกเสือ-เนตรนารี','กิจกรรมเพื่อสังคมและสาธารณประโยชน์','กิจกรรมบำเพ็ญประโยชน์/ประชุมระดับ','กิจกรรมค้นคว้าอิสระ','กิจกรรมซ่อมเสริม','กิจกรรมติว O-NET','กิจกรรมส่งเสริมวิชาการ'];
 const SV_STAT={draft:['กำลังกรอก','wait'],sent:['ส่งแล้ว','info'],ok:['หัวหน้าตรวจแล้ว','ok']};
 const SV_COMMITTEE='นายธัชวรรธน์ เจริญภิรมย์บวร|ผู้อำนวยการ|ประธานกรรมการ\nนางสาวชิราภรณ์ อ่อนสลวย|รองผู้อำนวยการ|รองประธานกรรมการ\nนางสาวภูริชญา อินทรพรรณ|รองผู้อำนวยการ|รองประธานกรรมการ\nนายจิรัตน์ แพ่งศรี|รองผู้อำนวยการ|รองประธานกรรมการ\nว่าที่ ร.ต.หญิง สายสมร บุญยม|ครู|กรรมการ\nนายกฤษณ์ สอนดี|ครู|กรรมการ\nนายฉลอง คุณประทุม|ครู|กรรมการ\nนางสาวสุทธารัตน์ เลื่อมใส|ครู|กรรมการ\nนางสาวพรรณิดา อุทธา|รองผู้อำนวยการ|กรรมการและเลขานุการ\nนางเหมือนฝัน เสนีวงศ์ ณ อยุธยา|ครู|กรรมการและผู้ช่วยเลขานุการ';
