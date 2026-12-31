@@ -71,7 +71,7 @@ const OFF=(()=>{
     return{rows,teach,act,is};}
   function sumHTML(M,it){const {rows,teach,act,is}=summary(M,it);if(!rows.length&&!act&&!is)return'';
     const third=it.ctx==='class'?'ครูผู้สอน':'ชั้น';
-    const tr=g=>`<tr><td class="c">${e(g.code)}</td><td class="n">${e(M.subjName(g.code)||'')}</td><td class="ofx">${e(it.ctx==='class'?[...g.who].join(', '):[...g.cls].sort(sortCls).join(', '))}</td><td class="k">${g.n}</td></tr>`;
+    const tr=g=>`<tr><td class="c">${e(g.code)}</td><td class="n">${e(M.subjName(g.code)||'')}</td><td class="ofx">${(it.ctx==='class'?[...g.who]:[...g.cls].sort(sortCls)).map((x,i,a)=>`<span class="nb">${e(x)}${i<a.length-1?',':''}</span>`).join(' ')}</td><td class="k">${g.n}</td></tr>`;
     const head=`<tr><th>รหัส</th><th>ชื่อวิชา</th><th>${third}</th><th>คาบ</th></tr>`;
     const half=rows.length>4?Math.ceil(rows.length/2):rows.length;
     const tabs=[rows.slice(0,half),rows.slice(half)].filter(a=>a.length).map(a=>`<table class="ofsum">${head}${a.map(tr).join('')}</table>`).join('');
@@ -82,15 +82,15 @@ const OFF=(()=>{
     return`<div class="ofs"><span>ลงชื่อ</span><i>${im('img/sig-deputy.png','ลายเซ็นรองผู้อำนวยการ')}</i><span>รองฯฝ่ายวิชาการ</span><span class="s2">ลงชื่อ</span><i>${im('img/sig-director.png','ลายเซ็นผู้อำนวยการ')}</i><span>ผู้อำนวยการ</span></div>`;}
   function block(M,it,opt){opt=opt||{};const f=filter(it,M),T=it.ctx==='teacher',NP=M.NP;
     const lunchP=it.ctx==='class'?(clsKey(it.key)[0]>=4?M.lunch.upper:M.lunch.lower):-1;
-    let h=`<div class="ofb${opt.col?'':' mono'}${opt.sum?'':' nosum'}"><div class="ofh"><img src="img/emblem.png" alt=""><div>${e(title(M,it))}</div></div>
-      <table class="oft"><thead><tr><th class="c0">ชั่วโมงที่</th><th>โฮมรูม</th>${M.TIMES.map((_,i)=>`<th>${i+1}</th>`).join('')}${T?'<th>9</th>':''}</tr>
+    let h=`<div class="ofb ctx-${it.ctx}${opt.col?'':' mono'}${opt.sum?'':' nosum'}"><div class="ofh"><img src="img/emblem.png" alt=""><div>${e(title(M,it)).replace(e(` ${M.term} ${M.school}`),` <span class="nb">${e(M.term)}</span> <span class="nb">${e(M.school)}</span>`)}</div></div>
+      <div class="oftw"><table class="oft"><thead><tr><th class="c0">ชั่วโมงที่</th><th>โฮมรูม</th>${M.TIMES.map((_,i)=>`<th>${i+1}</th>`).join('')}${T?'<th>9</th>':''}</tr>
       <tr class="tm"><th class="c0">เวลา</th><th>08.20-08.50</th>${M.TIMES.map(t=>`<th>${t.replace('–','-')}</th>`).join('')}${T?'<th>15.30-16.20</th>':''}</tr></thead><tbody>`;
     for(let d=0;d<5;d++){h+=`<tr><th class="c0">${DAYN[d]}</th><td class="hm">${it.ctx==='room'?'':'โฮมรูม'}</td>`;
       for(let p=0;p<NP;p++){const Ls=M.lessons.filter(L=>f(L)&&L.d===d&&L.p===p);
         const ru=Ls.length||p===lunchP?'':ruleAt(M,it,d,p);
         h+=Ls.length?`<td>${Ls.map(L=>`<div class="oc ${M.kind(L)}">${cell(M,it,L).map(x=>`<span>${e(x)}</span>`).join('')}</div>`).join('')}</td>`:ru?`<td><div class="oc k-act rule"><span>${e(ru)}</span></div></td>`:`<td class="${p===lunchP?'lunch':''}">${p===lunchP?'พัก':''}</td>`;}
       if(T)h+='<td class="hm">PLC</td>';h+='</tr>';}
-    h+=`</tbody></table>${!opt.sum?'':sumHTML(M,it)}${opt.sigline===false?'':sigHTML(M,opt)}</div>`;
+    h+=`</tbody></table></div>${!opt.sum?'':sumHTML(M,it)}${opt.sigline===false?'':sigHTML(M,opt)}</div>`;
     return h;}
   /* pair items on A4 pages; teachers only share a page with the same department */
   function groupKey(M,it){if(it.ctx==='teacher'){const t=TU(M,it.key);return t&&t.dept||'';}if(it.ctx==='class')return String(clsKey(it.key)[0]);return'';}
@@ -107,5 +107,10 @@ const OFF=(()=>{
         if(getComputedStyle(x).whiteSpace!=='nowrap')return;const have=r.getBoundingClientRect().width;if(have>w){const q=w/have;if(q>.72)x.style.fontSize=(z*q)+'px';else{x.style.whiteSpace='normal';x.style.fontSize=(z*.8)+'px';}}});
       while(b.scrollHeight>b.clientHeight+1&&k>.4){k-=.04;b.style.setProperty('--k',k.toFixed(2));}});
     pa.classList.remove('fit');}
-  return{cell,fit,short,title,filter,summary,block,pages,sortCls,shareMap,inCls,ruleAt,DEFAULT_RULES,lvOf};
+  /* บนหน้าเว็บ: ข้อความที่กว้างกว่าช่องย่อลงเล็กน้อย ถ้ายังไม่พอให้ขึ้นบรรทัดใหม่ที่ + หรือช่องว่าง ไม่ตัดกลางชื่อ */
+  function fitScreen(el){el.querySelectorAll('.oft td .oc span').forEach(x=>{x.style.fontSize='';x.style.whiteSpace='nowrap';const w=x.clientWidth;if(!w)return;const r=document.createRange(),need=()=>{r.selectNodeContents(x);return Math.max(...[...r.getClientRects()].map(q=>q.width),0);};const z=parseFloat(getComputedStyle(x).fontSize);let h=need();if(h<=w)return;
+      if(w/h>=.84){x.style.fontSize=(z*w/h*.985)+'px';return;}
+      const t=x.textContent;if(!x.dataset.br){x.dataset.br=1;const p=t.replace(/\s*\+\s*/g,' +|').replace(/^(ซ่อมเสริม|บำเพ็ญ|จิต|ประชุม|ค้นคว้า|กิจกรรม|ร่วม)\s*(?=.)/,'$1|').replace(/(ประโยชน์|อิสระ|สาธารณะ|หัวหน้า|วิชาการ)\s*(?=.)/,'$1|').replace(/ (?!\+)/g,'|').split('|').filter(Boolean);x.textContent='';p.forEach((s,i)=>{if(i)x.append(document.createElement('br'));x.append(s);});}
+      h=need();if(h>w)x.style.fontSize=(z*w/h*.985)+'px';});}
+  return{cell,fit,fitScreen,short,title,filter,summary,block,pages,sortCls,shareMap,inCls,ruleAt,DEFAULT_RULES,lvOf};
 })();

@@ -50,7 +50,7 @@ async function load(){if(!window.supabase||!CFG.supabaseUrl)throw new Error('no 
   const sn={};(db.subjects||[]).forEach(s=>{if(s.name)sn[s.code]=s.name;});
   M={teachers:db.teachers,lessons:db.lessons,classes:db.classes,rooms:db.rooms,school:(db.settings&&db.settings.school)||'โรงเรียนวรราชาทินัดดามาตุวิทยา',
     term:`ภาคเรียนที่ ${tt}/${yy}`,lunch:(db.settings&&db.settings.lunch)||{lower:3,upper:4},NP,TIMES,kind,sig:true,
-    subjName:c=>c==='Ind.Study'?'Independent Study':(sn[c]||(typeof SUBJECT_NAMES!=='undefined'&&SUBJECT_NAMES[c])||''),share:OFF.shareMap(db.lessons),rules:(db.settings&&db.settings.rules)||OFF.DEFAULT_RULES,advLv:t=>advMap[t.code]||new Set()};}
+    subjName:c=>c==='Ind.Study'?'Independent Study':(sn[c]||(typeof SUBJECT_NAMES!=='undefined'&&SUBJECT_NAMES[c])||({ก:'แนะแนว',ท:'ภาษาไทย',ค:'คณิตศาสตร์',ว:'วิทยาศาสตร์และเทคโนโลยี',ส:'สังคมศึกษาฯ',พ:'สุขศึกษาและพลศึกษา',ศ:'ศิลปะ',ง:'การงานอาชีพ',อ:'ภาษาอังกฤษ',จ:'ภาษาจีน',ญ:'ภาษาญี่ปุ่น'}[c[0]]||'')).replace(/\s*\(ใหม่[^)]*\)/,''),share:OFF.shareMap(db.lessons),rules:(db.settings&&db.settings.rules)||OFF.DEFAULT_RULES,advLv:t=>advMap[t.code]||new Set()};}
 
 const dOrd=d=>{const i=DEPT_ORDER.indexOf(d);return i<0?99:i;};
 function buildItems(){
@@ -102,6 +102,7 @@ function renderView(){const v=$('#view');
       <button class="btn" type="button" id="cp" title="คัดลอกลิงก์">${ico.link}ลิงก์</button>
       <button class="btn" type="button" id="me" aria-pressed="${isMine}">${ico.star}${isMine?'ของฉัน':'ตั้งเป็นของฉัน'}</button></div></div>
     ${M&&sc?`<div class="tabs" role="tablist"><button role="tab" data-tab="live" aria-selected="${S.tab==='live'}">ตารางปัจจุบัน</button><button role="tab" data-tab="scan" aria-selected="${S.tab==='scan'}">ฉบับสแกนลงนาม</button></div>`:''}${body}`;
+  if(S.tab==='live'){const vb=v.querySelector('.vb');OFF.fitScreen(vb);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>vb.isConnected&&OFF.fitScreen(vb));}
   $('#pr').onclick=()=>S.tab==='live'?printOff([offIt(type,k)]):printImgs([BASE+sc.img]);
   if($('#prg'))$('#prg').onclick=()=>{const g=items.teacher.filter(x=>x.group===it.group);printOff(g.map(x=>offIt('teacher',x.k)),`กำลังเตรียม ${g.length} ตาราง กลุ่มสาระ${it.group}…`);};
   $('#cp').onclick=()=>{const u=location.href.split('#')[0]+'#'+type+'/'+encodeURIComponent(k);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>prompt('คัดลอกลิงก์นี้',u));};
@@ -131,6 +132,7 @@ $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=visible();if(
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.g=S.g===b.dataset.g?'':b.dataset.g;renderChips();renderList();});
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b)open(S.type,b.dataset.k);});
 
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const vb=document.querySelector('#view .vb');if(vb)OFF.fitScreen(vb);},150);});
 function start(){buildItems();const m=decodeURIComponent(location.hash.slice(1)).match(/^(teacher|class|room)\/(.+)$/);
   setType(m?m[1]:'teacher');renderMine();
   if(m)open(m[1],m[2]);else{const mine=store.get('mine');if(mine&&itemOf(mine.type,mine.k))open(mine.type,mine.k);else renderView();}}

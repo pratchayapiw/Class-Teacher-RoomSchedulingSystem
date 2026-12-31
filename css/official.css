@@ -79,6 +79,7 @@ table.ofsum{flex:1;border-collapse:collapse;font-size:15.9px}
   .offpage .ofb{flex-shrink:0}
 /* วัดขนาดก่อนพิมพ์ */
 #printArea.fit{display:block!important;position:absolute!important;left:-9999px;top:0;width:190mm;visibility:hidden}
+.nb{white-space:nowrap}
 /* subject-group colours (self-contained so find.html needs no other stylesheet) */
 .ofb .k-th{background:#fbe4da;color:#a3432a}.ofb .k-ma{background:#e1e9f7;color:#2e539a}.ofb .k-sc{background:#dcf0e8;color:#1f7457}.ofb .k-so{background:#e5efdc;color:#40702f}
 .ofb .k-pe{background:#fde9d1;color:#a35f0c}.ofb .k-ar{background:#f5e0f0;color:#8f3672}.ofb .k-ca{background:#efe9d6;color:#6b5b1f}.ofb .k-gu{background:#e8ecdd;color:#556333}
