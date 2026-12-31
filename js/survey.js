@@ -90,7 +90,7 @@ function svEditHTML(){const e=SV.edit;if(!e)return'';const T=svTotals(e),off=new
     <td><input data-svf="subj.${i}.code" list="dlSvCode" value="${esc(s.code)}" placeholder="อ21101" style="width:92px"></td>
     <td><input data-svf="subj.${i}.name" value="${esc(s.name)}" placeholder="ชื่อรายวิชา"></td>
     <td><input data-svf="subj.${i}.cls" value="${esc(s.cls)}" placeholder="ม.1/1-1/8"><div class="note">${n?`${n} ห้อง: ${esc(parseCls(s.cls).join(' '))}`:'<span style="color:var(--danger)">ระบุชั้น/ห้อง</span>'}</div></td>
-    <td><input data-svf="subj.${i}.room" list="dlRoom" value="${esc(s.room||'')}" placeholder="ห้องประจำ" style="width:110px"></td>
+    <td><input data-svf="subj.${i}.room" list="dlRoom" value="${esc(s.room||'')}" placeholder="${esc(tableRoom(s.code,parseCls(s.cls)[0]||'')||'ห้องประจำ')}" style="width:110px"></td>
     <td><input data-svf="subj.${i}.per" type="number" min="0" max="10" value="${esc(s.per)}" style="width:60px"></td>
     <td class="num"><b>${svSubjTotal(s)}</b></td>
     <td><input data-svf="subj.${i}.co" value="${esc(s.co||'')}" placeholder="ENG1 / ชื่อครู" style="width:120px"></td>
@@ -103,7 +103,7 @@ function svEditHTML(){const e=SV.edit;if(!e)return'';const T=svTotals(e),off=new
     <datalist id="dlSvAct">${SV_ACTS.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
     <div class="step"><h3>ส่วนที่ 1 รายวิชาที่สอน</h3>
     <div class="tt-wrap" style="border:0"><table class="dt sv-t"><thead><tr><th>รหัสวิชา</th><th>ชื่อรายวิชา</th><th>ชั้น</th><th>ห้องเรียน</th><th>คาบ/ห้อง</th><th class="num">รวม</th><th>ผู้สอนร่วม</th><th>คาบคู่</th><th></th></tr></thead><tbody>${subjRows||'<tr><td colspan="9" class="note">ยังไม่มีรายวิชา</td></tr>'}</tbody></table></div>
-    <div class="row"><button class="btn sm" data-sv="addsubj">+ เพิ่มรายวิชา</button>${DB.teachers.some(t=>t.code===SV.open)?'<button class="btn sm" data-sv="prefill">ใช้รายวิชาภาคเรียนปัจจุบันเป็นตั้งต้น</button>':''}<span class="note">เขียนชั้นได้หลายแบบ เช่น ม.4/1-4/6 · ม.3/1,3,5,7 · ม.5/5Eng · <b>ห้องเรียน</b> เว้นว่าง = เรียนที่ห้องประจำ ใส่เมื่อต้องย้ายไปเรียนที่อื่น เช่น โรงยิม1</span></div></div>
+    <div class="row"><button class="btn sm" data-sv="addsubj">+ เพิ่มรายวิชา</button>${DB.teachers.some(t=>t.code===SV.open)?'<button class="btn sm" data-sv="prefill">ใช้รายวิชาภาคเรียนปัจจุบันเป็นตั้งต้น</button>':''}<span class="note">เขียนชั้นได้หลายแบบ เช่น ม.4/1-4/6 · ม.3/1,3,5,7 · ม.5/5Eng · <b>ห้องเรียน</b> เว้นว่าง = ใช้ห้องที่แสดงเป็นตัวจาง ใส่เมื่อใช้ห้องอื่น</span></div></div>
     <div class="step"><h3>ส่วนที่ 2 กิจกรรมและงานสอนอื่น</h3>
     <div class="tt-wrap" style="border:0"><table class="dt sv-t"><thead><tr><th>กิจกรรม</th><th>ชั้น/ห้อง</th><th>คาบ</th><th></th></tr></thead><tbody>${actRows||'<tr><td colspan="4" class="note">ยังไม่มีกิจกรรม</td></tr>'}</tbody></table></div>
     <div class="row"><button class="btn sm" data-sv="addact">+ เพิ่มกิจกรรม</button></div></div>

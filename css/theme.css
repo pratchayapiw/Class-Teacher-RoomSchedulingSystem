@@ -455,3 +455,7 @@ body:is([data-view="teacher"],[data-view="class"],[data-view="room"]) .gsearch{d
 .lz i.away{font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .proom{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--surface-2)}
 .proom label{display:flex;gap:8px;align-items:center}.proom input{width:130px;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+table.rmt{table-layout:fixed;max-width:860px}.rmt th:nth-child(1){width:110px}.rmt th:nth-child(3){width:130px}.rmt th:nth-child(4){width:170px}.rmt th:last-child{width:48px}.rmt input{width:100%}
+@media (max-width:760px){.rmt th:nth-child(1){width:88px}.rmt th:nth-child(3){width:88px}.rmt th:nth-child(4),.rmt td:nth-child(4){display:none}.rmt th:last-child{width:40px}}
+#rmQ{font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);flex:1 1 200px;max-width:320px}
+.rmc{display:none;color:var(--muted)}@media (max-width:760px){.rmc{display:block}}
