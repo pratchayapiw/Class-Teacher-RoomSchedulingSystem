@@ -72,7 +72,7 @@ function svPickerHTML(){return'<div class="subtabs">'+[['fill','กรอกแ�
 function svDeptBar(){const ds=svDepts();return`<div class="chips deptbar"><span class="lvl">กลุ่มสาระ</span><button class="chip" data-svdept="" aria-pressed="${!V.svdept}">ทั้งหมด</button>${ds.map(d=>{const ts=svTeachers().filter(t=>t.dept===d),n=ts.filter(t=>['sent','ok'].includes(SV.rows[t.code]?.status)).length;return`<button class="chip" data-svdept="${esc(d)}" aria-pressed="${V.svdept===d}">${esc(d)} <span class="code">${n}/${ts.length}</span></button>`;}).join('')}</div>`;}
 function surveyHTML(){if(!SV.loaded){svLoad();return'<div class="sheet"><p class="note">กำลังโหลดแบบสำรวจ…</p></div>';}
   const tab=V.svtab||'fill';
-  const head=`<div class="sheet"><div class="sheet-head"><div><h2>สำรวจรายวิชาที่สอน ${esc(termLabel(SVT))}</h2><div class="meta">หัวหน้ากลุ่มสาระกรอกรายวิชาของครูแต่ละคนออนไลน์ ข้อมูลใช้สร้างตารางสอนภาคเรียนใหม่และร่างคำสั่งการสอนได้ทันที${svSB()?'':' · ยังไม่ได้เชื่อมฐานข้อมูล ข้อมูลจะเก็บในเครื่องนี้'}</div></div>
+  const head=`<div class="sheet"><div class="sheet-head"><div><h2>สำรวจรายวิชาที่สอน ${esc(termLabel(SVT))}</h2></div>
     <div class="stats"><span><b>${Object.entries(SV.rows).filter(([c,r])=>c[0]!=='_'&&['sent','ok'].includes(r.status)).length}</b>ส่งแล้ว</span><span><b>${svTeachers().length}</b>ครูทั้งหมด</span></div></div>${SV_LINK?'':svLinkBoxHTML()}${svPlanHTML()}${SV.err?`<div class="warn bad"><span>${esc(SV.err)}</span></div>`:''}</div>`;
   if(tab==='cur'&&typeof svCurHTML==='function')return head+svCurHTML();
   if(tab==='dept')return head+svDeptHTML();
@@ -266,7 +266,7 @@ AFTER.push(()=>{const sel=document.getElementById('termSel');if(!sel)return;
   let extra=[];try{extra=[localStorage.getItem('wr-term-new')||''];}catch(e){}
   let built=[];try{built=[SVT,'sim-2570-1'].filter(id=>{try{const o=JSON.parse(localStorage.getItem('wr-ftt-'+id+'-v2')||'null');return o&&o.db&&o.db.teachers&&o.db.teachers.length;}catch(e){return false;}});}catch(e){}
   const ids=[...new Set([TERM_DEF,TERM_SEL,...built,...extra].filter(Boolean))].sort();
-  const html=ids.map(id=>`<option value="${esc(id)}" ${id===TERM_SEL?'selected':''}>${esc(termLabel(id))}${id===TERM_DEF?' (ปัจจุบัน)':''}</option>`).join('');
+  const html=ids.map(id=>`<option value="${esc(id)}" ${id===TERM_SEL?'selected':''}>${/^sim-/.test(id)?'จำลอง':'ภาคเรียนที่'} ${esc(termShort(id.replace(/^sim-/,'')))}${ids.length>1&&id===TERM_DEF?' ✓':''}</option>`).join('');
   if(sel.dataset.h!==html){sel.innerHTML=html;sel.dataset.h=html;}});
 document.addEventListener('change',e=>{if(e.target.id!=='termSel')return;try{localStorage.setItem('wr-term',e.target.value);}catch(err){}location.reload();});
 setTimeout(()=>{try{if(localStorage.getItem('wr-term-new')===TERM_SEL&&TERM_SEL!==TERM_DEF&&!sessionStorage.getItem('wr-term-toast')){sessionStorage.setItem('wr-term-toast','1');toast(`เปิด${termLabel(TERM_SEL)}แล้ว · ไปที่ "จัดตารางอัตโนมัติ" เพื่อจัดคาบจากผลสำรวจ`);}}catch(e){}},600);

@@ -121,6 +121,10 @@ const OFF=(()=>{
     const set=ls=>{x.textContent='';ls.forEach((s,i)=>{if(i)x.append(document.createElement('br'));x.append(s);});r.selectNodeContents(x);return Math.max(0,...[...r.getClientRects()].map(q=>q.width));};
     let h=set(L.map(join));if(h>w&&w/h<.84&&L.some(l=>l.length>1))h=set(L.flatMap(l=>{const o=[];let c=[];l.forEach(k=>{const n=[...c,k];x.textContent=join(n);r.selectNodeContents(x);if(c.length&&r.getBoundingClientRect().width>w){o.push(join(c));c=[k];}else c=n;});o.push(join(c));return o;}));
     if(h>w)x.style.fontSize=(z*w/h*.985)+'px';}
-  function fitScreen(el){el.querySelectorAll('.oft td .oc span').forEach(fitCell);}
-  return{cell,fit,words,join,fitCell,fitScreen,short,title,filter,summary,block,pages,sortCls,shareMap,inCls,ruleAt,DEFAULT_RULES,lvOf};
+  /* ทุกช่องสูงเท่ากันตาม --rowh · ช่องที่ข้อความสูงกว่า ย่อตัวอักษรเฉพาะช่องนั้น */
+  function even(tb,sel){const pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;width:1px;height:var(--rowh)';tb.parentElement.append(pr);const tb0=tb.style.position;tb.append(pr);const H=pr.getBoundingClientRect().height;pr.remove();if(!H)return;
+    tb.querySelectorAll('tbody td').forEach(td=>{const xs=[...td.querySelectorAll(sel)];if(!xs.length)return;const cs=getComputedStyle(td),room=H-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-1,kids=()=>{const q=[...td.children].filter(c=>!c.classList.contains('plus')).map(c=>c.getBoundingClientRect());return q.length?Math.max(...q.map(r=>r.bottom))-Math.min(...q.map(r=>r.top)):0;};
+      for(let i=0;i<5;i++){const h=kids();if(h<=room)break;const k=Math.max(.6,room/h*.98);xs.forEach(x=>x.style.fontSize=(parseFloat(getComputedStyle(x).fontSize)*k)+'px');td.style.setProperty('--tight',1);td.classList.add('tight');}});}
+  function fitScreen(el){el.querySelectorAll('.oft td .oc span').forEach(fitCell);el.querySelectorAll('table.oft').forEach(t=>even(t,'.oc span'));}
+  return{cell,fit,words,join,fitCell,even,fitScreen,short,title,filter,summary,block,pages,sortCls,shareMap,inCls,ruleAt,DEFAULT_RULES,lvOf};
 })();

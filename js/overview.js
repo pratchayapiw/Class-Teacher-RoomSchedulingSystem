@@ -24,19 +24,18 @@ const goAttr=g=>g.c?`data-go-c="${esc(g.c)}"`:g.lid?`data-go-lid="${g.lid}"`:g.t
 
 function homeHTML(){const I=schoolIssues(),cnt=s=>I.filter(x=>x.sev===s).length,pr=reqProgress(),subj=DB.lessons.filter(L=>L.type==='subj');
   const kinds={};I.forEach(x=>{const k=x.sev+'|'+x.kind;kinds[k]=(kinds[k]||0)+1;});
-  const tile=(l,v,s)=>`<div class="htile"><span>${l}</span><b>${v}</b><small>${s||''}</small></div>`;
-  return`<div class="hgrid">${tile('ครู',DB.teachers.filter(t=>DB.lessons.some(L=>L.tids.includes(t.uid))).length,'คนที่มีคาบในตาราง')}${tile('รายวิชา',new Set(subj.map(L=>L.code)).size,'รหัสวิชาที่เปิดสอน')}
-    ${tile('ชั้นเรียน',DB.classes.length,'ห้อง')}${tile('ห้อง / สถานที่',DB.rooms.length,'แห่ง')}${tile('คาบเรียนในตาราง',subj.length,'คาบ/สัปดาห์')}
-    <div class="htile big"><span>จัดตารางแล้วเทียบไฟล์สำรวจ</span><b>${pr?pr.pct+'%':'–'}</b><div class="pbar"><i style="width:${pr?pr.pct:0}%"></i></div><small>${pr?`${pr.got} จาก ${pr.need} คาบ`:'ยังไม่มีไฟล์สำรวจรายวิชา'}</small></div></div>
+  const tile=(l,v,s)=>`<div class="htile"><span>${l}</span><b>${v}</b></div>`;
+  return`<div class="hgrid">${tile('ครู',DB.teachers.filter(t=>DB.lessons.some(L=>L.tids.includes(t.uid))).length)}${tile('รายวิชา',new Set(subj.map(L=>L.code)).size)}
+    ${tile('ชั้นเรียน',DB.classes.length)}${tile('ห้อง / สถานที่',DB.rooms.length)}${tile('คาบเรียนในตาราง',subj.length)}
+    <div class="htile big"><span>จัดตารางแล้ว</span><b>${pr?pr.pct+'%':'–'}</b><div class="pbar"><i style="width:${pr?pr.pct:0}%"></i></div><small>${pr?`${pr.got} จาก ${pr.need} คาบ`:'ยังไม่มีไฟล์สำรวจรายวิชา'}</small></div></div>
   <div class="sheet"><div class="sheet-head"><div><h2>สถานะตาราง</h2><div class="meta">${cnt('red')?'ยังมีตารางชน ต้องแก้ก่อนเผยแพร่':cnt('orange')?'ไม่มีตารางชน แต่มีรายการที่ควรแก้':'พร้อมเผยแพร่ ไม่มีตารางชนและรายการที่ต้องแก้'}</div></div>
       <button class="btn primary sm" data-go-view="check">เปิดหน้าตรวจสอบ ›</button></div>
     <div class="hstat">${['red','orange','yellow'].map(s=>`<div class="hs ${s}"><b>${cnt(s)}</b><span>${SEV[s][0]} ${SEV[s][1]}</span></div>`).join('')}</div>
     <ul class="hlist">${Object.entries(kinds).sort().map(([k,n])=>{const [s,kd]=k.split('|');return`<li>${SEV[s][0]} ${esc(kd)} <b>${n}</b></li>`;}).join('')||'<li>✓ ไม่พบปัญหา</li>'}</ul></div>
-  <div class="hquick">${[['plan','จัดตาราง ›','เมนูหลัก · แตะวิชาแล้ววางในช่องสีเขียว'],['check','ตรวจสอบ','สรุปปัญหาทั้งโรงเรียน'],['free','หาห้อง/ครูว่าง','ตามวันและคาบ'],['teacher','ตารางครู','ดูและพิมพ์รายคน'],['setup','ตั้งค่าระบบ','เงื่อนไข ตำแหน่ง ไฟล์สำรวจ']].map(([v,l,s])=>`<button data-go-view="${v}"><b>${l}</b><span>${s}</span></button>`).join('')}
-    <a href="find.html" target="_blank" rel="noopener"><b>หน้าครูหาตาราง ↗</b><span>ลิงก์สำหรับครูทุกคน</span></a></div>`;}
+  <div class="hquick"><a href="find.html" target="_blank" rel="noopener"><b>หน้าค้นหาตารางสำหรับครู ↗</b></a></div>`;}
 
 function checkHTML(){const I=schoolIssues(),RC=typeof ruleClashes==='function'?ruleClashes():[],f=V.cf||'all',sh=I.filter(x=>f==='all'||x.sev===f),by={};sh.forEach(x=>(by[x.sev+'|'+x.kind]??=[]).push(x));
-  return`<div class="sheet"><div class="sheet-head"><div><h2>สรุปปัญหาทั้งโรงเรียน</h2><div class="meta">ตรวจทุกครั้งที่ตารางเปลี่ยน · แตะรายการเพื่อไปแก้ไข · ก่อนเผยแพร่ควรไม่มีรายการ 🔴</div></div>
+  return`<div class="sheet"><div class="sheet-head"><div><h2>สรุปปัญหาทั้งโรงเรียน</h2><div class="meta">แตะรายการเพื่อไปแก้ไข</div></div>
       ${RC.length&&canEdit()?`<button class="btn primary sm" data-unclash="1">ย้ายคาบที่ชน ${RC.length} คาบออกไปไว้นอกตาราง</button>`:''}
       <div class="seg2">${[['all','ทั้งหมด '+I.length],...['red','orange','yellow'].map(s=>[s,SEV[s][0]+' '+I.filter(x=>x.sev===s).length])].map(([k,l])=>`<button data-cf="${k}" aria-selected="${k===f}">${l}</button>`).join('')}</div></div>
     ${Object.keys(by).length?Object.entries(by).sort().map(([k,xs])=>{const [s,kd]=k.split('|');return`<details class="cgrp ${s}" ${xs.length<=12?'open':''}><summary>${SEV[s][0]} <b>${esc(kd)}</b> <span class="code">${xs.length}</span></summary><ul>${xs.map(x=>`<li><button ${goAttr(x.go)}>${esc(x.text)}</button></li>`).join('')}</ul></details>`;}).join(''):'<div class="warn good"><span>✓ ไม่พบปัญหา ตารางพร้อมเผยแพร่</span></div>'}</div>`;}

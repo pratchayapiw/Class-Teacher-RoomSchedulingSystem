@@ -7,7 +7,7 @@ function paintSubjects(){if(colorBy()!=='subject'){document.body.classList.remov
     chips.forEach(c=>{const L=LB(c.dataset.lid);if(L&&L.type==='subj'&&!codes.includes(L.code))codes.push(L.code);});codes.sort(numSort);
     chips.forEach(c=>{const L=LB(c.dataset.lid);if(!L||L.type!=='subj')return;const [bg,ink]=SUBJ_PAL[codes.indexOf(L.code)%SUBJ_PAL.length];c.style.background=bg;c.style.color=ink;c.style.borderLeftColor=ink;});
     let lg=w.nextElementSibling;if(!lg||!lg.classList.contains('slegend')){lg=document.createElement('div');lg.className='slegend';w.after(lg);}
-    lg.innerHTML=codes.map((c,i)=>{const [bg,ink]=SUBJ_PAL[i%SUBJ_PAL.length];return`<span style="background:${bg};color:${ink};border-left-color:${ink}"><b>${esc(c)}</b> ${esc(subjTitle(c)||'')}</span>`;}).join('')+(codes.length?'<button type="button" class="lnk" data-colorby="group">ใช้สีตามกลุ่มสาระแทน</button>':'');});}
+    lg.innerHTML=codes.map((c,i)=>{const [bg,ink]=SUBJ_PAL[i%SUBJ_PAL.length];return`<span style="background:${bg};color:${ink};border-left-color:${ink}"><b>${esc(c)}</b> ${esc((subjTitle(c)||'').replace(/ · .*$/,''))}</span>`;}).join('')+(codes.length?'<button type="button" class="lnk" data-colorby="group">ใช้สีตามกลุ่มสาระแทน</button>':'');});}
 AFTER.push(paintSubjects);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-colorby]');if(!b)return;const v=b.dataset.colorby;try{settings().colorBy=v;persist();}catch(err){}render();});
 /* the old subject-group legend at the bottom offers the way back */

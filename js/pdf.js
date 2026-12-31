@@ -66,11 +66,11 @@ const PDFX=(()=>{
         (cells[d]??=[])[p]=g;}
     /* คำนวณขนาดอักษรให้พอดีทั้งความกว้างและความสูงของกระดาษที่เลือก
        ระยะบรรทัด = หมึกล่างของบรรทัดบน + หมึกบนของบรรทัดล่าง จึงไม่ทับกันและไม่ทับเส้น */
-    let z,pitch,U,B,rhs;const ls=g=>g.flatMap(q=>q.l);
-    const calc=()=>{pitch=0;U=[];B=[];const K=[];cells.forEach((r,d)=>{let u=D.ink('ม')[0],b=0,n=3;r.forEach(g=>{const l=ls(g).map(t=>D.ink(t));if(!l.length)return;n=Math.max(n,l.length);u=Math.max(u,l[0][0]);b=Math.max(b,l[l.length-1][1]);for(let i=1;i<l.length;i++)pitch=Math.max(pitch,l[i-1][1]+l[i][0]);});U[d]=u;B[d]=b;K[d]=n;});
-      pitch=Math.max(pitch,D.ink('ม')[0]*1.45)+.24;const k=K.map((n,d)=>U[d]+B[d]+(n-1)*pitch+.72),sum=k.reduce((a,b)=>a+b,0);z=Math.min(zMax,bh/sum);
+    let z,pitch,pmin,U,B;const ls=g=>g.flatMap(q=>q.l),r5=bh/5,rhs=Array(5).fill(r5);/* ทุกช่องสูงเท่ากัน */
+    const calc=()=>{pmin=0;U=D.ink('ม')[0];B=0;cells.flat().forEach(g=>{const l=ls(g).map(t=>D.ink(t));if(!l.length)return;U=Math.max(U,l[0][0]);B=Math.max(B,l[l.length-1][1]);for(let i=1;i<l.length;i++)pmin=Math.max(pmin,l[i-1][1]+l[i][0]);});
+      pmin=Math.max(pmin,D.ink('ม')[0]*1.3)+.1;const p3=pmin+.14,k3=U+B+2*p3+.72;z=Math.min(zMax,r5/k3);
       const W=cells.flat().flatMap(ls).map(t=>D.fit(t,inner,zMax));z=Math.min(z,Math.max(Math.min(z,...W),z*.82));
-      const ex=(bh-sum*z)/5;rhs=k.map(q=>q*z+ex);/* ระยะบรรทัด 1.0 = 20.75 pt ที่ 16 pt ถ้าช่องสูงพอ */pitch=Math.max(pitch,Math.min(20.75/16*1.53,pitch+ex/z/(Math.max(...K)+1)));};
+      /* ระยะบรรทัด 1.0 = 20.75 pt ที่ 16 pt ถ้าช่องสูงพอ */pitch=Math.max(p3,Math.min(20.75/16*1.53,p3+(r5/z-k3)/4));};
     calc();const z0=z;cells.flat().forEach(g=>g.forEach(q=>{q.l=q.l.flatMap(t=>split(D,t,inner,z0*.84));}));calc();
     const cols=[tx,tx+dw];for(let i=1;i<=n;i++)cols.push(tx+dw+cw*i);const mid=i=>(cols[i]+cols[i+1])/2;
     if(opt.col)cells.forEach((r,d)=>{let yy=by+rhs.slice(0,d).reduce((a,b)=>a+b,0);r.forEach((g,p)=>{if(!g.length||!g[0].k||!COL[g[0].k])return;D.box(cols[p+2],yy,cw,rhs[d],{color:D.rgb(COL[g[0].k])});});});
@@ -81,7 +81,8 @@ const PDFX=(()=>{
     heads.forEach((t,i)=>{D.t(t,mid(i+1),y1,hz,{b:1,c:1});D.t(times[i],mid(i+1),y2,tzt,{c:1});});
     const dz=Math.min(...DAYN.map(t=>D.fit(t,dw-10,big?17:15.5,{b:1})));
     let yy=by;for(let d=0;d<5;d++){const r=rhs[d];{const [a,q]=D.row([DAYN[d]],yy,r,dz,1);D.t(DAYN[d],mid(0),a,q,{b:1,c:1});}
-      const put=(L,i)=>{const n=L.length;if(!n)return;let b=U[d]*z+(r-(U[d]+B[d]+(n-1)*pitch)*z)/2+yy;L.forEach(t=>{D.t(t,mid(i),b,D.fit(t,inner,z),{c:1});b+=pitch*z;});};
+      /* ช่องที่มีหลายบรรทัดกว่าปกติ: ลดระยะบรรทัดก่อน แล้วจึงย่อตัวอักษรเฉพาะช่องนั้น */
+      const put=(L,i)=>{const n=L.length;if(!n)return;const base=U+B+.6,pt=n>1?Math.max(pmin,Math.min(pitch,(r/z-base)/(n-1))):0,cz=Math.min(z,r/(base+(n-1)*pt));let b=yy+(r-(U+B+(n-1)*pt)*cz)/2+U*cz;L.forEach(t=>{D.t(t,mid(i),b,D.fit(t,inner,cz),{c:1});b+=pt*cz;});};
       if(it.ctx!=='room')put(['โฮมรูม'],1);if(T)put(['PLC'],n);
       for(let p=0;p<NP;p++)put(ls(cells[d][p]),p+2);
       yy+=r;}

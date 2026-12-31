@@ -47,7 +47,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-cb]');if(c
   const b=e.target.closest('[data-nav]');if(!b)return;const all=navGroups().flatMap(g=>g[1].map(x=>x[0])),n=all.length;if(n)navGo(all[(all.indexOf(navKey())+ +b.dataset.nav+n)%n]);});
 AFTER.push(()=>{document.body.classList.toggle('ro',!canEdit());
   if(TVIEWS.includes(V.view)){const sh=document.querySelector('#view .sheet');if(sh&&sh.querySelector('table.tt')){sh.classList.add('vpane');
-    if(PHONE.matches){sh.querySelector('.tt-wrap').insertAdjacentHTML('afterend','<div class="phnote">แตะคาบเพื่อดูรายละเอียด</div>');
+    if(PHONE.matches){sh.querySelector('.tt-wrap').insertAdjacentHTML('afterend','');
       const sm=sh.querySelector('.sum');if(sm){const d=document.createElement('details');d.className='fold';d.innerHTML='<summary>สรุปรายวิชาและจำนวนคาบ</summary>';sm.before(d);d.append(sm);}}}}
   /* ช่องแคบ: ตัดคำนำหน้า ครู / ม. / ห้อง ออก (ดูเต็มได้เมื่อแตะ) */
   if(PHONE.matches)document.querySelectorAll('#view :is(.planpane,.vpane) .lz:not(.act-t) :is(span,i)').forEach(x=>{x.textContent=x.textContent.replace(/^(ครู(?!ต่าง)|ม\.|ห้อง )/,'');});});
@@ -63,5 +63,10 @@ const roTap=e=>{if(canEdit()||![...TVIEWS,'plan'].includes(V.view))return;if(e.t
 $('#view').addEventListener('click',roTap,true);$('#view').addEventListener('keydown',roTap,true);
 
 /* ข้อความในช่องตาราง: ชื่อครูอยู่บรรทัดเดียว กิจกรรมตัดระหว่างคำ ย่อให้พอดีช่อง */
-{let rz;const fitGrid=()=>document.querySelectorAll('#view table.tt .lz :is(b,span,i):not(.with),#view table.tt .rulez').forEach(x=>{if(!x.children.length||x.dataset.t)OFF.fitCell(x);});
+{let rz;const fitGrid=()=>{document.querySelectorAll('#view table.tt .lz :is(b,span,i):not(.with),#view table.tt .rulez').forEach(x=>{if(!x.children.length||x.dataset.t)OFF.fitCell(x);});document.querySelectorAll('#view :is(.planpane,.vpane) table.tt').forEach(t=>{if(t.offsetWidth){t.querySelectorAll('td.tight').forEach(d=>d.classList.remove('tight'));t.querySelectorAll('.lz .with').forEach(x=>x.style.fontSize='');OFF.even(t,'.lz :is(b,span,i),.rulez');}});};
 AFTER.push(fitGrid);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitGrid);addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fitGrid,150);});}
+
+/* ปุ่มซ่อน/แสดงเมนู */
+document.querySelector('.bar-actions').insertAdjacentHTML('afterbegin','<button type="button" class="btn sm" id="menuTgl"><span class="ico">☰</span><span></span></button>');
+{const b=document.getElementById('menuTgl'),set=(h,r)=>{document.body.classList.toggle('nomenu',h);b.lastElementChild.textContent=h?'แสดงเมนู':'ย่อเมนู';b.setAttribute('aria-pressed',h);try{localStorage.setItem('wr-nomenu',h?'1':'0');}catch(e){}if(r)render();};
+let h=false;try{h=localStorage.getItem('wr-nomenu')==='1';}catch(e){}set(h);b.onclick=()=>set(!document.body.classList.contains('nomenu'),1);}

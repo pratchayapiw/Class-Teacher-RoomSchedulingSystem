@@ -155,7 +155,7 @@ function renderView(){
     const subs=[...new Set(DB.lessons.filter(L=>f(L)&&L.type==='subj').map(L=>L.code))].sort();
     const used=new Set(DB.lessons.filter(f).map(L=>L.d+'|'+L.p)).size;
     m.innerHTML=`<div class="sheet"><div class="sheet-head"><div><h2><span class="code">${esc(t.code)}</span>${esc(t.name)}</h2>
-      <div class="meta">${typeof posOf==='function'?esc(posOf(t))+' · ':''}${tDept(t)?esc(tDept(t))+' · ':''}${advisedBy(t.code).length?'ครูที่ปรึกษา ม.'+esc(advisedBy(t.code).join(', ม.'))+' · ':''}รายวิชา: ${subs.map(esc).join(', ')||'—'}</div></div>
+      <div class="meta">${typeof posOf==='function'?esc(posOf(t))+' · ':''}${tDept(t)?esc(tDept(t))+' · ':''}${advisedBy(t.code).length?'ครูที่ปรึกษา ม.'+esc(advisedBy(t.code).join(', ม.')):''}</div></div>
       <div class="row"><div class="stats"><span><b>${n}</b>คาบสอน</span><span><b>${a}</b>กิจกรรม/ค้นคว้า</span></div>
       ${signedLink('teacher',t.code)}<button class="btn sm" data-copy="grid">คัดลอกไปวางใน Excel</button></div></div>
       ${grid(f,'teacher')}${sumHTML('teacher',t.uid)}

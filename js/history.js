@@ -71,4 +71,4 @@ document.addEventListener('click',e=>{if(V.view!=='hist')return;const b=e.target
 TITLES.hist='ประวัติการแก้ไข / เทียบเวอร์ชัน';
 {const _rv=renderView;renderView=function(){if(V.view!=='hist')return _rv();$('#picker').innerHTML='';$('#view').innerHTML=histHTML();};}
 {const _rp=renderPicker;renderPicker=function(){if(V.view==='hist'){$('#picker').innerHTML='';return;}return _rp();};}
-{const nb=document.querySelector('#nav [data-view="sub"]');if(nb)nb.insertAdjacentHTML('afterend','<button data-view="hist"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>ประวัติ / เทียบเวอร์ชัน</span></button>');}
+{const nb=document.querySelector('#nav [data-view="sub"]');if(nb)nb.insertAdjacentHTML('afterend','<button data-view="hist"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>ประวัติ</span></button>');}
