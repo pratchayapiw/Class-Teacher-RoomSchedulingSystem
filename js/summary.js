@@ -32,6 +32,11 @@ function tilesFor(ctx,s,self){
 function sumData(ctx,key){
   const f=ctx==='teacher'?L=>L.tids.includes(key):ctx==='class'?L=>inClass(L,key):L=>L.type==='subj'&&L.room===key;
   const self=ctx==='teacher'?key:null,s=summarize(DB.lessons.filter(f),self);
+  if(ctx==='teacher'&&typeof appRule==='function'){   /* standing meetings/activities not yet placed still count toward the full load */
+    const nm=x=>String(x||'').replace(/ผู้|\s/g,''),mine=DB.lessons.filter(f);
+    for(let d=0;d<5;d++)for(let p=0;p<NP;p++){const r=appRule('teacher',key,d,p);if(!r)continue;const at=mine.filter(L=>L.d===d&&L.p===p);
+      if(at.some(L=>L.type==='act'&&nm(L.act).includes(nm(r))))continue;
+      s.act++;const g=(s.byAct[r+(at.length?' (ชนกับคาบเดิม)':' (ตามเงื่อนไข ยังไม่ลงตาราง)')]??={n:0,k:'act',rule:1});g.n++;}}
   return{s,self,tiles:tilesFor(ctx,s,self)};}
 const ordOf=code=>(typeof ORDER_WORKLOAD!=='undefined'&&ORDER_WORKLOAD[code])||null;
 function ordStatus(o,s){if(!o)return'';const tot=s.teach+s.act+s.is;return o.subj===s.teach&&o.total===tot?'ตรง':o.subj===s.teach?'คาบสอนตรง':'ต่าง';}
