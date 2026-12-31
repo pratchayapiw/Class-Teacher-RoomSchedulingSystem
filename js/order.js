@@ -1,5 +1,5 @@
 /* ---------- คำสั่งการจัดการเรียนการสอน จากตารางสอนที่จัดแล้ว ----------
-   ใช้หน้าเดียวกับคำสั่งจากแบบสำรวจ (แบบสำรวจ → คำสั่งการสอน) เลือกที่มาได้ · PDF ตามต้นฉบับ 2/2569 (เลขไทย) */
+   ใช้หน้าเดียวกับคำสั่งจากแบบสำรวจ (แบบสำรวจ → คำสั่งการสอน) เลือกที่มาได้ · PDF ตามต้นฉบับ 2/2569 และระเบียบงานสารบรรณ (TH Sarabun PSK เลขไทย) */
 const ordSrc=()=>V.ordSrc||(SVT===svTermId()&&DB.lessons.length?'tt':'sv');
 const ORD_ACT=[[/ชุมนุม/,'กิจกรรมชุมนุม',0],[/ลูกเสือ/,'กิจกรรมลูกเสือ-เนตรนารี',0],[/สาธารณ/,'กิจกรรมเพื่อสังคมและสาธารณะฯ',1],[/บำเพ็ญ/,'กิจกรรมบำเพ็ญประโยชน์/ประชุมระดับ',0],[/ค้นคว้า|Ind/,'กิจกรรมค้นคว้าอิสระ',1],[/ซ่อมเสริม/,'กิจกรรมซ่อมเสริม',1],[/ONET/,'กิจกรรมติว ONET',1],[/หัวหน้าระดับ/,'กิจกรรมประชุมหัวหน้าระดับ',0],[/บริหาร/,'ประชุมฝ่ายบริหาร',0],[/วิชาการ/,'กิจกรรมส่งเสริมวิชาการ',0]];
 function ordItems(t){const Ls=DB.lessons.filter(L=>L.tids.includes(t.uid)),by={},acts={},nat=/^ENG/i.test(t.name);let nS=0,nA=0;
@@ -18,10 +18,10 @@ function ordItems(t){const Ls=DB.lessons.filter(L=>L.tids.includes(t.uid)),by={}
 function ordWarn(){if(ordSrc()!=='tt')return'';const p=pend().reduce((a,P)=>a+P.n,0),R=DB.teachers.reduce((a,t)=>a+reqItems('teacher',t.uid).filter(x=>x.n>0).reduce((b,x)=>b+x.n,0),0),w=[];
   if(C.list.length)w.push(`มีคาบชน ${C.list.length} จุด`);if(p+R)w.push(`ยังมีคาบในถาดที่ไม่ได้ลงตาราง ${p+R} คาบ จะไม่อยู่ในคำสั่ง`);return w.length?`<div class="warn bad"><span><b>ตารางยังไม่สมบูรณ์</b></span>${w.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';}
 function ordOptHTML(){const s=ordSrc(),seg=(k,o,v)=>`<div class="seg2">${o.map(([x,l])=>`<button type="button" data-ord="${k}" data-v="${x}" aria-selected="${x===v}">${l}</button>`).join('')}</div>`;
-  return`<div class="row ordopt"><label>ข้อมูลจาก</label>${seg('src',[['tt','ตารางสอนที่จัดแล้ว'],['sv','แบบสำรวจ']],s)}${canEdit()?`<label>ลายมือชื่อ</label>${seg('sig',[['','ไม่แสดง · ลงนามจริง'],['1','แสดง']],V.ordSig||'')}`:''}</div>${ordWarn()}`;}
+  return`<div class="row ordopt"><label>ข้อมูลจาก</label>${seg('src',[['tt','ตารางสอนที่จัดแล้ว'],['sv','แบบสำรวจ']],s)}<label>ลายมือชื่อผู้มีอำนาจลงนาม</label>${seg('sig',[['1','แสดง'],['','ไม่แสดง (ลงนามจริง)']],canEdit()&&V.ordSig||'')}</div>${ordWarn()}`;}
 function ordSet(src){V.ordSrc=src;if(src==='tt'&&SVT!==svTermId()){SVT=svTermId();SV_LS='wr-survey-'+SVT;SV.rows={};SV.loaded=false;SV.key='';}render();}
 function ordOpen(){V.view='survey';V.svtab='order';SV.open='';SV.edit=null;ordSet('tt');scrollTo(0,0);}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ord]');if(!b)return;if(b.dataset.ord==='src')return ordSet(b.dataset.v);V.ordSig=b.dataset.v;render();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ord]');if(!b)return;if(b.dataset.ord==='src')return ordSet(b.dataset.v);if(b.dataset.v&&!canEdit()){toast('เข้าสู่ระบบด้วยบัญชีที่มีสิทธิ์แก้ไขก่อน จึงแสดงลายมือชื่อในคำสั่งได้');return;}V.ordSig=b.dataset.v;render();});
 async function ordPDF(){const O=svOrderData();if(!O.secs.length){toast('ยังไม่มีข้อมูลสำหรับทำคำสั่ง');return;}toast('กำลังสร้างคำสั่ง…');const sig=!!V.ordSig&&canEdit();
   try{const r=await PDFX.order({no:O.no,year:SVT.split('-')[0],term:termLabel(SVT),committee:O.committee,eff:O.eff,signed:O.signed,director:O.director,secs:O.secs.map(s=>({title:s.title,list:s.list.map(({t,d})=>({name:O.dispName(t),items:O.pairs(d),total:svTotals(d).total}))}))},{sig});
     PDFX.done(r.blob,`คำสั่งการจัดการเรียนการสอน_${termShort(SVT).replace('/','-')}${sig?'':'_รอลงนาม'}.pdf`);}

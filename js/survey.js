@@ -159,27 +159,27 @@ function svOrderDocParts(){const O=svOrderData();const out=[];
 function loadDocxLib(){return window.docx?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
 async function svDownloadDocx(){if(IS_ARTIFACT){toast('ดาวน์โหลดได้ในเวอร์ชันเว็บไซต์ (GitHub Pages)');return;}
   try{await loadDocxLib();}catch(e){toast('โหลดเครื่องมือสร้าง Word ไม่สำเร็จ');return;}
-  const D=window.docx,{O,out}=svOrderDocParts(),F='TH SarabunIT๙',font={ascii:F,hAnsi:F,cs:F,eastAsia:F};
+  const D=window.docx,{O,out}=svOrderDocParts(),F='TH SarabunPSK',font={ascii:F,hAnsi:F,cs:F,eastAsia:F};
   let img=null;try{img=await (await fetch('img/garuda.png')).arrayBuffer();}catch(e){}
-  const R=(t,b)=>new D.TextRun({text:t,font,size:32,sizeComplexScript:32,bold:b,boldComplexScript:b});
+  const R=(t,b)=>new D.TextRun({text:PDFX.thDig(t),font,size:32,sizeComplexScript:32,bold:b,boldComplexScript:b});
   const P=(t,o={})=>new D.Paragraph({children:(Array.isArray(t)?t:[t]).map(x=>typeof x==='string'?R(x,o.b):x),alignment:o.c?D.AlignmentType.CENTER:o.j?D.AlignmentType.THAI_DISTRIBUTE:D.AlignmentType.LEFT,indent:o.ind,spacing:{before:o.before||0,after:o.after||0},tabStops:o.tabs,keepNext:o.keep});
   const IND=1418,yr=SVT.split('-')[0];const kids=[];
-  if(img)kids.push(new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.ImageRun({data:img,transformation:{width:98,height:107}})]}));
+  if(img)kids.push(new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.ImageRun({data:img,transformation:{width:104,height:113}})]}));
   kids.push(P('คำสั่งโรงเรียนวรราชาทินัดดามาตุวิทยา',{c:1,b:1}),P(`ที่  ${O.no||'..........'}/${yr}`,{c:1,b:1}),P('เรื่อง  แต่งตั้งข้าราชการครูและบุคลากรทางการศึกษาฝ่ายมัธยม',{c:1,b:1}),P(`ปฏิบัติหน้าที่จัดการเรียนการสอน ${termLabel(SVT)}`,{c:1,b:1}),P('……………………………………………………………………',{c:1,after:120}));
   kids.push(P(`ด้วยโรงเรียนวรราชาทินัดดามาตุวิทยา จัดการเรียนการสอนตามหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน พุทธศักราช 2551 (ฉบับปรับปรุง พ.ศ. 2560) เพื่อให้การจัดการเรียนการสอนของโรงเรียนวรราชาทินัดดามาตุวิทยา ${termLabel(SVT)} ดำเนินไปด้วยความเรียบร้อย อาศัยอำนาจตามความในมาตรา 27 แห่งพระราชบัญญัติระเบียบข้าราชการครูและบุคลากรทางการศึกษา พ.ศ. 2547 ลงวันที่ 23 ธันวาคม 2547 จึงแต่งตั้งข้าราชการครูและบุคลากรทางการศึกษาปฏิบัติหน้าที่จัดการเรียนการสอน ดังต่อไปนี้`,{ind:{firstLine:IND},j:1,after:120}));
   kids.push(P('1. คณะกรรมการอำนวยการ',{b:1}));
-  const tabs=[200,900,4350,6200].map(p=>({type:D.TabStopType.LEFT,position:p}));
+  const tabs=[200,850,4150,6050].map(p=>({type:D.TabStopType.LEFT,position:p}));
   O.committee.forEach((c,i)=>kids.push(P([R(`\t1.${i+1}`),R(`\t${c[0]}`),R(`\t${c[1]||''}`),R(`\t${c[2]||''}`)],{tabs})));
   kids.push(P('หน้าที่  ให้คำปรึกษา คำแนะนำ ข้อเสนอแนะ เพื่อให้การจัดการเรียนการสอนเป็นไปด้วยความเรียบร้อย',{ind:{firstLine:IND},before:60,after:120,j:1}));
   kids.push(P('2. ข้าราชการครูและบุคลากรทางการศึกษาปฏิบัติหน้าที่จัดการเรียนการสอน',{b:1,after:60}));
   out.forEach(x=>{if(x.h){kids.push(P(x.h,{b:1,ind:{left:100},before:120,after:60,keep:1}));return;}
     /* 3 คอลัมน์ตามต้นฉบับ: ชื่อครู | รายการสอน | จำนวน คาบ */
-    const tb=[{type:D.TabStopType.LEFT,position:3950},{type:D.TabStopType.RIGHT,position:8600},{type:D.TabStopType.LEFT,position:8700}],ln=(a,b,n,o={})=>P([R(a,o.b),R('\t'+b,o.b),R('\t'+n,o.b),R('\tคาบ',o.b)],{tabs:tb,ind:{left:200},...o});
+    const tb=[{type:D.TabStopType.LEFT,position:3640},{type:D.TabStopType.RIGHT,position:8480},{type:D.TabStopType.LEFT,position:8580}],ln=(a,b,n,o={})=>P([R(a,o.b),R('\t'+b,o.b),R('\t'+n,o.b),R('\tคาบ',o.b)],{tabs:tb,ind:{left:200},...o});
     x.items.forEach(([a,n],i)=>kids.push(ln(i?'':x.n,a,n,{keep:1})));
     kids.push(ln('','          รวม',x.total,{b:1,after:80}));});
   kids.push(P('ขอให้ข้าราชการครูและบุคลากรทางการศึกษาที่ได้รับการแต่งตั้งตามคำสั่งนี้ ปฏิบัติหน้าที่จัดการเรียนการสอนตามที่ได้รับมอบหมายให้มีประสิทธิภาพและประสิทธิผล เพื่อให้เกิดประโยชน์สูงสุดต่อนักเรียนและสถานศึกษาต่อไป',{ind:{firstLine:IND},before:200,j:1,keep:1}));
   kids.push(P(`ทั้งนี้  ตั้งแต่วันที่ ${O.eff||'........................'} เป็นต้นไป`,{ind:{firstLine:IND},before:120,keep:1}),P(`สั่ง  ณ  วันที่ ${O.signed||'........................'}`,{ind:{left:3600},before:120,keep:1}),P('',{before:600,keep:1}),P(`(${O.director})`,{ind:{left:4000},keep:1}),P('ผู้อำนวยการโรงเรียนวรราชาทินัดดามาตุวิทยา',{ind:{left:3400}}));
-  const doc=new D.Document({styles:{default:{document:{run:{font:F,size:32}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1418,bottom:1134,left:1584,right:1000}}},children:kids}]});
+  const doc=new D.Document({styles:{default:{document:{run:{font:F,size:32}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:850,bottom:1134,left:1701,right:1134,header:850},pageNumbers:{start:1,formatType:D.NumberFormat.THAI_NUMBERS}},titlePage:true},headers:{default:new D.Header({children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,children:[new D.TextRun({children:[D.PageNumber.CURRENT],font,size:32,sizeComplexScript:32})]}),P('')]}),first:new D.Header({children:[]})},children:kids}]});
   const blob=await D.Packer.toBlob(doc);downloadBlob(`คำสั่งการจัดการเรียนการสอน_${termShort(SVT).replace('/','-')}.docx`,blob);toast('ดาวน์โหลดไฟล์ Word แล้ว');}
 function svPrintOrder(){return ordPDF();}
 

@@ -462,3 +462,4 @@ table.rmt{table-layout:fixed;max-width:860px}.rmt th:nth-child(1){width:110px}.r
 #expFmt .opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}#expFmt .opt small{opacity:.8}
 .ordopt{align-items:center;gap:8px 12px;margin:4px 0 10px}.ordopt label{color:var(--muted);font-size:14px}
 #dlgExp #expStart{width:72px}#dlgExp #expQ,#dlgExp #expGrp{width:100%}#dlgExp #expColRow{gap:8px 18px;flex-wrap:wrap}#dlgExp [hidden]{display:none!important}
+#expSigO .opt[aria-pressed="true"]::before,.ordopt [data-ord="sig"][aria-selected="true"]::before{content:"✓ "}

@@ -22,15 +22,16 @@ const PDFX=(()=>{
       else{o+=c;a=3;b=0;}}
     if(memo.size>6000)memo.clear();memo.set(s,o);return o;}
   const thDig=s=>String(s).replace(/\d/g,d=>'๐๑๒๓๔๕๖๗๘๙'[d]);
-  async function open(){await lib();const P=window.PDFLib,doc=await P.PDFDocument.create();doc.registerFontkit(window.fontkit);
-    const [r,b]=await Promise.all([bytes('fonts/THSarabunNew.ttf'),bytes('fonts/THSarabunNew-Bold.ttf')]);
+  /* k = ตัวคูณขนาดอักษร: TH Sarabun PSK ตัวเล็กกว่าฟอนต์ทั่วไป ตารางจึงใช้ 1.53 ให้อ่านชัด ส่วนคำสั่งใช้ 1 (16 pt จริง) */
+  async function open(k=1.53){await lib();const P=window.PDFLib,doc=await P.PDFDocument.create();doc.registerFontkit(window.fontkit);
+    const [r,b]=await Promise.all([bytes('fonts/THSarabunPSK.ttf'),bytes('fonts/THSarabunPSK-Bold.ttf')]);
     const F={r:await doc.embedFont(r,{subset:false}),b:await doc.embedFont(b,{subset:false})};
     const img=async f=>doc.embedPng(await bytes(f));
     const K=P.rgb(0,0,0);let pg=null,H=0;
     const D={P,doc,F,img,page(w,h){pg=doc.addPage([w,h]);H=h;return pg;},
-      w:(t,z,bold)=>F[bold?'b':'r'].widthOfTextAtSize(thai(t),z),
+      w:(t,z,bold)=>F[bold?'b':'r'].widthOfTextAtSize(thai(t),z*k),
       /* y วัดจากขอบบนของหน้า ถึงเส้นฐานตัวอักษร */
-      t(t,x,y,z,o={}){const f=F[o.b?'b':'r'],s=thai(t),w=f.widthOfTextAtSize(s,z);pg.drawText(s,{x:o.c?x-w/2:o.r?x-w:x,y:H-y,size:z,font:f,color:o.k||K});return w;},
+      t(t,x,y,z,o={}){const f=F[o.b?'b':'r'],s=thai(t),w=f.widthOfTextAtSize(s,z*k);pg.drawText(s,{x:o.c?x-w/2:o.r?x-w:x,y:H-y,size:z*k,font:f,color:o.k||K});return w;},
       fit(t,max,z,o={}){let q=z;const w=D.w(t,z,o.b);if(w>max)q=z*max/w;return Math.max(q,4);},
       line(x1,y1,x2,y2,th=.7,o={}){pg.drawLine({start:{x:x1,y:H-y1},end:{x:x2,y:H-y2},thickness:th,color:o.k||K});},
       box(x,y,w,h,o){pg.drawRectangle({x,y:H-y-h,width:w,height:h,...o});},
@@ -132,30 +133,40 @@ const PDFX=(()=>{
       if(i%8===7){tick&&tick(i+1,pp.length);await new Promise(r=>setTimeout(r));}}
     links.forEach(l=>l.pg.node.addAnnot(D.doc.context.register(D.doc.context.obj({Type:'Annot',Subtype:'Link',Rect:l.r,Border:[0,0,0],Dest:[pages[l.i].ref,'Fit']}))));
     D.doc.setTitle((opt.book?'เล่ม':'')+LBL[its[0].ctx]+' '+M.term);return new Blob([await D.doc.save()],{type:'application/pdf'});}
-  /* ---------- คำสั่ง: A4 แนวตั้ง 16 pt เลขไทย ตามต้นฉบับ ----------
+  /* ---------- คำสั่ง ตามระเบียบงานสารบรรณ ----------
+     A4 · ขอบซ้าย 3 ซม. ขวา 2 ซม. ล่าง 2 ซม. · ครุฑสูง 3 ซม. ห่างขอบบน 1.5 ซม. · TH Sarabun PSK 16 pt · ระยะบรรทัดปกติ · ย่อหน้า 2.5 ซม. · เลขไทย
      O = {no,year,term,committee:[[ชื่อ,ตำแหน่ง,หน้าที่]],secs:[{title,list:[{name,items:[[ข้อความ,คาบ]],total}]}],eff,signed,director} */
-  async function order(O,opt){const D=await open(),G=await D.img('img/garuda.png'),sr=opt.sig?await D.img('img/sig-director.png'):null;const W=595.28,H=841.89,L=79,R=W-62,E=W-46,Z=16,LH=19.2,BOT=H-52;let y=0,n=0;const q=thDig;
-    const np=()=>{D.page(W,H);n++;y=62;if(n>1){D.t(q(n),W/2,42,Z,{c:1});y=72;}};
-    const room=k=>{if(y+k>BOT)np();};
-    const seg_=t=>{if(!seg)return t.split(/(\s+)/);const a=[];for(const s of seg.segment(t)){if(/^[ๆฯ.,)”/]/.test(s.segment)&&a.length)a[a.length-1]+=s.segment;else a.push(s.segment);}return a;};
-    const para=(t,ind=0,b)=>{const max=R-L,ls=[];let c='',w0=max-ind;seg_(q(t)).forEach(s=>{if(c&&D.w((c+s).trimEnd(),Z,b)>w0){ls.push([c.trimEnd(),w0]);c=s.trimStart();w0=max;}else c+=s;});ls.push([c,0]);
-      ls.forEach(([s,w1],i)=>{room(LH);const x=L+(i?0:ind);const sp=s.split(' ');const ex=w1&&sp.length>1?(w1-D.w(s,Z,b))/(sp.length-1):0;
-        if(ex>0&&ex<14){let X=x;sp.forEach(k=>{D.t(k,X,y,Z,{b});X+=D.w(k,Z,b)+D.w(' ',Z,b)+ex;});}else D.t(s,x,y,Z,{b});y+=LH;});};
-    np();D.pic(G,W/2-39,30,78,85.3);y=138;const cen=t=>{D.t(q(t),W/2,y,Z,{c:1,b:1});y+=LH;};
-    cen('คำสั่งโรงเรียนวรราชาทินัดดามาตุวิทยา');cen(`ที่ ${O.no||'            '}/${O.year}`);cen('เรื่อง  แต่งตั้งข้าราชการครูและบุคลากรทางการศึกษาฝ่ายมัธยม');cen('ปฏิบัติหน้าที่จัดการเรียนการสอน');cen(O.term);D.t('.'.repeat(80),W/2,y-4,Z,{c:1});y+=LH*.9;
-    para(`ด้วยโรงเรียนวรราชาทินัดดามาตุวิทยา จัดการเรียนการสอนตามหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน พุทธศักราช 2551 (ฉบับปรับปรุง พ.ศ. 2560) เพื่อให้การจัดการเรียนการสอนของโรงเรียนวรราชาทินัดดามาตุวิทยา ${O.term} ดำเนินไปด้วยความเรียบร้อย อาศัยอำนาจตามความในมาตรา 27 แห่งพระราชบัญญัติระเบียบข้าราชการครูและบุคลากรทางการศึกษา พ.ศ. 2547 ลงวันที่ 23 ธันวาคม 2547 จึงแต่งตั้งข้าราชการครูและบุคลากรทางการศึกษาปฏิบัติหน้าที่จัดการเรียนการสอน ดังต่อไปนี้`,72);y+=6;
-    D.t(q('1. คณะกรรมการอำนวยการ'),L,y,Z,{b:1});y+=LH;
-    O.committee.forEach((c,i)=>{room(LH);D.t(q(`1.${i+1}`),L+10,y,Z);D.t(c[0],L+47,y,D.fit(c[0],166,Z));D.t(c[1]||'',L+218,y,D.fit(c[1]||'',88,Z));D.t(c[2]||'',L+312,y,D.fit(c[2]||'',E-L-312,Z));y+=LH;});
-    room(LH);D.t('หน้าที่',L+36,y,Z,{b:1});const p0=D.w('หน้าที่',Z,1)+36+8,du='ให้คำปรึกษา คำแนะนำ ข้อเสนอแนะ เพื่อให้การจัดการเรียนการสอนเป็นไปด้วยความเรียบร้อย';para(du,p0);y+=8;
-    room(LH*4);{const t2=q('2. ข้าราชการครูและบุคลากรทางการศึกษาปฏิบัติหน้าที่จัดการเรียนการสอน');D.t(t2,L,y,D.fit(t2,E-L,Z,{b:1}),{b:1});};y+=LH;
-    const IX=L+194,NX=E-31,CX=E-25;
-    O.secs.forEach((s,si)=>{room((3+(s.list[0]?s.list[0].items.length:0))*LH);y+=si&&y>80?6:0;D.t(q(`2.${si+1} ${s.title==='แนะแนว'?'งานแนะแนว':'กลุ่มสาระการเรียนรู้'+s.title}`),L+12,y,Z,{b:1});y+=LH;
-      s.list.forEach((t,ti)=>{const k=t.items.length+1;room(Math.min(k,30)*LH);const nm=q(`${ti+1}. ${t.name}`);D.t(nm,L+16,y,D.fit(nm,IX-L-22,Z));
-        t.items.forEach(([a,c])=>{room(LH);const s1=q(a);D.t(s1,IX,y,D.fit(s1,NX-IX-19,Z));D.t(q(c),NX,y,Z,{r:1});D.t('คาบ',CX,y,Z);y+=LH;});
-        room(LH);D.t('รวม',IX+60,y,Z,{b:1});D.t(q(t.total),NX,y,Z,{r:1,b:1});D.t('คาบ',CX,y,Z,{b:1});y+=LH+4;});});
-    room(LH*11);y+=4;para('ขอให้ข้าราชการครูและบุคลากรทางการศึกษาที่ได้รับการแต่งตั้งตามคำสั่งนี้ ปฏิบัติหน้าที่จัดการเรียนการสอนตามที่ได้รับมอบหมายให้มีประสิทธิภาพและประสิทธิผล เพื่อให้เกิดประโยชน์สูงสุดต่อนักเรียนและสถานศึกษาต่อไป',72);y+=4;
-    D.t(q(`ทั้งนี้  ตั้งแต่วันที่ ${O.eff||'........................................'} เป็นต้นไป`),L+72,y,Z);y+=LH+4;D.t(q(`สั่ง  ณ  วันที่ ${O.signed||'........................................'}`),L+144,y,Z);y+=LH*3.4;
-    const cx=L+300;if(sr)D.pic(sr,cx-32,y-LH-44,64,52.5);D.t(`(${O.director})`,cx,y,Z,{c:1});y+=LH;D.t('ผู้อำนวยการโรงเรียนวรราชาทินัดดามาตุวิทยา',cx,y,Z,{c:1});
+  async function order(O,opt){const D=await open(1),G=await D.img('img/garuda.png'),sr=opt.sig?await D.img('img/sig-director.png'):null,q=thDig,CM=28.3465;
+    const W=595.28,H=841.89,L=3*CM,R=W-2*CM,Z=16,LH=20.4,BOT=H-2*CM,IND=2.5*CM,TW=R-L,MID=(L+R)/2;let y=0,n=0;
+    const np=()=>{D.page(W,H);n++;y=2.5*CM+12;if(n>1)D.t(q(n),MID,1.5*CM+10,Z,{c:1});};
+    const room=k=>{if(y+k-LH>BOT)np();};
+    /* คำที่ไม่ตัดข้ามบรรทัด: ชื่อโรงเรียน ปี พ.ศ. วันที่ */
+    const KEEP=/(วรราชาทินัดดามาตุวิทยา|พ\.ศ\. ?[๐-๙]+|พุทธศักราช ?[๐-๙]+|มาตรา ?[๐-๙]+|[๐-๙]+ [ก-๎]+ [๐-๙]{4}|พระราชบัญญัติ|บุคลากร|ข้าราชการครู|\(ฉบับปรับปรุง|ดังต่อไปนี้)/;
+    const toks=t=>t.split(KEEP).filter(Boolean).flatMap(p=>KEEP.test(p)||!seg?[p]:[...seg.segment(p)].map(x=>x.segment)).reduce((a,x)=>{if(/^[ๆฯ.,)”/]/.test(x)&&a.length)a[a.length-1]+=x;else a.push(x);return a;},[]);
+    /* กระจายแบบไทย: เฉลี่ยช่องว่างทุกตัวอักษรให้ชิดขอบขวา */
+    const spread=(t,x,w)=>{const C=t.match(/[^\u0E31\u0E34-\u0E3A\u0E47-\u0E4E][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*(?:\u0E33)?/g)||[t],ex=(w-D.w(t,Z))/Math.max(1,C.length-1);if(ex<=0||ex>2.2){D.t(t,x,y,Z);return;}C.forEach(c=>{D.t(c,x,y,Z);x+=D.w(c,Z)+ex;});};
+    const para=(t,ind)=>{const ls=[];let c='',w=TW-ind;toks(q(t)).forEach(s=>{if(c&&D.w((c+s).trimEnd(),Z)>w){ls.push([c.trimEnd(),w]);c=s.trimStart();w=TW;}else c+=s;});ls.push([c.trimEnd(),0]);
+      ls.forEach(([s,w1],i)=>{room(LH);const x=L+(i?0:ind);w1?spread(s,x,w1):D.t(s,x,y,Z);y+=LH;});};
+    /* ข้อความยาวเกินช่อง: ย่อได้ไม่เกิน 7% เกินกว่านั้นขึ้นบรรทัดใหม่ */
+    const lines=(t,max)=>{if(D.w(t,Z)*.93<=max)return[t];const a=[];let c='';t.split(' ').forEach(s=>{const m=c?c+' '+s:s;if(c&&D.w(m,Z)>max){a.push(c);c=s;}else c=m;});a.push(c);return a;};
+    const col=(a,x,max)=>a.forEach((s,i)=>D.t(s,x,y+i*LH,D.fit(s,max,Z)));
+    np();D.pic(G,MID-39,1.5*CM,78,3*CM);y=4.5*CM+LH*1.15;const cen=t=>{D.t(q(t),MID,y,Z,{c:1,b:1});y+=LH;};
+    cen('คำสั่งโรงเรียนวรราชาทินัดดามาตุวิทยา');cen(`ที่  ${O.no||'..............'}/${O.year}`);cen('เรื่อง  แต่งตั้งข้าราชการครูและบุคลากรทางการศึกษาฝ่ายมัธยม');cen('ปฏิบัติหน้าที่จัดการเรียนการสอน');cen(O.term);
+    D.line(MID-85,y-10,MID+85,y-10,.6);y+=LH*.75;
+    para(`ด้วยโรงเรียนวรราชาทินัดดามาตุวิทยา จัดการเรียนการสอนตามหลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน พุทธศักราช 2551 (ฉบับปรับปรุง พ.ศ. 2560) เพื่อให้การจัดการเรียนการสอนของโรงเรียนวรราชาทินัดดามาตุวิทยา ${O.term} ดำเนินไปด้วยความเรียบร้อย อาศัยอำนาจตามความในมาตรา 27 แห่งพระราชบัญญัติระเบียบข้าราชการครูและบุคลากรทางการศึกษา พ.ศ. 2547 ลงวันที่ 23 ธันวาคม 2547 จึงแต่งตั้งข้าราชการครูและบุคลากรทางการศึกษาปฏิบัติหน้าที่จัดการเรียนการสอน ดังต่อไปนี้`,IND);y+=8;
+    room(LH*2);D.t(q('1. คณะกรรมการอำนวยการ'),L,y,Z,{b:1});y+=LH;
+    O.committee.forEach((c,i)=>{const a=[lines(q(c[0]),158),lines(c[1]||'',92),lines(c[2]||'',TW-306)],k=Math.max(...a.map(x=>x.length));room(LH*k);D.t(q(`1.${i+1}`),L+14,y,Z);col(a[0],L+46,158);col(a[1],L+209,92);col(a[2],L+306,TW-306);y+=LH*k;});
+    y+=4;room(LH*2);D.t('หน้าที่',L+IND,y,Z,{b:1});para('ให้คำปรึกษา คำแนะนำ ข้อเสนอแนะ เพื่อให้การจัดการเรียนการสอนเป็นไปด้วยความเรียบร้อย',IND+D.w('หน้าที่',Z,1)+8);y+=8;
+    const IX=L+182,NX=R-28,CX=R-22,IW=NX-IX-20,NW=IX-L-24;
+    const T=O.secs.map(s=>s.list.map((t,i)=>{const nm=lines(q(t.name),NW-14),it=t.items.map(([a,c])=>[lines(q(a),IW),c]),k=Math.max(nm.length,it.reduce((a,x)=>a+x[0].length,0));return{i,nm,it,k,total:t.total};}));
+    const t2=q('2. ข้าราชการครูและบุคลากรทางการศึกษาปฏิบัติหน้าที่จัดการเรียนการสอน');room((3+(T[0]&&T[0][0]?T[0][0].k:0))*LH);D.t(t2,L,y,D.fit(t2,TW,Z,{b:1}),{b:1});y+=LH;
+    O.secs.forEach((s,si)=>{room((2+T[si][0].k)*LH+(si?6:0));if(si&&y>100)y+=6;D.t(q(`2.${si+1} ${s.title==='แนะแนว'?'งานแนะแนว':'กลุ่มสาระการเรียนรู้'+s.title}`),L+14,y,Z,{b:1});y+=LH;
+      T[si].forEach(t=>{room((t.k+1)*LH);const y0=y;D.t(q(`${t.i+1}.`),L+28,y,Z,{r:1});col(t.nm,L+33,IX-L-37);
+        t.it.forEach(([a,c])=>{col(a,IX,IW);y+=LH*(a.length-1);D.t(q(c),NX,y,Z,{r:1});D.t('คาบ',CX,y,Z);y+=LH;});y=Math.max(y,y0+LH*t.nm.length);
+        D.t('รวม',IX+70,y,Z,{b:1});D.t(q(t.total),NX,y,Z,{r:1,b:1});D.t('คาบ',CX,y,Z,{b:1});y+=LH+5;});});
+    room(LH*12);y+=4;para('ขอให้ข้าราชการครูและบุคลากรทางการศึกษาที่ได้รับการแต่งตั้งตามคำสั่งนี้ ปฏิบัติหน้าที่จัดการเรียนการสอนตามที่ได้รับมอบหมายให้มีประสิทธิภาพและประสิทธิผล เพื่อให้เกิดประโยชน์สูงสุดต่อนักเรียนและสถานศึกษาต่อไป',IND);y+=8;
+    D.t(q(`ทั้งนี้  ตั้งแต่วันที่  ${O.eff||'........................................'}  เป็นต้นไป`),L+IND,y,Z);y+=LH*1.5;D.t(q(`สั่ง  ณ  วันที่  ${O.signed||'........................................'}`),L+IND*2,y,Z);y+=LH*4;
+    const cx=MID+TW*.18;if(sr)D.pic(sr,cx-36,y-LH-46,72,59);D.t(`(${O.director})`,cx,y,Z,{c:1});y+=LH;D.t('ผู้อำนวยการโรงเรียนวรราชาทินัดดามาตุวิทยา',cx,y,Z,{c:1});
     D.doc.setTitle('คำสั่งการจัดการเรียนการสอน '+O.term);return{blob:new Blob([await D.doc.save()],{type:'application/pdf'}),pages:n};}
   /* ---------- หน้าต่างไฟล์พร้อมแล้ว ---------- */
   let url='';function done(blob,name){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);let d=document.getElementById('dlgPdf');

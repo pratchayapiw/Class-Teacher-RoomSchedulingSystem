@@ -1,7 +1,7 @@
 /* official timetable block — screen preview + A4 portrait print (2 per page) */
 /* เอกสารพิมพ์ใช้ฟอนต์ TH SarabunIT๙ (ถ้าเครื่องติดตั้งไว้) · ไม่มีจะใช้ TH Sarabun New จากเว็บ ซึ่งรูปตัวอักษรเหมือนกัน */
-@font-face{font-family:"THSarabunDoc";font-weight:400;src:local("TH SarabunIT๙"),local("TH SarabunIT9"),local("THSarabunIT๙"),local("TH Sarabun New"),local("TH SarabunPSK"),url(../fonts/THSarabunNew.woff) format("woff")}
-@font-face{font-family:"THSarabunDoc";font-weight:700;src:local("TH SarabunIT๙ Bold"),local("TH SarabunIT9 Bold"),local("THSarabunIT๙-Bold"),local("TH Sarabun New Bold"),local("TH SarabunPSK Bold"),url(../fonts/THSarabunNew-Bold.woff) format("woff")}
+@font-face{font-family:"THSarabunDoc";font-weight:400;src:url(../fonts/THSarabunPSK.woff) format("woff")}
+@font-face{font-family:"THSarabunDoc";font-weight:700;src:url(../fonts/THSarabunPSK-Bold.woff) format("woff")}
 .ofb{--ofl:#c9c9c4;color:#1d1d1f;background:#fff;font-family:"THSarabunDoc","Sarabun",system-ui,sans-serif;line-height:1.1;display:flex;flex-direction:column}
 .ofh{display:flex;align-items:center;gap:10px;margin:0 0 6px 2px}
 .ofh img{width:40px;height:auto;flex:none}
