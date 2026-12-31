@@ -282,3 +282,6 @@ details.slotbox[open] summary{margin-bottom:6px}
 body.bysubj .main > .legend{display:none}
 @media screen and (min-width:1280px){.slegend span{font-size:15.5px}}
 .chk{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:1rem}.chk input{width:18px;height:18px}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.85em;margin:2px 4px 2px 0;border:1px solid transparent}
+.tag.k-miss{background:#fdecec;color:#a33;border-color:#f3c4c4}.tag.k-over{background:#fff4e0;color:#9a5b00;border-color:#f1d49a}.tag.k-extra{background:#eef1f6;color:#44546a;border-color:#d5dbe5}
+.curt td{vertical-align:top}

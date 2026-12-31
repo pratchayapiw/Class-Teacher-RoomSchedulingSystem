@@ -20,7 +20,7 @@ function schoolIssues(){const S=settings(),out=[],lv=c=>clsKey(c)[0]>=4?'upper':
       else if(x.n<0)out.push({sev:'yellow',kind:'คาบเกินไฟล์สำรวจ',text:`${tShort(t)} · ${x.code} ม.${x.cls} ลงแล้ว ${x.placed}/${x.per}`,go:{plan:t.uid}});});});
   return out;}
 function reqProgress(){const R=reqData();let need=0,got=0;Object.keys(R.t||{}).forEach(code=>{const t=DB.teachers.find(x=>x.code===code);if(!t)return;reqItems('teacher',t.uid).forEach(x=>{need+=x.per;got+=Math.min(x.placed,x.per);});});return need?{need,got,pct:Math.round(got/need*100)}:null;}
-const goAttr=g=>g.lid?`data-go-lid="${g.lid}"`:g.t?`data-go-t="${g.t}"`:g.plan?`data-go-plan="${g.plan}"`:'';
+const goAttr=g=>g.c?`data-go-c="${esc(g.c)}"`:g.lid?`data-go-lid="${g.lid}"`:g.t?`data-go-t="${g.t}"`:g.plan?`data-go-plan="${g.plan}"`:'';
 
 function homeHTML(){const I=schoolIssues(),cnt=s=>I.filter(x=>x.sev===s).length,pr=reqProgress(),subj=DB.lessons.filter(L=>L.type==='subj');
   const kinds={};I.forEach(x=>{const k=x.sev+'|'+x.kind;kinds[k]=(kinds[k]||0)+1;});
