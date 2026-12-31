@@ -2,13 +2,17 @@
    ต่อชั้นเรียน: วิชาครบ/ขาด/เกินตามหลักสูตร · วิชานอกหลักสูตร
    ต่อคาบ: ครูตรงกับแบบสำรวจไหม · ห้องมีในระบบไหม · ห้องเหมาะกับวิชาไหม · ห้องตรงกับคาบอื่นของวิชาเดียวกันไหม */
 const VENUE=/โดม|สนาม|สน\.|โรงยิม|อเนก/;
+/* ระดับชั้นที่ยังใช้รหัสวิชาเดิม (ไม่ตรวจกับโครงสร้างใหม่) ต่อปีการศึกษา · ม.6 ปี 2570 ยังใช้รหัสของปี 2569 */
+const CUR_OLD={'2569':[6],'2570':[6]};
+const curYear=()=>(String(typeof TERM_SEL!=='undefined'?TERM_SEL:'').match(/(\d{4})-\d$/)||[])[1]||'';
+const curOldLv=()=>((settings().curOld||CUR_OLD)[curYear()]||[]);
 const curTerm=()=>{const m=String(typeof TERM_SEL!=='undefined'?TERM_SEL:'').match(/-(\d)$/);return m&&m[1]==='1'?'t1':'t2';};
 function curKey(c){const m=String(c).match(/^(\d)\/(\d+)(\D*)$/);if(!m)return null;const lv=+m[1];let suf=m[3];
   if(lv<=3)return suf?null:lv+'|';
   if(!suf)return null;            /* 4/2, 5/3 … are base groups of split classes */
   if(suf==='Sci')suf=+m[2]===1?'Sci1':'Sci2';
   return lv+'|'+suf;}
-function curExpect(c){if(typeof CURRICULUM==='undefined')return null;const k=curKey(c),C=k&&CURRICULUM[k];if(!C)return null;
+function curExpect(c){if(typeof CURRICULUM==='undefined')return null;if(curOldLv().includes(+String(c)[0]))return null;const k=curKey(c),C=k&&CURRICULUM[k];if(!C)return null;
   const m={};(C[curTerm()]||[]).forEach(([code,name,per])=>m[code]={name,per});return{title:C.title,m};}
 function curIssues(){const out=[];if(typeof CURRICULUM==='undefined')return out;
   const R=typeof reqData==='function'?reqData():{t:{}};
@@ -41,7 +45,7 @@ function curHTML(){if(typeof CURRICULUM==='undefined')return'';const term=curTer
     const st=!miss.length&&!over.length&&!extra.length?'<span class="pill ok">ครบตามหลักสูตร</span>':'';
     return`<tr class="click" data-go-c="${esc(cl.id)}"><td><b>ม.${esc(cl.id)}</b><div class="note">${esc(E.title)}</div></td><td class="num">${have}/${need}</td>
       <td>${st}${miss.map(([k,x])=>`<span class="tag k-miss">${esc(k)} ${(got[k]||0)}/${x.per}</span>`).join('')}${over.map(([k,x])=>`<span class="tag k-over">${esc(k)} ${got[k]}/${x.per}</span>`).join('')}${extra.map(k=>`<span class="tag k-extra">${esc(k)} นอกหลักสูตร</span>`).join('')}</td></tr>`;}).join('');
-  return`<div class="sheet"><div class="sheet-head"><div><h2>ตรวจคาบเรียนตามโครงสร้างหลักสูตร</h2><div class="meta">โครงสร้างหลักสูตรสถานศึกษา 2569–2571 · ${term} · ชั้นที่แยกแผน (เช่น 4/5Jap) นับวิชาที่เรียนรวมกับห้องหลักด้วย · ไม่รวมกิจกรรมพัฒนาผู้เรียน · แตะแถวเพื่อเปิดตารางเรียน</div></div>
+  return`<div class="sheet"><div class="sheet-head"><div><h2>ตรวจคาบเรียนตามโครงสร้างหลักสูตร</h2><div class="meta">โครงสร้างหลักสูตรสถานศึกษา 2569–2571 · ${term} · ชั้นที่แยกแผน (เช่น 4/5Jap) นับวิชาที่เรียนรวมกับห้องหลักด้วย · ไม่รวมกิจกรรมพัฒนาผู้เรียน${curOldLv().length?` · ม.${curOldLv().join(', ม.')} ปีการศึกษา ${curYear()} ใช้รหัสวิชาเดิม จึงไม่ตรวจ`:''} · แตะแถวเพื่อเปิดตารางเรียน</div></div>
     <div class="note"><span class="tag k-miss">ขาด</span> <span class="tag k-over">เกิน</span> <span class="tag k-extra">นอกหลักสูตร</span></div></div>
     <div class="tt-wrap" style="border:0"><table class="dt curt"><thead><tr><th>ชั้น / แผน</th><th class="num">คาบที่ครบ</th><th>รายการ</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;}
 {const _si=schoolIssues;schoolIssues=function(){return[..._si(),...curIssues()];};}
