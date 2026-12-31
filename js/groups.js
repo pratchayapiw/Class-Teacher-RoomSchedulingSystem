@@ -52,3 +52,25 @@ document.addEventListener('click',e=>{if(!inTab('meet'))return;const b=e.target.
     return mutate(()=>{grpSet(t,G.id,true);return`เพิ่ม${tShort(t)}ใน${G.label}แล้ว`;});}
   if(D.gdel){const [g,u]=D.gdel.split('|'),G=GRP_DEF.find(x=>x.id===g),t=TU(u);if(!t)return;
     askDel(`เอา${tShort(t)}ออกจาก${G.label}?`,'ช่องประชุมจะไม่แสดงในตารางสอนของครูคนนี้อีก',()=>mutate(()=>{grpSet(t,g,false);delete t[g==='lvh'?'dutyL':'duty'];return`เอา${tShort(t)}ออกจาก${G.label}แล้ว`;}));}});
+/* ---------- คาบที่ชนกับกิจกรรมประจำ/ประชุม → ย้ายออกไปไว้นอกตาราง (ถาดรอวาง) ---------- */
+const nmAct=x=>String(x||'').replace(/ผู้|\s/g,'');
+function ruleClashes(){const out=[];
+  DB.lessons.forEach(L=>{let why='',who=[];
+    for(const u of L.tids){const r=appRule('teacher',u,L.d,L.p);if(r&&!(L.type==='act'&&(nmAct(L.act).includes(nmAct(r))||nmAct(r).includes(nmAct(L.act))))){who.push(u);why=why||`${tShort(TU(u))}: ${r}`;}}
+    if(L.cls&&L.type==='subj'){const r=appRule('class',L.cls,L.d,L.p);if(r){why=`ม.${L.cls}: ${r}`;who=[...L.tids];}}
+    /* a subject moves as a whole (the class moves with it); a shared activity only lets the clashing teachers go */
+    if(why)out.push({L,why,who,split:L.type==='act'&&who.length<L.tids.length});});
+  return out;}
+function unplaceClashes(){const list=ruleClashes();if(!list.length){toast('ไม่มีคาบที่ชนกับกิจกรรมประจำ');return;}
+  const R=typeof reqData==='function'?reqData():{t:{}};
+  const inReq=L=>L.type==='subj'&&L.tids.some(u=>{const t=TU(u);return t&&(R.t[t.code]||[]).some(it=>it.code===L.code&&(it.cls===L.cls||it.cls===baseCls(L.cls)));});
+  const by={};list.forEach(({why})=>{const k=why.split(': ')[1];by[k]=(by[k]||0)+1;});
+  ask(`ย้ายคาบที่ชนออกไปไว้นอกตาราง ${list.length} คาบ?`,`ทับ ${Object.entries(by).map(([k,n])=>k+' '+n+' คาบ').join(' · ')} — คาบเหล่านี้จะไปรอในถาด "รอวาง" ของเมนูจัดตาราง แล้วค่อยแตะวางในช่องที่ว่าง (กดเลิกทำได้)`,()=>mutate(()=>{
+    const ids=new Set(list.filter(x=>!x.split).map(x=>x.L.id));
+    const toPend=(L,tids)=>{const same=pend().find(P=>(P.act||'')===(L.type==='act'?L.act:'')&&P.code===(L.code||'')&&P.cls===(L.cls||'')&&P.room===(L.room||'')&&P.tids.join()===tids.join());
+      if(same)same.n++;else pend().push({id:uid('P'),code:L.code||'',...(L.type==='act'?{act:L.act}:{}),cls:L.cls||'',room:L.room||'',tids:[...tids],n:1,dbl:false,from:'clash'});};
+    list.forEach(({L,who,split})=>{if(split){L.tids=L.tids.filter(u=>!who.includes(u));toPend(L,who);return;}
+      if(!inReq(L))toPend(L,L.tids);});   /* subjects in the survey are already counted by the survey tray */
+    DB.lessons=DB.lessons.filter(L=>!ids.has(L.id));
+    return`ย้าย ${list.length} คาบที่ชนออกไปไว้ในถาดรอวางแล้ว${list.some(x=>x.split)?' (กิจกรรมที่สอนหลายคน ย้ายเฉพาะครูที่ชน)':''}`;}),'ย้ายออก');}
+document.addEventListener('click',e=>{if(e.target.closest('[data-unclash]')){e.stopImmediatePropagation();unplaceClashes();}},true);

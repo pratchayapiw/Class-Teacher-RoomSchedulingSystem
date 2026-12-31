@@ -26,7 +26,7 @@ function trayItems(){const m=V.tray||'teacher',key=m==='teacher'?V.t:m==='class'
 const placeItem=()=>V.place?trayItems().find(x=>x.id===V.place)||null:null;
 function trayHTML(t){const m=V.tray||'teacher',IT=trayItems(),todo=IT.filter(x=>x.n>0),done=IT.filter(x=>x.req&&x.n<=0),sel=placeItem();
   const who=m==='teacher'?'ของ'+tShort(t):m==='class'?'ของชั้น ม.'+V.c:'ที่ใช้ห้อง '+V.r;
-  const card=x=>`<button class="tcard ${kind({type:'subj',code:x.code})}" data-place="${esc(x.id)}" aria-pressed="${x.id===V.place}"><b>${esc(x.code)}</b><span>${esc(subjTitle(x.code)||x.name||'')}</span><span>ม.${esc(x.cls)}${m!=='teacher'?' · '+esc(x.tids.map(u=>tShort(TU(u))).join(', ')):''}${x.room?' · ห้อง '+esc(x.room):''}</span><em>${x.req?`ลงแล้ว ${x.placed}/${x.per} · เหลือ ${x.n} คาบ`:`เหลือ ${x.n} คาบ`}</em>${x.manual?`<i data-pdel="${esc(x.id)}" title="ลบออกจากถาด">×</i>`:''}</button>`;
+  const card=x=>`<button class="tcard ${x.act?'k-act':kind({type:'subj',code:x.code})}" data-place="${esc(x.id)}" aria-pressed="${x.id===V.place}"><b>${esc(x.act||x.code)}</b><span>${esc(x.act?'กิจกรรม':(subjTitle(x.code)||x.name||''))}</span><span>${x.cls?'ม.'+esc(x.cls):''}${m!=='teacher'?' · '+esc(x.tids.map(u=>tShort(TU(u))).join(', ')):''}${x.room?' · ห้อง '+esc(x.room):''}</span><em>${x.req?`ลงแล้ว ${x.placed}/${x.per} · เหลือ ${x.n} คาบ`:`เหลือ ${x.n} คาบ`}</em>${x.manual?`<i data-pdel="${esc(x.id)}" title="ลบออกจากถาด">×</i>`:''}</button>`;
   const R=reqData(),srcNote=Object.keys(R.t).length?`จากไฟล์สำรวจรายวิชา${R.src?' ('+esc(R.src)+')':''}`:'ยังไม่มีไฟล์สำรวจรายวิชา · นำเข้าได้ที่ ตั้งค่าระบบ → รายวิชาที่สอน';
   return`<div class="sheet tray"><div class="sheet-head"><div><h2>วิชาที่ต้องจัด${esc(who)} <span class="code">${todo.reduce((a,x)=>a+x.n,0)} คาบ</span></h2>
       <div class="meta">${sel?`<b>กำลังวาง ${esc(sel.code)} ม.${esc(sel.cls)}</b> · แตะช่อง<span class="okdot"></span>สีเขียวในตารางเพื่อวาง · แตะวิชาเดิมอีกครั้งเพื่อยกเลิก`:`${srcNote} · 1) แตะวิชา 2) แตะช่องสีเขียว ระบบตรวจครู ชั้น ห้อง คาบพัก และเงื่อนไขให้เอง`}</div></div>
@@ -49,9 +49,9 @@ document.getElementById('view').addEventListener('click',e=>{if(V.view!=='plan')
   if(e.target.closest('[data-as="open"]')){e.stopImmediatePropagation();return openAddS();}
   const P=placeItem();if(!P)return;const td=e.target.closest('[data-pane] td.cell');if(!td)return;e.stopImmediatePropagation();
   const d=+td.dataset.d,p=+td.dataset.p,w=placeWhy(P,d,p);if(w){toast(`วางไม่ได้ · ${w}`);return;}
-  mutate(()=>{const f={type:'subj',code:P.code,cls:P.cls,room:P.room};ensureCatalog(f);DB.lessons.push({id:uid(),...f,tids:[...P.tids],d,p});const left=P.n-1;
+  mutate(()=>{const f=P.act?{type:'act',act:P.act,cls:P.cls||'',room:P.room||''}:{type:'subj',code:P.code,cls:P.cls,room:P.room};if(!P.act)ensureCatalog(f);DB.lessons.push({id:uid(),...f,tids:[...P.tids],d,p});const left=P.n-1;
     if(P.manual){const Q=pend().find(x=>x.id===P.id);if(Q){Q.n--;if(Q.n<=0)DB.pending=pend().filter(x=>x!==Q);}}
-    if(left<=0)V.place=null;return`วาง ${P.code} ม.${P.cls} วัน${DAYS[d]} คาบ ${p+1}${left>0?` · เหลือ ${left} คาบ`:' · ครบแล้ว'}`;});},true);
+    if(left<=0)V.place=null;return`วาง ${P.act||P.code}${P.cls?' ม.'+P.cls:''} วัน${DAYS[d]} คาบ ${p+1}${left>0?` · เหลือ ${left} คาบ`:' · ครบแล้ว'}`;});},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.place&&V.view==='plan'){V.place=null;render();}});
 /* --- add-subject dialog --- */
 function openAddS(){const t=TU(V.t);AS.cls=new Set();AS.n=2;$('#asSub').textContent=`ครูผู้สอน: ${t.name}`;$('#asSubj').value='';$('#asCo').value='';$('#asSubjHint').textContent='';$('#asN').textContent=AS.n;

@@ -10,6 +10,7 @@ function schoolIssues(){const S=settings(),out=[],lv=c=>clsKey(c)[0]>=4?'upper':
     if(L.cls&&L.p===S.lunch[lv(L.cls)])out.push({sev:'orange',kind:'สอนทับคาบพักกลางวัน',text:`${lLabel(L)} · วัน${DAYS[L.d]} คาบ ${L.p+1}`,go:{lid:L.id}});
     L.tids.forEach(u=>{if((tcon(u).off||[]).includes(L.d*NP+L.p))out.push({sev:'orange',kind:'ครูแจ้งไม่สะดวก',text:`${tShort(TU(u))} · ${lLabel(L)} · วัน${DAYS[L.d]} คาบ ${L.p+1}`,go:{lid:L.id}});});
     if(L.cls){const r=appRule('class',L.cls,L.d,L.p);if(r)out.push({sev:'yellow',kind:'ทับกิจกรรมประจำ',text:`${lLabel(L)} · วัน${DAYS[L.d]} คาบ ${L.p+1} ทับ "${r}"`,go:{lid:L.id}});}});
+  if(typeof ruleClashes==='function')ruleClashes().forEach(({L,why})=>{if(why.startsWith('ม.'))return;out.push({sev:'yellow',kind:'ทับประชุม/กิจกรรมของครู',text:`${L.type==='act'?L.act:lLabel(L)} · วัน${DAYS[L.d]} คาบ ${L.p+1} · ${why}`,go:{lid:L.id}});});
   DB.teachers.forEach(t=>{const md=tcon(t.uid).maxDay||S.maxDay;
     for(let d=0;d<5;d++){const ps=[];for(let p=0;p<NP;p++)if(IDX[d][p].some(L=>L.type==='subj'&&L.tids.includes(t.uid)))ps.push(p);
       if(ps.length>md)out.push({sev:'yellow',kind:'สอนเกินต่อวัน',text:`${tShort(t)} วัน${DAYS[d]} สอน ${ps.length} คาบ (กำหนด ${md})`,go:{t:t.uid}});
@@ -34,8 +35,9 @@ function homeHTML(){const I=schoolIssues(),cnt=s=>I.filter(x=>x.sev===s).length,
   <div class="hquick">${[['plan','จัดตาราง ›','เมนูหลัก · แตะวิชาแล้ววางในช่องสีเขียว'],['check','ตรวจสอบ','สรุปปัญหาทั้งโรงเรียน'],['free','หาห้อง/ครูว่าง','ตามวันและคาบ'],['teacher','ตารางครู','ดูและพิมพ์รายคน'],['setup','ตั้งค่าระบบ','เงื่อนไข ตำแหน่ง ไฟล์สำรวจ']].map(([v,l,s])=>`<button data-go-view="${v}"><b>${l}</b><span>${s}</span></button>`).join('')}
     <a href="find.html" target="_blank" rel="noopener"><b>หน้าครูหาตาราง ↗</b><span>ลิงก์สำหรับครูทุกคน</span></a></div>`;}
 
-function checkHTML(){const I=schoolIssues(),f=V.cf||'all',sh=I.filter(x=>f==='all'||x.sev===f),by={};sh.forEach(x=>(by[x.sev+'|'+x.kind]??=[]).push(x));
+function checkHTML(){const I=schoolIssues(),RC=typeof ruleClashes==='function'?ruleClashes():[],f=V.cf||'all',sh=I.filter(x=>f==='all'||x.sev===f),by={};sh.forEach(x=>(by[x.sev+'|'+x.kind]??=[]).push(x));
   return`<div class="sheet"><div class="sheet-head"><div><h2>สรุปปัญหาทั้งโรงเรียน</h2><div class="meta">ตรวจทุกครั้งที่ตารางเปลี่ยน · แตะรายการเพื่อไปแก้ไข · ก่อนเผยแพร่ควรไม่มีรายการ 🔴</div></div>
+      ${RC.length&&canEdit()?`<button class="btn primary sm" data-unclash="1">ย้ายคาบที่ชน ${RC.length} คาบออกไปไว้นอกตาราง</button>`:''}
       <div class="seg2">${[['all','ทั้งหมด '+I.length],...['red','orange','yellow'].map(s=>[s,SEV[s][0]+' '+I.filter(x=>x.sev===s).length])].map(([k,l])=>`<button data-cf="${k}" aria-selected="${k===f}">${l}</button>`).join('')}</div></div>
     ${Object.keys(by).length?Object.entries(by).sort().map(([k,xs])=>{const [s,kd]=k.split('|');return`<details class="cgrp ${s}" ${xs.length<=12?'open':''}><summary>${SEV[s][0]} <b>${esc(kd)}</b> <span class="code">${xs.length}</span></summary><ul>${xs.map(x=>`<li><button ${goAttr(x.go)}>${esc(x.text)}</button></li>`).join('')}</ul></details>`;}).join(''):'<div class="warn good"><span>✓ ไม่พบปัญหา ตารางพร้อมเผยแพร่</span></div>'}</div>`;}
 
