@@ -74,3 +74,22 @@ function unplaceClashes(){const list=ruleClashes();if(!list.length){toast('ไ�
     DB.lessons=DB.lessons.filter(L=>!ids.has(L.id));
     return`ย้าย ${list.length} คาบที่ชนออกไปไว้ในถาดรอวางแล้ว${list.some(x=>x.split)?' (กิจกรรมที่สอนหลายคน ย้ายเฉพาะครูที่ชน)':''}`;}),'ย้ายออก');}
 document.addEventListener('click',e=>{if(e.target.closest('[data-unclash]')){e.stopImmediatePropagation();unplaceClashes();}},true);
+/* ---------- การเลื่อนชั้นปีการศึกษาใหม่ ----------
+   ม.ต้น (ม.1–3): เลือกครูที่ปรึกษาใหม่ทุกปี · ม.ปลาย (ม.4–6): ครูที่ปรึกษาและแผนการเรียนเลื่อนขึ้นตามรุ่น (4/3Com → 5/3Com → 6/3Com) */
+function promoCfg(){const S=settings();S.promo??={lowerNew:true,upperFollow:true};return S.promo;}
+/* next year's class id for a class this year ('' = graduates / new cohort decides) */
+function promoteCls(c){const m=String(c).match(/^(\d)\/(\d+)(.*)$/);if(!m)return'';const lv=+m[1];
+  if(lv>=6||lv===3)return'';return`${lv+1}/${m[2]}${lv>=4?m[3]:''}`;}
+function advNextYear(){const A=typeof CLASS_ADVISORS!=='undefined'?CLASS_ADVISORS:{},P=promoCfg(),out={},freed=[];
+  Object.keys(A).forEach(c=>{const lv=+c[0];
+    if(lv>=4&&lv<=5&&P.upperFollow)out[promoteCls(c)]=A[c];
+    else if(lv===6)freed.push(...A[c]);});
+  return{adv:out,freed};}
+function promoHTML(){const P=promoCfg(),N=advNextYear();const ks=Object.keys(N.adv).sort(sortCls);
+  const nm=a=>{const t=a.id&&TU('t'+a.id);return esc(t?tShort(t):'ครู'+a.n);};
+  return`<div class="sheet"><div class="sheet-head"><div><h2>การเลื่อนชั้นปีการศึกษาใหม่</h2><div class="meta">ใช้ตอนเปิดภาคเรียนที่ 1 ของปีใหม่ และกับเงื่อนไขที่ติ๊ก "ครูที่ปรึกษาระดับนั้น" (เช่น บำเพ็ญประโยชน์)</div></div></div>
+    <label class="chk"><input type="checkbox" data-promo="lowerNew" ${P.lowerNew?'checked':''}> ม.ต้น (ม.1–ม.3) เลือกครูที่ปรึกษาใหม่ทุกปี</label>
+    <label class="chk"><input type="checkbox" data-promo="upperFollow" ${P.upperFollow?'checked':''}> ม.ปลาย (ม.4–ม.6) ครูที่ปรึกษาและแผนการเรียนเลื่อนขึ้นตามรุ่น (เช่น 4/3Com → 5/3Com → 6/3Com)</label>
+    ${ks.length?`<h3 class="dh">ครูที่ปรึกษาปีการศึกษาหน้า (ตามเงื่อนไข)</h3><div class="advgrid">${ks.map(c=>`<div><b>ม.${esc(c)}</b><span>${N.adv[c].map(nm).join(', ')}</span></div>`).join('')}</div>
+    <div class="note">ม.1–ม.3 และ ม.4 รุ่นใหม่: เลือกครูที่ปรึกษาใหม่ · ครูที่ปรึกษา ม.6 ปัจจุบันว่างหลังนักเรียนจบ: ${N.freed.map(nm).join(', ')||'—'}</div>`:''}</div>`;}
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.promo;if(!k)return;mutate(()=>{promoCfg()[k]=e.target.checked;return'บันทึกเงื่อนไขการเลื่อนชั้นแล้ว';});});

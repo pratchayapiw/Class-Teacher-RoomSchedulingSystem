@@ -26,7 +26,7 @@ function setupHTML(){const k=V.sx||'general';
   if(k==='general')return settingsHTML()+`<div class="sheet"><div class="sheet-head"><div><h2>ค่ากลางการจัดตาราง</h2><div class="meta">พักกลางวันตั้งได้ที่แท็บ "เงื่อนไขประจำ"</div></div></div>
     <div class="row"><div class="field"><label for="sgMax">ครูสอนไม่เกิน (คาบ/วัน)</label><select class="sel" id="sgMax">${[4,5,6,7,8].map(n=>`<option ${settings().maxDay===n?'selected':''}>${n}</option>`).join('')}</select></div>
     <div class="field"><label for="sgCon">สอนติดกันไม่เกิน (คาบ)</label><select class="sel" id="sgCon">${[2,3,4,5,6].map(n=>`<option ${settings().maxConsec===n?'selected':''}>${n}</option>`).join('')}</select></div></div></div>`;
-  if(k==='rules')return rulesHTML();if(k==='person')return personHTML();if(k==='positions')return positionsHTML();if(k==='meet')return meetHTML();if(k==='req')return reqHTML();if(k==='adv')return advHTML();return'';}
+  if(k==='rules')return rulesHTML();if(k==='person')return personHTML();if(k==='positions')return positionsHTML();if(k==='meet')return meetHTML();if(k==='req')return reqHTML();if(k==='adv')return advHTML()+(typeof promoHTML==='function'?promoHTML():'');return'';}
 {const _rp=renderPicker;renderPicker=function(){if(V.view!=='setup')return _rp();$('#picker').innerHTML='<div class="subtabs">'+STABS.map(([k,l])=>`<button class="chip" data-sx="${k}" aria-pressed="${k===(V.sx||'general')}">${l}</button>`).join('')+'</div>';};}
 {const _rv=renderView;renderView=function(){if(V.view!=='setup')return _rv();$('#view').innerHTML=setupHTML();};}
 TITLES.setup='ตั้งค่าระบบ';

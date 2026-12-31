@@ -281,3 +281,4 @@ details.slotbox[open] summary{margin-bottom:6px}
 .slegend .lnk{margin-left:6px;font-size:13px}
 body.bysubj .main > .legend{display:none}
 @media screen and (min-width:1280px){.slegend span{font-size:15.5px}}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:1rem}.chk input{width:18px;height:18px}

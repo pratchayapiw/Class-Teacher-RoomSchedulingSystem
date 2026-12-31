@@ -22,6 +22,7 @@ function rulesHTML(){const S=settings(),R=S.rules||[],popt=v=>Array.from({length
     <div class="row"><button class="btn primary sm" data-radd="1">+ เพิ่มเงื่อนไข</button><button class="btn sm ghost" data-rreset="1">คืนค่าเริ่มต้นของโรงเรียน</button></div></div>
   <div class="sheet"><div class="sheet-head"><div><h2>ผู้บริหาร <span class="code">${adm.length} คน</span></h2><div class="meta">${adm.map(t=>esc(tShort(t))+' ('+esc(posOf(t))+')').join(' · ')||'ยังไม่มี'} · ตั้งค่าได้ที่แท็บ "ตำแหน่ง"</div></div><button class="btn sm" data-dtab-go="positions">ไปที่ตำแหน่ง ›</button></div></div>`;}
 {const _dh=dataHTML;dataHTML=function(){return V.dtab==='rules'?rulesHTML():_dh();};}
+{const _r=rulesHTML;rulesHTML=function(){return _r()+(typeof promoHTML==='function'?promoHTML():'');};}
 const rEdit=fn=>mutate(()=>{const S=settings();S.rules=S.rules||[];return fn(S);});
 document.addEventListener('change',e=>{if(!inTab('rules'))return;const t=e.target,tr=t.closest('tr[data-ri]');
   if(t.id==='rlL')return rEdit(S=>{S.lunch={...S.lunch,lower:+t.value};return'บันทึกคาบพัก ม.ต้นแล้ว';});
