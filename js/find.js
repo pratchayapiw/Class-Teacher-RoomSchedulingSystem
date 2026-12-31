@@ -91,10 +91,10 @@ function renderView(){const v=$('#view');
   const {type,k}=S.sel,it=itemOf(type,k),sc=scanOf(type,k),mine=store.get('mine'),isMine=mine&&mine.type===type&&mine.k===k;
   if(!M||!it)S.tab='scan';else if(!sc)S.tab='live';
   const sub=type==='teacher'?`<span class="tag">${esc(it.group)}</span>รหัส ${esc(k)}`:type==='room'&&it.label?`<span class="tag">${esc(it.label)}</span>`:it.sub?esc(it.sub):'';
-  const grpBtn=type==='teacher'&&M?`<button class="btn" type="button" id="prg" title="พิมพ์ครูทุกคนในกลุ่มสาระ หน้าละ 2 คน">${ico.grp}ทั้งกลุ่มสาระ</button>`:'';
+  const grpBtn=type==='teacher'&&M?`<button class="btn" type="button" id="prg" title="พิมพ์ครูทุกคนในกลุ่มสาระ">${ico.grp}ทั้งกลุ่มสาระ</button>`:'';
   let body;
   if(S.tab==='live'){body=`<div class="vb">${OFF.block(M,offIt(type,k),{...S.opt,sum:true})}</div>
-      <div class="opt"><label><input type="checkbox" id="oSig" ${S.opt.sig?'checked':''}> แทรกลายเซ็นสแกน</label><label><input type="checkbox" id="oCol" ${S.opt.col?'checked':''}> พิมพ์สีแยกกลุ่มสาระ</label><span>พิมพ์ A4 แนวตั้ง หน้าละ 2 ตาราง · ฟอนต์ TH SarabunIT๙</span></div>`;}
+      <div class="opt"><label>กระดาษ <select id="oSize">${[['a5','A5 แนวนอน (1 ตาราง)'],['a4x2','A4 แนวตั้ง (2 ตาราง)'],['a4sum','A4 แนวนอน มีสรุปท้ายตาราง']].map(([k,l])=>`<option value="${k}" ${k===(S.opt.size||'a5')?'selected':''}>${l}</option>`).join('')}</select></label><label>ลายมือชื่อ <select id="oSig"><option value="1" ${S.opt.sig?'selected':''}>แสดง</option><option value="" ${S.opt.sig?'':'selected'}>ไม่แสดง (ลงนามจริง)</option></select></label><label><input type="checkbox" id="oCol" ${S.opt.col?'checked':''}> สีแยกกลุ่มสาระ</label></div>`;}
   else body=`<div class="vb"><a href="${esc(BASE+sc.img)}" target="_blank" rel="noopener"><img src="${esc(BASE+sc.img)}" alt="${esc(TYPE_LBL[type]+' '+(it?it.title:k))} ฉบับลงนาม"></a></div>
       <div class="note">ภาพสแกนจากเอกสารที่ลงนามแล้ว ${esc(SET.edition)} · <a href="${esc(BASE+SET.pdf[type])}#page=${sc.page}" target="_blank" rel="noopener">เปิด PDF หน้า ${sc.page}</a></div>`;
   v.innerHTML=`<div class="vh"><div><h2>${TYPE_LBL[type]} ${esc(it?it.title:k)}</h2><div class="sub">${sub}</div></div>
@@ -107,7 +107,7 @@ function renderView(){const v=$('#view');
   $('#cp').onclick=()=>{const u=location.href.split('#')[0]+'#'+type+'/'+encodeURIComponent(k);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>prompt('คัดลอกลิงก์นี้',u));};
   $('#me').onclick=()=>{store.set('mine',isMine?null:{type,k});renderMine();renderView();toast(isMine?'ยกเลิกตารางของฉันแล้ว':'ตั้งเป็นตารางของฉันแล้ว · เปิดหน้านี้ครั้งต่อไปจะเห็นทันที');};
   v.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;renderView();});
-  [['oSig','sig'],['oCol','col']].forEach(([id,key])=>{const c=$('#'+id);if(c)c.onchange=()=>{S.opt[key]=c.checked;store.set('opt',S.opt);renderView();};});}
+  [['oSig','sig'],['oCol','col'],['oSize','size']].forEach(([id,key])=>{const c=$('#'+id);if(c)c.onchange=()=>{S.opt[key]=id==='oCol'?c.checked:id==='oSig'?!!c.value:c.value;store.set('opt',S.opt);renderView();};});}
 function open(type,k){if(!itemOf(type,k))return;if(S.type!==type)setType(type);S.sel={type,k};
   history.replaceState(null,'','#'+type+'/'+encodeURIComponent(k));renderList();renderView();
   const el=document.querySelector(`.item[data-k="${CSS.escape(k)}"]`);if(el)el.scrollIntoView({block:'nearest'});
@@ -116,9 +116,9 @@ function open(type,k){if(!itemOf(type,k))return;if(S.type!==type)setType(type);S
 /* --- print --- */
 function whenReady(pa,msg){toast(msg);const ims=[...pa.querySelectorAll('img')];
   Promise.all([document.fonts?Promise.all([document.fonts.load('16px THSarabunDoc'),document.fonts.load('bold 16px THSarabunDoc')]).catch(()=>1):1,...ims.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r;}))]).then(()=>setTimeout(()=>{OFF.fit(pa);window.print();},80));}
-function printOff(its,msg){const pa=$('#printArea');
-  pa.innerHTML=OFF.pages(M,its,S.opt).map(p=>`<section class="offpage">${p}</section>`).join('');
-  whenReady(pa,msg||(its.length>1?`กำลังเตรียม ${its.length} ตาราง…`:'กำลังเตรียมพิมพ์…'));}
+async function printOff(its,msg){toast(msg||'กำลังสร้าง PDF…');
+  try{const b=await PDFX.tables(M,its,{...S.opt,size:S.opt.size||'a5',num:its.length>1}),i=its[0];PDFX.done(b,`${TYPE_LBL[i.ctx]}_${its.length>1?(M.teachers.find(t=>t.uid===i.key)||{}).dept||'หลายตาราง':i.ctx==='teacher'?i.key.slice(1):i.key.replace('/','-')}_${M.term.replace(/^\S+\s*/,'').replace('/','-')}.pdf`);}
+  catch(e){console.error(e);toast(e.message||'สร้าง PDF ไม่สำเร็จ');}}
 function printImgs(srcs){const pa=$('#printArea'),pg=[];for(let i=0;i<srcs.length;i+=2)pg.push(srcs.slice(i,i+2));
   pa.innerHTML=pg.map(p=>`<section class="scanp">${p.map(s=>`<img src="${esc(s)}" alt="">`).join('')}</section>`).join('');
   whenReady(pa,srcs.length>1?`กำลังเตรียม ${srcs.length} ตาราง…`:'กำลังเตรียมพิมพ์…');}

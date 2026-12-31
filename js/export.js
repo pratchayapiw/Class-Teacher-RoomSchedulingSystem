@@ -1,18 +1,20 @@
 /* ---------- print & download ---------- */
 document.body.insertAdjacentHTML('beforeend',`<div id="printArea" aria-hidden="true"></div>
 <dialog id="dlgExp" class="wide"><div class="dlg">
-  <div class="dlg-head"><div><h3>พิมพ์ / ดาวน์โหลด</h3><div class="sub">เลือกตาราง แล้วกดพิมพ์ (บันทึกเป็น PDF ได้) หรือดาวน์โหลดเป็น Excel</div></div><button type="button" class="x" data-exp="close" aria-label="ปิด">×</button></div>
-  <div class="field"><span class="lbl">ตารางที่ต้องการ</span><div class="opts" id="expScope"></div></div>
-  <div class="tpick" id="expPick"></div>
-  <div class="field"><span class="lbl">รูปแบบการพิมพ์</span><div class="opts" id="expFmt"><button type="button" class="opt" data-exf="off">แบบประกาศ · A4 แนวตั้ง 2 ตาราง/หน้า</button><button type="button" class="opt" data-exf="full">แบบละเอียด · A4 แนวนอน พร้อมสรุป</button></div></div>
-  <div class="row" id="expColRow"><label class="check"><input type="checkbox" id="expCol"> พิมพ์สีแยกกลุ่มสาระ</label></div>
-  <div class="row" id="expFullRow"><label class="check"><input type="checkbox" id="expSum"> สรุปท้ายตาราง</label><label class="check"><input type="checkbox" id="expSig" checked> <span id="expSigL">ช่องลงนาม</span></label></div>
+  <div class="dlg-head"><div><h3>พิมพ์ / ดาวน์โหลด</h3><div class="sub">ตารางเดี่ยว ทั้งกลุ่มสาระ หรือทั้งเล่ม</div></div><button type="button" class="x" data-exp="close" aria-label="ปิด">×</button></div>
+  <div class="field"><span class="lbl">รายงาน</span><div class="opts" id="expKind"></div></div>
+  <div class="field" id="expModeF"><span class="lbl">พิมพ์</span><div class="opts" id="expMode"></div></div>
+  <div class="field" id="expGrpF"><select class="sel" id="expGrp" aria-label="เลือกกลุ่ม"></select></div>
+  <div class="field" id="expQF"><input id="expQ" type="search" autocomplete="off" placeholder="พิมพ์ชื่อหรือรหัส"><div class="tpick" id="expPick"></div></div>
+  <div class="field" id="expSizeF"><span class="lbl">ขนาดกระดาษ</span><div class="opts" id="expFmt"><button type="button" class="opt" data-exf="a5"><b>A5 แนวนอน</b><small>ครึ่ง A4 · 1 ตาราง/หน้า</small></button><button type="button" class="opt" data-exf="a4x2"><b>A4 แนวตั้ง</b><small>2 ตาราง/หน้า ตัดครึ่งได้</small></button><button type="button" class="opt" data-exf="a4sum"><b>A4 แนวนอน</b><small>มีสรุปท้ายตาราง</small></button></div></div>
+  <div class="field" id="expSigF"><span class="lbl">ลายมือชื่อ</span><div class="opts" id="expSigO"><button type="button" class="opt" data-exg="1">แสดงลายมือชื่อ</button><button type="button" class="opt" data-exg="">ไม่แสดง · พิมพ์ไปลงนามจริง</button></div></div>
+  <div class="row" id="expColRow"><label class="check" id="expBookL"><input type="checkbox" id="expBook"> ทำเป็นเล่ม มีปกและสารบัญ</label><label class="check"><input type="checkbox" id="expNum"> ใส่หมายเลขหน้า</label><label class="check" id="expStartL">เริ่มหน้า <input type="number" id="expStart" min="1" max="999" value="1"></label><label class="check"><input type="checkbox" id="expCol"> พิมพ์สีแยกกลุ่มสาระ</label></div>
   <div class="note" id="expNote"></div>
-  <div class="dlg-actions"><button type="button" class="btn" data-exp="json">สำรองข้อมูล (.json)</button><span class="spacer"></span><button type="button" class="btn" data-exp="xlsx">ดาวน์โหลด Excel</button><button type="button" class="btn primary" data-exp="print">พิมพ์ / PDF</button></div>
+  <div class="dlg-actions"><button type="button" class="btn" data-exp="json">สำรองข้อมูล (.json)</button><span class="spacer"></span><button type="button" class="btn" data-exp="xlsx">ดาวน์โหลด Excel</button><button type="button" class="btn" data-exp="order">คำสั่งการสอน ›</button><button type="button" class="btn primary" data-exp="print">สร้าง PDF</button></div>
 </div></dialog>`);
 $('.bar-actions').insertAdjacentHTML('afterbegin','<button class="btn sm" id="btnExp" type="button"><span class="ico">⎙</span>พิมพ์ / ดาวน์โหลด</button>');
 
-let EX={scope:'cur',pick:new Set(),fmt:(()=>{try{return localStorage.getItem('wr-printfmt')||'off';}catch(e){return'off';}})()};
+let EX={scope:'sel',kind:'teacher',mode:'one',one:'',grp:'',q:'',book:true,num:true,pick:new Set(),fmt:(()=>{try{const f=localStorage.getItem('wr-printsize');return['a5','a4x2','a4sum'].includes(f)?f:'a5';}catch(e){return'a5';}})(),sig:(()=>{try{return localStorage.getItem('wr-printsig')!=='0';}catch(e){return true;}})()};
 const GRIDV=['teacher','class','room'];
 function curItem(){if(V.view==='teacher')return{ctx:'teacher',key:V.t};if(V.view==='class')return{ctx:'class',key:V.c};if(V.view==='room')return{ctx:'room',key:V.r};return null;}
 function itemTitle(it){if(it.ctx==='teacher'){const t=TU(it.key);return`ตารางสอน ${t.code} ${t.name}`;}
@@ -25,7 +27,11 @@ function cellLines(it,L){const who=L.tids.filter(u=>u!==it.key).map(u=>tShort(TU
   if(it.ctx==='class')return[codeLabel(L.code),L.tids.map(u=>tShort(TU(u))).join(' + '),'ห้อง '+L.room];
   return[codeLabel(L.code),'ม.'+L.cls,L.tids.map(u=>tShort(TU(u))).join(' + ')];}
 function tByDept(){const o=d=>{const i=DEPT_ORDER.indexOf(d);return i<0?99:i;};return tSorted().slice().sort((a,b)=>o(tDept(a))-o(tDept(b)));}
+const EXK={teacher:'teachers',class:'classes',room:'rooms'};
+function expGroups(){const M=offModel(),G=[];itemsFor(EXK[EX.kind]).forEach(it=>{const f=PDFX.info(M,it);let g=G.find(x=>x.g===f.g);if(!g)G.push(g={g:f.g,l:f.gl,its:[]});g.its.push(it);});return G;}
+const expName=it=>it.ctx==='teacher'?TU(it.key).code+' '+TU(it.key).name:it.ctx==='class'?'ม.'+it.key:'ห้อง '+it.key;
 function itemsFor(scope){
+  if(scope==='sel'){if(!EXK[EX.kind])return[];const all=itemsFor(EXK[EX.kind]);return EX.mode==='all'?all:EX.mode==='one'?all.filter(i=>i.key===EX.one):EX.mode==='pick'?all.filter(i=>EX.pick.has(i.key)):(expGroups().find(g=>g.g===EX.grp)||{its:[]}).its;}
   if(scope==='cur'){const c=curItem();return c&&c.key?[c]:[];}
   if(scope==='teachers')return tByDept().map(t=>({ctx:'teacher',key:t.uid}));
   if(scope==='classes')return DB.classes.map(c=>c.id).sort(sortCls).map(k=>({ctx:'class',key:k}));
@@ -66,6 +72,11 @@ function summaryPages(){const keep=V.sumtab,out=[];
   ['teachers','classes','rooms'].forEach(k=>{V.sumtab=k;const T=sumTable(),tot=T.head.map((_,i)=>T.sum.includes(i)?T.rows.reduce((a,r)=>a+((r.skip||[]).includes(i)?0:(+r.cells[i]||0)),0):'');tot[0]='รวม';
     out.push(pageHead(T.title)+`<table class="pt2 wide"><tr>${T.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${T.rows.map(r=>`<tr>${r.cells.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}<tr class="tot">${tot.map(c=>`<td>${esc(c)}</td>`).join('')}</tr></table>`);});
   V.sumtab=keep;return out;}
+const PDFLBL={a5:'A5',a4x2:'A4_2ตาราง',a4sum:'A4_มีสรุป'};
+async function tablePDF(its,opt){toast(`กำลังสร้าง PDF ${its.length} ตาราง…`);
+  try{const b=await PDFX.tables(offModel(),its,opt,(i,n)=>toast(`กำลังสร้าง PDF ${i}/${n}…`));const k=(opt.book?'เล่ม':'')+{teacher:'ตารางสอน',class:'ตารางเรียน',room:'ตารางการใช้ห้อง'}[its[0].ctx],one=its.length===1?'_'+(its[0].ctx==='teacher'?TU(its[0].key).code:its[0].key.replace('/','-')):EX.mode==='grp'?'_'+PDFX.info(offModel(),its[0]).gl.replace('กลุ่มสาระการเรียนรู้','').replace('ชั้นมัธยมศึกษาปีที่ ','ม.').replace(/\s+/g,'_').replace('–','-'):'';
+    PDFX.done(b,`${k}${one}_${String(TERM_SEL).replace(/^sim-/,'').split('-').reverse().join('-')}_${PDFLBL[opt.size]}${opt.sig?'':'_รอลงนาม'}.pdf`);}
+  catch(e){console.error(e);toast(e.message||'สร้าง PDF ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');}}
 function doPrint(pages,cls){if(IS_ARTIFACT){toast('การพิมพ์ใช้ได้ในเวอร์ชันเว็บไซต์ (GitHub Pages)');return;}
   $('#printArea').innerHTML=pages.map(p=>`<section class="${cls==='off'?'offpage':'pp'}">${p}</section>`).join('');
   const ims=[...$('#printArea').querySelectorAll('img')];
@@ -94,47 +105,50 @@ async function doXLSX(scope,opt){
   if(scope==='summary'||(scope==='cur'&&V.view==='load')){const keep=V.sumtab;
     [['teachers','สรุปรายคน'],['classes','สรุปรายชั้น'],['rooms','สรุปรายห้อง']].forEach(([k,nm])=>{V.sumtab=k;const T=sumTable();addSheet(wb,[[T.title+' · '+settings().term],T.head,...T.rows.map(r=>r.cells)],nm,used,false);});V.sumtab=keep;}
   else{const its=itemsFor(scope);if(!its.length){toast('ยังไม่ได้เลือกตาราง');return;}its.forEach(it=>addSheet(wb,sheetRows(it,opt),sheetName(it),used,true));}
-  const lbl={cur:'',teachers:'ครูทุกคน',classes:'ทุกชั้น',rooms:'ทุกห้อง',summary:'สรุปข้อมูล',pickT:'ครูที่เลือก',pickC:'ชั้นที่เลือก'}[scope];
-  const one=scope==='cur'&&curItem();
+  const lbl={cur:'',teachers:'ครูทุกคน',classes:'ทุกชั้น',rooms:'ทุกห้อง',summary:'สรุปข้อมูล',sel:{teacher:'สอน',class:'เรียน',room:'การใช้ห้อง'}[EX.kind]}[scope];
+  const S1=scope==='sel'?itemsFor('sel'):[],one=S1.length===1&&S1[0];
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
   downloadBlob(`ตาราง-${one?sheetName(one).replace(/[\\\/]/g,'-'):lbl||'ข้อมูล'}-${stamp()}.xlsx`,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));toast('ดาวน์โหลดไฟล์ Excel แล้ว');}
 function downloadJSON(){if(IS_ARTIFACT){toast('การดาวน์โหลดใช้ได้ในเวอร์ชันเว็บไซต์ · ใช้ "คัดลอกข้อมูลทั้งหมด" แทนได้');return;}
   downloadBlob(`timetable-backup-${stamp()}.json`,new Blob([JSON.stringify(DB)],{type:'application/json'}));toast('ดาวน์โหลดไฟล์สำรองแล้ว');}
 
 /* --- dialog --- */
-function renderExp(){const c=curItem(),opts=[];
-  if(c&&c.key)opts.push(['cur',c.ctx==='teacher'?`ตารางของ${tShort(TU(c.key))}`:c.ctx==='class'?`ตารางเรียน ม.${c.key}`:`ตารางห้อง ${c.key}`]);
-  else opts.push(['cur',V.view==='load'?'สรุปข้อมูล (หน้านี้)':'หน้านี้']);
-  opts.push(['teachers',`ครูทุกคน (${DB.teachers.length})`],['classes',`ทุกชั้น (${DB.classes.length})`],['rooms',`ทุกห้อง (${DB.rooms.length})`],['summary','สรุปรายคน / ชั้น / ห้อง'],['pickT','เลือกครูเอง'],['pickC','เลือกชั้นเอง']);
-  if(!opts.some(o=>o[0]===EX.scope))EX.scope='cur';
-  $('#expScope').innerHTML=opts.map(([k,l])=>`<button type="button" class="opt" data-exs="${k}" aria-pressed="${k===EX.scope}">${esc(l)}</button>`).join('');
-  const pk=EX.scope==='pickT'?tSorted().map(t=>[t.uid,t.code+' '+tShort(t)]):EX.scope==='pickC'?DB.classes.map(c=>c.id).sort(sortCls).map(k=>[k,'ม.'+k]):[];
-  $('#expPick').hidden=!pk.length;
-  $('#expPick').innerHTML=pk.length?`<button type="button" data-exa="1">เลือกทั้งหมด</button>`+pk.map(([k,l])=>`<button type="button" data-exk="${esc(k)}" aria-pressed="${EX.pick.has(k)}">${esc(l)}</button>`).join(''):'';
-  const generic=EX.scope==='cur'&&!GRIDV.includes(V.view)&&V.view!=='load';
-  const gridScope=!generic&&EX.scope!=='summary'&&!(EX.scope==='cur'&&V.view==='load');
-  $('#expFmt').closest('.field').hidden=!gridScope;
+const GENV=()=>!['teacher','class','room','plan','load'].includes(V.view);
+function renderExp(){const kinds=[['teacher','ตารางสอน'],['class','ตารางเรียน'],['room','ตารางการใช้ห้อง'],['summary','สรุปภาระงาน'],...(GENV()?[['page','หน้าจอนี้']]:[])],grid=!!EXK[EX.kind];
+  if(!kinds.some(k=>k[0]===EX.kind))EX.kind='teacher';
+  const btn=(a,k,l,on)=>`<button type="button" class="opt" data-${a}="${k}" aria-pressed="${on}">${esc(l)}</button>`;
+  $('#expKind').innerHTML=kinds.map(([k,l])=>btn('exi',k,l,k===EX.kind)).join('');
+  const w={teacher:['ครูคนเดียว','ทั้งกลุ่มสาระ','ครูทุกคน','เลือกหลายคน'],class:['ห้องเดียว','ทั้งระดับชั้น','ทุกชั้น','เลือกหลายห้อง'],room:['ห้องเดียว','กลุ่มห้อง','ทุกห้อง','เลือกหลายห้อง']}[EX.kind]||[];
+  $('#expMode').innerHTML=['one','grp','all','pick'].map((m,i)=>btn('exm',m,w[i]||'',m===EX.mode)).join('');
+  $('#expModeF').hidden=$('#expSizeF').hidden=$('#expSigF').hidden=$('#expColRow').hidden=!grid;
+  $('#expGrpF').hidden=!(grid&&EX.mode==='grp');$('#expQF').hidden=!(grid&&(EX.mode==='one'||EX.mode==='pick'));
+  if(!$('#expGrpF').hidden){const G=expGroups();if(!G.some(g=>g.g===EX.grp))EX.grp=G[0]?G[0].g:'';$('#expGrp').innerHTML=G.map(g=>`<option value="${esc(g.g)}" ${g.g===EX.grp?'selected':''}>${esc(g.l)} (${g.its.length})</option>`).join('');}
+  if(!$('#expQF').hidden)renderExpPick();
+  document.querySelectorAll('#expSigO [data-exg]').forEach(b=>b.setAttribute('aria-pressed',!!b.dataset.exg===EX.sig));
   document.querySelectorAll('#expFmt [data-exf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.exf===EX.fmt));
-  const off=gridScope&&EX.fmt==='off';$('#expColRow').hidden=!off;$('#expSigL').textContent=off?'แทรกลายเซ็นสแกน (รองฯ วิชาการ และผู้อำนวยการ)':'ช่องลงนาม';
-  $('#dlgExp [data-exp="xlsx"]').disabled=generic;
-  const n=EX.scope==='summary'||(EX.scope==='cur'&&!c)?0:itemsFor(EX.scope).length;
-  $('#expNote').textContent=(IS_ARTIFACT?'หน้านี้เป็นตัวอย่าง การพิมพ์และดาวน์โหลดใช้ได้เมื่อเปิดจากเว็บไซต์ของโรงเรียน (GitHub Pages) · ':'')+(off?`กระดาษ A4 แนวตั้ง หน้าละ 2 ตาราง (ครูกลุ่มสาระเดียวกัน) รูปแบบเดียวกับฉบับลงนามของโรงเรียน`:`กระดาษ A4 แนวนอน หน้าละ 1 ตาราง${n>1?` · ${n} หน้า`:''}`)+` · บันทึกเป็น PDF ได้โดยเลือกเครื่องพิมพ์ "บันทึกเป็น PDF"`+(generic?' · หน้านี้พิมพ์ได้อย่างเดียว':'');}
-$('#btnExp').onclick=()=>{EX.scope='cur';EX.pick.clear();renderExp();$('#dlgExp').showModal();};
+  $('#expBookL').hidden=EX.mode==='one';$('#expBook').checked=EX.book;$('#expNum').checked=EX.num;$('#expStartL').hidden=!EX.num;
+  $('#dlgExp [data-exp="print"]').textContent=grid?'สร้าง PDF':'พิมพ์';$('#dlgExp [data-exp="xlsx"]').disabled=EX.kind==='page';expNote();}
+function expNote(){const its=itemsFor('sel');$('#expNote').textContent=EXK[EX.kind]?(its.length?`${its.length} ตาราง · ${PDFX.plan(offModel(),its,EX.fmt).length} หน้า${EX.book&&EX.mode!=='one'?' + ปกและสารบัญ':''}`:'ยังไม่ได้เลือกตาราง'):'';}
+function renderExpPick(){const q=EX.q.trim().toLowerCase().replace(/^ม\.?\s*/,''),all=itemsFor(EXK[EX.kind]),one=EX.mode==='one',sel=i=>one?i.key===EX.one:EX.pick.has(i.key);
+  const hit=q?all.filter(i=>expName(i).toLowerCase().includes(q)):all,show=q||!one?hit.slice(0,one?8:200):all.filter(sel);
+  $('#expPick').innerHTML=(show.map(i=>`<button type="button" data-exk="${esc(i.key)}" aria-pressed="${sel(i)}">${esc(expName(i))}</button>`).join(''))||(q?'<span class="note">ไม่พบ</span>':'');}
+$('#btnExp').onclick=()=>{const v=typeof PANE!=='undefined'&&V.view==='plan'&&PANE||V.view;EX.pick.clear();EX.q=$('#expQ').value='';EX.kind=EXK[v]?v:v==='load'?'summary':GENV()?'page':'teacher';EX.mode='one';EX.one={teacher:V.t,class:V.c,room:V.r}[EX.kind]||'';renderExp();$('#dlgExp').showModal();};
+$('#expQ').addEventListener('input',e=>{EX.q=e.target.value;renderExpPick();});
+$('#dlgExp').addEventListener('change',e=>{const i=e.target.id;if(i==='expGrp')EX.grp=e.target.value;else if(i==='expBook')EX.book=e.target.checked;else if(i==='expNum')EX.num=e.target.checked;else return;renderExp();});
 $('#dlgExp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
-  if(D.exs){EX.scope=D.exs;EX.pick.clear();if(D.exs==='pickT'&&V.view==='teacher')EX.pick.add(V.t);if(D.exs==='pickC'&&V.view==='class')EX.pick.add(V.c);return renderExp();}
-  if(D.exf){EX.fmt=D.exf;try{localStorage.setItem('wr-printfmt',D.exf);}catch(e){}return renderExp();}
-  if(D.exk){EX.pick.has(D.exk)?EX.pick.delete(D.exk):EX.pick.add(D.exk);return renderExp();}
-  if(D.exa){(EX.scope==='pickT'?tSorted().map(t=>t.uid):DB.classes.map(c=>c.id)).forEach(k=>EX.pick.add(k));return renderExp();}
-  const opt={sum:$('#expSum').checked,sig:$('#expSig').checked,col:$('#expCol').checked};
+  if(D.exi){EX.kind=D.exi;EX.pick.clear();EX.q=$('#expQ').value='';EX.one={teacher:V.t,class:V.c,room:V.r}[EX.kind]||'';return renderExp();}
+  if(D.exm){EX.mode=D.exm;EX.q=$('#expQ').value='';return renderExp();}
+  if(D.exf){EX.fmt=D.exf;try{localStorage.setItem('wr-printsize',D.exf);}catch(e){}return renderExp();}
+  if(D.exg!==undefined){EX.sig=!!D.exg;try{localStorage.setItem('wr-printsig',EX.sig?'1':'0');}catch(e){}return renderExp();}
+  if(D.exp==='order'){$('#dlgExp').close();return ordOpen();}
+  if(D.exk){if(EX.mode==='one'){EX.one=D.exk;EX.q=$('#expQ').value='';}else EX.pick.has(D.exk)?EX.pick.delete(D.exk):EX.pick.add(D.exk);renderExpPick();return expNote();}
+  const opt={sum:true,sig:EX.sig,col:$('#expCol').checked,size:EX.fmt,book:EX.book&&EX.mode!=='one',num:EX.num,start:EX.num?+$('#expStart').value||1:1};
   if(D.exp==='close')return $('#dlgExp').close();
   if(D.exp==='json')return downloadJSON();
-  if(D.exp==='xlsx')return doXLSX(EX.scope,opt);
-  if(D.exp==='print'){let pages;
-    if(EX.scope==='summary'||(EX.scope==='cur'&&V.view==='load'))pages=summaryPages();
-    else if(EX.scope==='cur'&&!curItem())pages=[pageHead(TITLES[V.view])+`<div class="pgen">${$('#view').innerHTML}</div>`];
-    else{const its=itemsFor(EX.scope);if(!its.length){toast('ยังไม่ได้เลือกตาราง');return;}
-      if(EX.fmt==='off'){$('#dlgExp').close();return doPrint(offPages(its,opt),'off');}
-      pages=its.map(it=>pageHTML(it,opt));}
+  if(D.exp==='xlsx')return doXLSX(EX.kind==='summary'?'summary':'sel',opt);
+  if(D.exp==='print'){
+    if(EXK[EX.kind]){const its=itemsFor('sel');if(!its.length){toast('ยังไม่ได้เลือกตาราง');return;}$('#dlgExp').close();return tablePDF(its,opt);}
+    const pages=EX.kind==='summary'?summaryPages():[pageHead(TITLES[V.view])+`<div class="pgen">${$('#view').innerHTML}</div>`];
     $('#dlgExp').close();doPrint(pages);}
 });
 

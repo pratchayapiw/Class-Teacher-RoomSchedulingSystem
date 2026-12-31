@@ -84,3 +84,11 @@ table.ofsum{flex:1;border-collapse:collapse;font-size:15.9px}
 .ofb .k-pe{background:#fde9d1;color:#a35f0c}.ofb .k-ar{background:#f5e0f0;color:#8f3672}.ofb .k-ca{background:#efe9d6;color:#6b5b1f}.ofb .k-gu{background:#e8ecdd;color:#556333}
 .ofb .k-en1{background:#fbe1e4;color:#a3394b}.ofb .k-en2{background:#e9e3f4;color:#5a4791}.ofb .k-nat{background:#f6ecc9;color:#7a5f0f}.ofb .k-zh{background:#fde5cc;color:#934b10}
 .ofb .k-ja{background:#f8e0ea;color:#9a3462}.ofb .k-act{background:#efefec;color:#55555a}.ofb .k-is{background:#dcefea;color:#22675a}
+/* หน้าต่างไฟล์ PDF */
+#dlgPdf{border:0;border-radius:16px;padding:0;width:min(420px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3);background:#fff;color:#1d1d1f}
+#dlgPdf::backdrop{background:rgba(0,0,0,.45)}
+.pdfd{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;font-size:16px}
+.pdfh{display:flex;justify-content:space-between;align-items:center;font-size:19px}.pdfh button{border:0;background:none;font-size:26px;line-height:1;width:44px;height:44px;cursor:pointer;color:inherit}
+.pdfd p{margin:0;color:#666;font-size:14px;overflow-wrap:anywhere}.pdfd small{color:#666}
+.pdfb{display:block;text-align:center;padding:13px;border-radius:10px;border:1px solid #ccc;background:#fff;color:#1d1d1f;text-decoration:none;font:inherit;cursor:pointer}
+.pdfb.pri{background:#b5533c;border-color:#b5533c;color:#fff;font-weight:700}

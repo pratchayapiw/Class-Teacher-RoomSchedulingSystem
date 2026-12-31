@@ -107,5 +107,5 @@ const OFF=(()=>{
         if(getComputedStyle(x).whiteSpace!=='nowrap')return;const have=r.getBoundingClientRect().width;if(have>w){const q=w/have;if(q>.72)x.style.fontSize=(z*q)+'px';else{x.style.whiteSpace='normal';x.style.fontSize=(z*.8)+'px';}}});
       while(b.scrollHeight>b.clientHeight+1&&k>.4){k-=.04;b.style.setProperty('--k',k.toFixed(2));}});
     pa.classList.remove('fit');}
-  return{fit,short,title,filter,summary,block,pages,sortCls,shareMap,inCls,ruleAt,DEFAULT_RULES,lvOf};
+  return{cell,fit,short,title,filter,summary,block,pages,sortCls,shareMap,inCls,ruleAt,DEFAULT_RULES,lvOf};
 })();
