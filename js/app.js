@@ -26,7 +26,7 @@ function subjInfo(code){
   const lv=m[1]==='2'?+m[2]:m[1]==='3'?+m[2]+3:0;
   return `${g} · ${m[3]==='1'?'พื้นฐาน':'เพิ่มเติม'}${lv?' · ม.'+lv:''}`;
 }
-const subjTitle=c=>{const s=subjOf(c);return (s&&s.name)||(typeof SUBJECT_NAMES!=='undefined'&&SUBJECT_NAMES[c])||subjInfo(c)||'';};
+const subjTitle=c=>{const s=subjOf(c);return ((s&&s.name)||(typeof SUBJECT_NAMES!=='undefined'&&SUBJECT_NAMES[c])||subjInfo(c)||'').replace(/\s*\(ใหม่ [\d.]+ นก\)/,'');};
 function kind(L){if(L.type==='act')return /^ค้นคว้า/.test(L.act)?'k-is':'k-act';const c=L.code||'';
   if(isNative(c))return'k-nat'; const m=c.match(/^\D\d\d(\d)/);
   if(c[0]==='อ')return m&&m[1]==='2'?'k-en2':'k-en1'; return({'จ':'k-zh','ญ':'k-ja','ส':'k-so','ท':'k-th','ค':'k-ma','ว':'k-sc','พ':'k-pe','ศ':'k-ar','ง':'k-ca','ก':'k-gu'})[c[0]]||'k-act';}
@@ -159,7 +159,7 @@ function renderView(){
       <div class="row"><div class="stats"><span><b>${n}</b>คาบสอน</span><span><b>${a}</b>กิจกรรม/ค้นคว้า</span></div>
       ${signedLink('teacher',t.code)}<button class="btn sm" data-copy="grid">คัดลอกไปวางใน Excel</button></div></div>
       ${grid(f,'teacher')}${sumHTML('teacher',t.uid)}
-      <div class="note">ลากคาบไปช่องว่างเพื่อย้าย · วางทับคาบอื่นเพื่อสลับ · แตะคาบเพื่อแก้ไข · แตะช่องว่างเพื่อเพิ่ม</div>${subNoticeHTML(t.uid)}</div>`;}
+      <div class="note dragnote">ลากคาบไปช่องว่างเพื่อย้าย · วางทับคาบอื่นเพื่อสลับ · แตะคาบเพื่อแก้ไข · แตะช่องว่างเพื่อเพิ่ม</div>${subNoticeHTML(t.uid)}</div>`;}
   else if(V.view==='class'||V.view==='room'){const isC=V.view==='class',key=isC?V.c:V.r;
     if(!key){m.innerHTML='<div class="sheet"><p class="note">ยังไม่มีข้อมูล เพิ่มได้ที่ "จัดการข้อมูล"</p></div>';return;}
     const f=viewFilter(),{n}=countFor(f),cl=isC?DB.classes.find(c=>c.id===key):null,rm=!isC?DB.rooms.find(r=>r.id===key):null;
@@ -167,7 +167,7 @@ function renderView(){
       <div class="meta">${isC?'ห้องประจำ '+esc(cl?.room||'—')+(advisorsOf(key).length?' · ครูที่ปรึกษา '+esc(advisorsOf(key).join(', ')):''):esc(rm?.note||'')}</div></div>
       <div class="row"><div class="stats"><span><b>${n}</b>คาบ/สัปดาห์</span></div>${signedLink(V.view,key)}<button class="btn sm" data-copy="grid">คัดลอกไปวางใน Excel</button></div></div>
       ${grid(f,isC?'class':'room')}${sumHTML(V.view,key)}
-      <div class="note">ลากเพื่อย้ายหรือสลับคาบ · แตะช่องว่างเพื่อเพิ่มคาบให้${isC?'ชั้นนี้':'ห้องนี้'}</div></div>`;}
+      <div class="note dragnote">ลากเพื่อย้ายหรือสลับคาบ · แตะช่องว่างเพื่อเพิ่มคาบให้${isC?'ชั้นนี้':'ห้องนี้'}</div></div>`;}
   else if(V.view==='survey')m.innerHTML=surveyHTML();
   else if(V.view==='day')m.innerHTML=dayHTML();
   else if(V.view==='load')m.innerHTML=sumPageHTML();
