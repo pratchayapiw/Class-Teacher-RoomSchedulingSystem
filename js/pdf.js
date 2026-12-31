@@ -136,11 +136,11 @@ const PDFX=(()=>{
     D.t(M.school,w/2,h-46,22,{c:1,b:1});}
   /* สารบัญ: กลุ่มสาระ → ชื่อครู → หน้า · แตะชื่อในไฟล์แล้วไปยังหน้านั้นได้ */
   function tocRows(M,pp,st){const R=[];let g=null;pp.forEach((pg,i)=>pg.forEach(it=>{const f=info(M,it);if(f.g!==g){R.push({h:1,t:f.gl,p:st+i,i});g=f.g;}R.push({t:f.n,c:f.c,p:st+i,i});}));return R;}
-  function toc(D,M,its,R,w,h){const land=w>h,cols=land?2:1,mx=land?34:62,top=land?70:104,lh=land?17.5:19,z=land?14.5:16,bot=h-(land?26:52),per=Math.floor((bot-top)/lh),gap=30,cw=(w-mx*2-gap*(cols-1))/cols,links=[],k={teacher:['กลุ่มสาระ / ชื่อครู'],class:['ระดับชั้น / ห้อง'],room:['กลุ่มห้อง / ห้อง']}[its[0].ctx][0];
-    let pg=null,col=cols,row=per;const next=()=>{col++;row=0;if(col>=cols){col=0;pg=D.page(w,h);D.t('สารบัญ',w/2,land?30:52,land?22:26,{c:1,b:1});}const x=mx+col*(cw+gap),y=top-lh*.9;D.t(k,x,y,z,{b:1});D.t('หน้า',x+cw,y,z,{b:1,r:1});D.line(x,y+5,x+cw,y+5,.6);};
-    R.forEach((r,i)=>{if(row>=per||(r.h&&row>=per-1))next();const x=mx+col*(cw+gap),y=top+row*lh+lh*.6,ix=r.h?0:18,cx=r.c?(land?35:39):0,no=String(r.p),nw=D.w(no,z,r.h);
+  function toc(D,M,its,R,w,h){const land=w>h,cols=land?2:1,mx=land?34:62,z=16/1.53/* 16 pt */,lh=31.1/* 1.5 เท่าของบรรทัดปกติ 20.75 pt */,top=land?80:126,bot=h-(land?20:50),per=Math.floor((bot-top)/lh),gap=30,cw=(w-mx*2-gap*(cols-1))/cols,links=[],k={teacher:['กลุ่มสาระ / ชื่อครู'],class:['ระดับชั้น / ห้อง'],room:['กลุ่มห้อง / ห้อง']}[its[0].ctx][0];
+    let pg=null,col=cols,row=per;const next=()=>{col++;row=0;if(col>=cols){col=0;pg=D.page(w,h);D.t('สารบัญ',w/2,land?34:62,20/1.53,{c:1,b:1});}const x=mx+col*(cw+gap),y=top-(land?18:24);D.t(k,x,y,z,{b:1});D.t('หน้า',x+cw,y,z,{b:1,r:1});D.line(x,y+7,x+cw,y+7,.6);};
+    R.forEach((r,i)=>{if(row>=per||(r.h&&row>=per-1))next();const x=mx+col*(cw+gap),y=top+row*lh+lh*.6,ix=r.h?0:18,cx=r.c?D.w('0000',z)+9:0,no=String(r.p),nw=D.w(no,z,r.h);
       if(r.c)D.t(r.c,x+ix,y,z);const q=D.fit(r.t,cw-ix-cx-nw-20,z,{b:r.h}),tw=D.t(r.t,x+ix+cx,y,q,{b:r.h}),a=x+ix+cx+tw+4,b=x+cw-nw-4,dw=D.w('.',z);if(b-a>dw*3){const n=Math.floor((b-a)/dw/1.6);let X=b-dw;for(let j=0;j<n;j++){D.t('.',X,y,z);X-=dw*1.6;}}
-      D.t(no,x+cw,y,z,{r:1,b:r.h});links.push({pg,i:r.i,r:[x,h-y-5,x+cw,h-y+lh-5]});row++;});return links;}
+      D.t(no,x+cw,y,z,{r:1,b:r.h});links.push({pg,i:r.i,r:[x,h-y-9,x+cw,h-y+lh-9]});row++;});return links;}
   async function tables(M,its,opt,tick){const D=await open(),A={emblem:await D.img('img/emblem.png'),sd:await D.img('img/sig-deputy.png'),sr:await D.img('img/sig-director.png')},[w,h]=PX[opt.size]||PX.a5,o={...opt,sum:opt.size==='a4sum'},pp=plan(M,its,opt.size),st=Math.max(1,+opt.start||1),pages=[];let links=[];
     if(opt.book){cover(D,M,its,A,w,h,opt);links=toc(D,M,its,tocRows(M,pp,st),w,h);}
     for(let i=0;i<pp.length;i++){pages.push(D.page(w,h));const [a,b]=pp[i];

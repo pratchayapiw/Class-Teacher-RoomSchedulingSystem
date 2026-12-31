@@ -1,0 +1,74 @@
+/* ธีมโรงเรียน: Professional Academic — ม่วง · ชมพูม่วง · ขาว
+   โหลดเป็นไฟล์สุดท้าย แก้สีทั้งระบบได้ที่ไฟล์นี้ที่เดียว (ใช้ทั้ง index.html และ find.html)
+   สีกลุ่มสาระในตารางไม่เปลี่ยน เพราะใช้แยกวิชา */
+:root,:root[data-theme="light"]{
+  --plum:#3d1a63;        /* ม่วงเข้ม: แถบเมนู */
+  --accent:#6a2c9c;      /* ม่วง: ปุ่มหลัก หัวข้อ */
+  --accent-2:#b8388f;    /* ชมพูม่วง: ตัวเน้นรอง */
+  --violet:#4a4aa6;      /* ม่วงคราม: ตารางห้อง */
+  --accent-ink:#ffffff; --accent-soft:#f1e8f9; --gold:#b8388f;
+  --bg:#faf8fc; --surface:#ffffff; --surface-2:#f5f0fa; --soft:#f5f0fa; --ink:#231832; --muted:#675c75; --line:#e2d8ec;
+  --side:var(--plum); --side-ink:#ffffff; --side-muted:#ddcdee; --side-hover:rgba(255,255,255,.1); --side-line:rgba(255,255,255,.18); --side-pink:#f2b6e0;
+  --t:var(--accent); --t-soft:var(--accent-soft); --c:var(--accent-2); --c-soft:#fae6f4; --r:var(--violet); --r-soft:#e8e8f7;
+  --shadow:0 1px 2px rgba(61,26,99,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --plum:#2a1145; --side:#2a1145; --side-ink:#fff; --side-muted:#d5c3e6; --side-hover:rgba(255,255,255,.1); --accent:#c9a2f0; --accent-2:#ee9cd3; --violet:#a9aef2; --accent-ink:#22093d; --accent-soft:#371f54; --gold:#c9a2f0;
+  --bg:#130f19; --surface:#1e1728; --surface-2:#281f35; --soft:#281f35; --ink:#f0eaf6; --muted:#b3a6c2; --line:#3b2f4b;
+  --c-soft:#45203d; --r-soft:#272a52; --shadow:none}}
+:root[data-theme="dark"]{
+  --plum:#2a1145; --side:#2a1145; --side-ink:#fff; --side-muted:#d5c3e6; --side-hover:rgba(255,255,255,.1); --accent:#c9a2f0; --accent-2:#ee9cd3; --violet:#a9aef2; --accent-ink:#22093d; --accent-soft:#371f54; --gold:#c9a2f0;
+  --bg:#130f19; --surface:#1e1728; --surface-2:#281f35; --soft:#281f35; --ink:#f0eaf6; --muted:#b3a6c2; --line:#3b2f4b;
+  --c-soft:#45203d; --r-soft:#272a52; --shadow:none}
+
+/* แถบเมนู */
+.side{background:var(--side);color:var(--side-ink);border-color:transparent}
+.brand{align-items:flex-start}
+.brand img{box-sizing:content-box;background:#fff;border-radius:12px;padding:5px}
+.brand b{color:#fff}.brand span{color:var(--side-muted)}.brand .bdept{color:var(--side-pink)}
+.side .termbox{color:var(--side-muted);flex-wrap:wrap}
+.side .termbox select{background:#fff;color:#231832;border-color:transparent;max-width:100%;min-width:0;flex:1 1 150px;padding:6px 8px;border-radius:8px}
+.nav-h{color:var(--side-pink)}
+.nav button,.nav a.navlink{color:var(--side-muted)}
+.nav button:hover,.nav a.navlink:hover{background:var(--side-hover);color:#fff}
+.nav button.navmain{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.nav button.navmain:hover{background:rgba(255,255,255,.22);color:#fff}
+.nav button[aria-current="true"],.nav button[aria-current="true"]:hover,
+.nav button.navmain[aria-current="true"]{background:#fff;color:#6a2c9c;box-shadow:none;font-weight:700}
+.nav hr{border-top-color:var(--side-line)}
+.side .vchip{background:transparent;border-color:var(--side-line);color:var(--side-muted)}
+.side .vchip:hover{border-color:#fff;color:#fff}
+.side :focus-visible{outline-color:#fff}
+
+/* พื้นที่ทำงาน */
+.bar h1,.sheet-head h2,.top h1,.vh h2,.dlg-head h3,.hero b{color:var(--ink)}
+.bar h1{font-weight:600}
+.tt thead th,.tt tbody th.day,.tt th.corner,.pgrid thead th,.pgrid tbody th,.dt thead th{background:var(--surface-2);color:var(--ink)}
+.tt thead th{border-bottom:2px solid var(--accent)}
+.btn.primary:hover{background:color-mix(in srgb,var(--accent) 86%,#000);border-color:transparent}
+.btn:not(.primary):not(.pri):not(.danger):hover{border-color:var(--accent)}
+.opt[aria-pressed="true"],.seg2 button[aria-selected="true"],.tsel button[aria-pressed="true"],#dlgAddS .chip[aria-pressed="true"],.one-li.on,.one-li.on .code,.btn.pri{color:var(--accent-ink)}
+.tsel button[aria-pressed="true"] .code{color:inherit;opacity:.85}
+.hquick button[data-go-view="plan"]{color:var(--accent-ink)}.hquick button[data-go-view="plan"] span{color:inherit;opacity:.88}
+.sheet.planpane[data-pane="teacher"]{border-top-color:var(--accent)}
+.sheet.planpane[data-pane="class"]{border-top-color:var(--accent-2)}
+.sheet.planpane[data-pane="room"]{border-top-color:var(--violet)}
+input[type="checkbox"],input[type="radio"],progress{accent-color:var(--accent)}
+::selection{background:#dcc6f2;color:#231832}
+
+/* หน้าค้นหา */
+.top{max-width:none;background:var(--plum);color:#fff;padding:14px max(20px,calc((100% - 1200px)/2))}
+.top img{box-sizing:content-box;background:#fff;border-radius:12px;padding:5px;width:38px}
+.top h1{color:#fff}.top p{color:#ddcdee}
+.top .back{color:#fff;border-color:rgba(255,255,255,.4)}.top .back:hover{color:#fff;border-color:#fff}
+.top+.hero{margin-top:16px}
+@media (max-width:860px){.top+.hero{margin:12px 16px 10px}}
+
+body{background:var(--bg)!important}
+@media (max-width:860px){.hero{background-image:none!important;border-left:4px solid var(--accent)}.brand{align-items:center}}
+
+/* หน้าต่างไฟล์ PDF */
+#dlgPdf{background:var(--surface);color:var(--ink)}
+.pdfd p,.pdfd small{color:var(--muted)}
+.pdfb{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.pdfb.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
