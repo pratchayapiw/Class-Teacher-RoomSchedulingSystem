@@ -74,6 +74,7 @@ function surveyHTML(){if(!SV.loaded){svLoad();return'<div class="sheet"><p class
   const tab=V.svtab||'fill';
   const head=`<div class="sheet"><div class="sheet-head"><div><h2>สำรวจรายวิชาที่สอน ${esc(termLabel(SVT))}</h2><div class="meta">หัวหน้ากลุ่มสาระกรอกรายวิชาของครูแต่ละคนออนไลน์ ข้อมูลใช้สร้างตารางสอนภาคเรียนใหม่และร่างคำสั่งการสอนได้ทันที${svSB()?'':' · ยังไม่ได้เชื่อมฐานข้อมูล ข้อมูลจะเก็บในเครื่องนี้'}</div></div>
     <div class="stats"><span><b>${Object.entries(SV.rows).filter(([c,r])=>c[0]!=='_'&&['sent','ok'].includes(r.status)).length}</b>ส่งแล้ว</span><span><b>${svTeachers().length}</b>ครูทั้งหมด</span></div></div>${SV_LINK?'':svLinkBoxHTML()}${svPlanHTML()}${SV.err?`<div class="warn bad"><span>${esc(SV.err)}</span></div>`:''}</div>`;
+  if(tab==='cur'&&typeof svCurHTML==='function')return head+svCurHTML();
   if(tab==='dept')return head+svDeptHTML();
   if(tab==='order')return head+svOrderHTML();
   if(tab==='build')return head+svBuildHTML();
