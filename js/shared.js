@@ -6,7 +6,9 @@ function settings(){const s=DB.settings||(DB.settings={});
   s.appName??='ระบบจัดตารางสอน ตารางเรียน และตารางการใช้ห้อง'; s.division??='กลุ่มบริหารวิชาการ'; s.work??='งานจัดตารางสอน';
   s.head??=''; s.deputy??=''; s.director??='';
   s.lunch??={lower:3,upper:4}; s.maxDay??=6;
-  if(!s.rules&&typeof OFF!=='undefined')s.rules=JSON.parse(JSON.stringify(OFF.DEFAULT_RULES));
+  if(!s.rules&&typeof OFF!=='undefined'){s.rules=JSON.parse(JSON.stringify(OFF.DEFAULT_RULES));s.rulesV=2;}
+  if((s.rulesV||1)<2&&typeof OFF!=='undefined'){OFF.DEFAULT_RULES.filter(r=>r.grp&&!s.rules.some(x=>x.grp===r.grp)).forEach(r=>s.rules.push(JSON.parse(JSON.stringify(r))));s.rulesV=2;}
+  if(typeof grpSeed==='function')grpSeed(s);
   if(!s.adminTouched&&!DB.teachers.some(t=>t.admin)){DB.lessons.forEach(L=>{if(L.type==='act'&&/ประชุม\s*(ผู้)?บริหาร/.test(L.act))L.tids.forEach(u=>{const t=DB.teachers.find(x=>x.uid===u);if(t)t.admin=true;});});} s.maxConsec??=4; s.spread??=true; s.avoidLast??=true; s.keep??=true;
   return s;}
 {const base=render;let busy=false,again=false;render=function(){if(busy){again=true;return;}busy=true;try{base();}finally{busy=false;}if(again){again=false;render();}};}

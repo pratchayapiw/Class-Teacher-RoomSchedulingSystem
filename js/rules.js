@@ -11,14 +11,14 @@ function rulesHTML(){const S=settings(),R=S.rules||[],popt=v=>Array.from({length
     <td class="lvs">${[1,2,3,4,5,6].map(l=>`<label><input type="checkbox" data-rlv="${l}" ${(r.lv||[]).includes(l)?'checked':''}>ม.${l}</label>`).join('')}</td>
     <td class="ctr"><input type="checkbox" data-rf="cls" ${r.cls?'checked':''} aria-label="แสดงในตารางเรียน"></td>
     <td class="ctr"><input type="checkbox" data-rf="adv" ${r.adv?'checked':''} aria-label="ครูที่ปรึกษาระดับนั้น"></td>
-    <td class="ctr"><input type="checkbox" data-rf="admin" ${r.admin?'checked':''} aria-label="ผู้บริหาร"></td>
+    <td><select class="sel" data-rf="grp" aria-label="ครูที่เข้าประชุม">${[['','—'],['admin','ผู้บริหาร'],...(typeof GRP_DEF!=='undefined'?GRP_DEF.map(g=>[g.id,g.label]):[])].map(([v,l])=>`<option value="${v}" ${(r.admin?'admin':(r.grp||''))===v?'selected':''}>${l}</option>`).join('')}</select></td>
     <td class="act"><button class="btn sm ghost" data-rmv="${i}" ${i?'':'disabled'} title="เลื่อนขึ้น">↑</button><button class="btn sm ghost" data-rdel="${i}" aria-label="ลบ">×</button></td></tr>`).join('');
   const adm=DB.teachers.filter(t=>t.admin);
   return`<div class="sheet"><div class="sheet-head"><div><h2>เงื่อนไขประจำ</h2><div class="meta">ใช้ทุกภาคเรียน (ติดไปกับภาคเรียนใหม่อัตโนมัติ) · แสดงในตารางเรียน ตารางสอน และตอนพิมพ์ · ระบบจัดตารางอัตโนมัติจะไม่วางคาบเรียนทับ · ถ้าช่องเดียวกันมีหลายเงื่อนไข ใช้รายการที่อยู่บนก่อน</div></div></div>
     <div class="row"><div class="field"><label for="rlL">พักกลางวัน ม.1–ม.3</label><select class="sel" id="rlL">${popt(S.lunch.lower)}</select></div>
       <div class="field"><label for="rlU">พักกลางวัน ม.4–ม.6</label><select class="sel" id="rlU">${popt(S.lunch.upper)}</select></div>
       <div class="note">คาบโฮมรูม (08.20–08.50) แสดงในตารางสอนและตารางเรียนทุกตาราง</div></div>
-    <div class="tt-wrap" style="border:0"><table class="dt rules"><thead><tr><th>วัน</th><th>คาบ</th><th>กิจกรรม</th><th>ระดับชั้น</th><th>ในตารางเรียน</th><th>ครูที่ปรึกษา<br>ระดับนั้น</th><th>ผู้บริหาร</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="note">ยังไม่มีเงื่อนไข</td></tr>'}</tbody></table></div>
+    <div class="tt-wrap" style="border:0"><table class="dt rules"><thead><tr><th>วัน</th><th>คาบ</th><th>กิจกรรม</th><th>ระดับชั้น</th><th>ในตารางเรียน</th><th>ครูที่ปรึกษา<br>ระดับนั้น</th><th>ครูกลุ่มประชุม</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="note">ยังไม่มีเงื่อนไข</td></tr>'}</tbody></table></div>
     <div class="row"><button class="btn primary sm" data-radd="1">+ เพิ่มเงื่อนไข</button><button class="btn sm ghost" data-rreset="1">คืนค่าเริ่มต้นของโรงเรียน</button></div></div>
   <div class="sheet"><div class="sheet-head"><div><h2>ผู้บริหาร <span class="code">${adm.length} คน</span></h2><div class="meta">${adm.map(t=>esc(tShort(t))+' ('+esc(posOf(t))+')').join(' · ')||'ยังไม่มี'} · ตั้งค่าได้ที่แท็บ "ตำแหน่ง"</div></div><button class="btn sm" data-dtab-go="positions">ไปที่ตำแหน่ง ›</button></div></div>`;}
 {const _dh=dataHTML;dataHTML=function(){return V.dtab==='rules'?rulesHTML():_dh();};}
@@ -31,6 +31,7 @@ document.addEventListener('change',e=>{if(!inTab('rules'))return;const t=e.targe
   const f=t.dataset.rf;if(!f)return;
   rEdit(S=>{const r=S.rules[i];
     if(f==='d')r.d=+t.value;else if(f==='ps'){const ps=psParse(t.value);if(!ps.length){toast('ใส่คาบเป็นตัวเลข เช่น 7 หรือ 1-2');return false;}r.ps=ps;}
+    else if(f==='grp'){r.admin=t.value==='admin';if(!r.admin)delete r.admin;if(t.value&&t.value!=='admin')r.grp=t.value;else delete r.grp;}
     else if(f==='label'){if(!t.value.trim()){toast('ใส่ชื่อกิจกรรม');return false;}r.label=t.value.trim();}else r[f]=t.checked;return'บันทึกเงื่อนไขแล้ว';});});
 document.addEventListener('click',e=>{if(!inTab('rules'))return;const b=e.target.closest('button');if(!b||!b.closest('#view'))return;const D=b.dataset;
   if(D.radd)return rEdit(S=>{S.rules.push({id:'r'+Date.now().toString(36),d:0,ps:[7],label:'กิจกรรมใหม่',lv:[],cls:true});return'เพิ่มเงื่อนไขแล้ว';});

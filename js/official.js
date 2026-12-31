@@ -15,7 +15,7 @@ const OFF=(()=>{
     return/^(นางสาว|นาย|นาง)/.test(n)?'ครู'+n.replace(/^(นางสาว|นาย|นาง)/,'').split(' ')[0]:n.split(' ')[0];}
   const TU=(M,u)=>M.teachers.find(t=>t.uid===u);
   /* standing school rules (editable in จัดการข้อมูล → เงื่อนไขประจำ). d: 0=Mon … p: 0-based period.
-     lv: levels (1–6) · cls: show in those classes' timetables · adv: show for advisors of those levels · admin: show for admin teachers
+     lv: levels (1–6) · cls: show in those classes' timetables · adv: show for advisors of those levels · admin: show for admin teachers · grp: show for members of that meeting group (teacher.grps)
      the first rule that matches a slot wins, so put the more specific rule first */
   const DEFAULT_RULES=[
     {id:'r1',d:0,ps:[6],label:'จิตสาธารณะ',lv:[1],cls:true},
@@ -29,13 +29,15 @@ const OFF=(()=>{
     {id:'r9',d:0,ps:[7],label:'บำเพ็ญประโยชน์',lv:[6],cls:true,adv:true},
     {id:'r10',d:1,ps:[6],label:'บำเพ็ญประโยชน์',lv:[5],cls:true,adv:true},
     {id:'r11',d:2,ps:[7],label:'บำเพ็ญประโยชน์',lv:[4],cls:true,adv:true},
-    {id:'r12',d:0,ps:[0,1],label:'ประชุมผู้บริหาร',lv:[],admin:true}];
+    {id:'r12',d:0,ps:[0,1],label:'ประชุมผู้บริหาร',lv:[],admin:true},
+    {id:'r13',d:1,ps:[0,1],label:'ประชุมวิชาการ',lv:[],grp:'acad'},
+    {id:'r14',d:4,ps:[6,7],label:'ประชุมหัวหน้าระดับ',lv:[],grp:'lvh'}];
   const lvOf=c=>clsKey(c)[0];
   /* label of the standing rule that applies to this timetable at (d,p), or '' */
   function ruleAt(M,it,d,p){const R=M.rules||[];if(!R.length)return'';
     if(it.ctx==='class'){const lv=lvOf(it.key);const r=R.find(r=>r.cls&&r.d===d&&(r.ps||[]).includes(p)&&(r.lv||[]).includes(lv));return r?r.label:'';}
     if(it.ctx==='teacher'){const t=TU(M,it.key);if(!t)return'';const adv=M.advLv?M.advLv(t):new Set();
-      const r=R.find(r=>r.d===d&&(r.ps||[]).includes(p)&&((r.admin&&t.admin)||(r.adv&&(r.lv||[]).some(l=>adv.has(l)))));return r?r.label:'';}
+      const r=R.find(r=>r.d===d&&(r.ps||[]).includes(p)&&((r.admin&&t.admin)||(r.grp&&(t.grps||[]).includes(r.grp))||(r.adv&&(r.lv||[]).some(l=>adv.has(l)))));return r?r.label:'';}
     return'';}
   /* split classes (4/5Chi + 4/5Jap, 5/6Math + 5/6Phy …): the smaller track only records its own subjects;
      every other period it studies with the main track, so it inherits those lessons */
