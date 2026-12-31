@@ -32,6 +32,10 @@ const PDFX=(()=>{
       w:(t,z,bold)=>F[bold?'b':'r'].widthOfTextAtSize(thai(t),z*k),
       /* y วัดจากขอบบนของหน้า ถึงเส้นฐานตัวอักษร */
       t(t,x,y,z,o={}){const f=F[o.b?'b':'r'],s=thai(t),w=f.widthOfTextAtSize(s,z*k);pg.drawText(s,{x:o.c?x-w/2:o.r?x-w:x,y:H-y,size:z*k,font:f,color:o.k||K});return w;},
+      /* ความสูงจริงของหมึกเหนือ/ใต้เส้นฐาน (รวมสระและวรรณยุกต์) ต่อขนาดอักษร 1 หน่วย */
+      ink(t,b){const f=F[b?'b':'r'],fk=f.embedder.font,m=f._ink??=new Map();let u=0,d=0;for(const c of thai(t)){if(c===' ')continue;let v=m.get(c);if(!v){const q=fk.glyphForCodePoint(c.codePointAt(0)).bbox;m.set(c,v=[q.maxY/fk.unitsPerEm*k,-q.minY/fk.unitsPerEm*k]);}u=Math.max(u,v[0]);d=Math.max(d,v[1]);}return[u,d];},
+      /* แถวข้อความในช่อง: จัดกลางแนวตั้งจากหมึกจริง ไม่ชนเส้นบน–ล่าง คืนค่า [เส้นฐาน, ขนาด] */
+      row(ts,top,h,z,b,pad=2){let u=0,d=0;ts.forEach(t=>{const q=D.ink(t,b);u=Math.max(u,q[0]);d=Math.max(d,q[1]);});const s=Math.min(z,(h-pad*2)/(u+d));return[top+h/2+(u-d)*s/2,s];},
       fit(t,max,z,o={}){let q=z;const w=D.w(t,z,o.b);if(w>max)q=z*max/w;return Math.max(q,4);},
       line(x1,y1,x2,y2,th=.7,o={}){pg.drawLine({start:{x:x1,y:H-y1},end:{x:x2,y:H-y2},thickness:th,color:o.k||K});},
       box(x,y,w,h,o){pg.drawRectangle({x,y:H-y-h,width:w,height:h,...o});},
@@ -51,40 +55,45 @@ const PDFX=(()=>{
   const DAYN=['จันทร์','อังคาร','พุธ','พฤหัสฯ','ศุกร์'],num=(a,b)=>String(a).localeCompare(String(b),'th',{numeric:true});
   /* ตารางหนึ่งตารางในกรอบ x,y,w,h */
   function table(D,M,it,R,A,opt){const {x,y,w,h}=R,T=it.ctx==='teacher',f=OFF.filter(it,M),NP=M.NP,big=opt.sum;
-    const mx=big?34:28,tx=x+mx,tw=w-mx*2,eh=big?46:40,ew=eh*355/400;
+    const mx=big?34:26,tx=x+mx,tw=w-mx*2,eh=big?46:40,ew=eh*355/400;
     const top=y+(big?18:12);D.pic(A.emblem,tx+4,top,ew,eh);
     const ti=OFF.title(M,it),tz=D.fit(ti,tw-ew-16,big?20:17,{b:1});D.t(ti,tx+ew+10+(tw-ew-10)/2,top+eh-9,tz,{b:1,c:1});
     const sigH=big?44:46,ty=top+eh+3;
     /* สรุปท้ายตาราง */
-    let S=null,sh=0,sz=12.5,rh=0;if(big){S=sumRows(M,it);const rows=Math.max(1,Math.ceil(S.rows.length/2));rh=Math.min(17,Math.max(11.5,150/(rows+1)));sz=rh*.74;sh=(rows+1)*rh+24;}
+    let S=null,sh=0;if(big){S=sumLay(D,sumRows(M,it),tw,it);sh=S.h+27;}
     const hh=big?22:21,h2=big?18:16.5,bh=y+h-sigH-sh-(big?10:6)-(ty+hh+h2),n=1+NP+(T?1:0),dw=big?64:54,cw=(tw-dw)/n,by=ty+hh+h2;
     const lunchP=it.ctx==='class'?(OFF.lvOf(it.key)>=4?M.lunch.upper:M.lunch.lower):-1;
     /* เนื้อหาแต่ละช่อง */
-    const zMax=big?16:14.5,pad=2.4,inner=cw-pad*2,cells=[],need=[];
-    for(let d=0;d<5;d++){let mxL=3;for(let p=0;p<NP;p++){const Ls=M.lessons.filter(L=>f(L)&&L.d===d&&L.p===p);let g=[];
-        if(Ls.length)Ls.forEach(L=>{g.push({k:M.kind(L),l:L.type==='act'?wrap(D,L.act,inner,zMax*.96):OFF.cell(M,it,L).filter(Boolean)});});
-        else if(p===lunchP)g=[{l:['พัก']}];else{const ru=OFF.ruleAt(M,it,d,p);if(ru)g=[{k:'k-act',l:wrap(D,ru,inner,zMax*.96)}];}
-        g.forEach(q=>{q.l=q.l.flatMap(t=>split(D,t,inner,zMax*.72));});
-        const c=g.reduce((a,q)=>a+q.l.length,0);mxL=Math.max(mxL,c);(cells[d]??=[])[p]=g;}need[d]=mxL;}
-    /* แถวที่มีหลายบรรทัดสูงกว่า · ขนาดตัวอักษรเท่ากันทั้งตาราง ช่องที่ยาวจริงย่อเฉพาะบรรทัดนั้น */
-    const tot=need.reduce((a,b)=>a+b,0),rhs=need.map(q=>bh*q/tot),lh=1.04;
-    let z=zMax;need.forEach((q,d)=>{z=Math.min(z,(rhs[d]-4)/(q*lh));});
-    {let m=z;cells.flat().forEach(g=>g.forEach(q=>q.l.forEach(t=>{m=Math.min(m,D.fit(t,inner,z));})));z=Math.max(m,z*.8);}
+    const padX=big?4:3.2,zMax=big?14.5:13.2,inner=cw-padX*2,cells=[];
+    for(let d=0;d<5;d++)for(let p=0;p<NP;p++){const Ls=M.lessons.filter(L=>f(L)&&L.d===d&&L.p===p);let g=[];
+        if(Ls.length)Ls.forEach(L=>{g.push({k:M.kind(L),l:L.type==='act'?wrap(D,L.act,inner,zMax*.9):OFF.cell(M,it,L).filter(Boolean).map(t=>String(t).replace(/ครูครู/g,'ครู')).filter((t,i,a)=>t!==a[i-1])});});
+        else if(p===lunchP)g=[{l:['พัก']}];else{const ru=OFF.ruleAt(M,it,d,p);if(ru)g=[{k:'k-act',l:wrap(D,ru,inner,zMax*.9)}];}
+        (cells[d]??=[])[p]=g;}
+    /* คำนวณขนาดอักษรให้พอดีทั้งความกว้างและความสูงของกระดาษที่เลือก
+       ระยะบรรทัด = หมึกล่างของบรรทัดบน + หมึกบนของบรรทัดล่าง จึงไม่ทับกันและไม่ทับเส้น */
+    let z,pitch,U,B,rhs;const ls=g=>g.flatMap(q=>q.l);
+    const calc=()=>{pitch=0;U=[];B=[];const K=[];cells.forEach((r,d)=>{let u=D.ink('ม')[0],b=0,n=3;r.forEach(g=>{const l=ls(g).map(t=>D.ink(t));if(!l.length)return;n=Math.max(n,l.length);u=Math.max(u,l[0][0]);b=Math.max(b,l[l.length-1][1]);for(let i=1;i<l.length;i++)pitch=Math.max(pitch,l[i-1][1]+l[i][0]);});U[d]=u;B[d]=b;K[d]=n;});
+      pitch=Math.max(pitch,D.ink('ม')[0]*1.45)+.24;const k=K.map((n,d)=>U[d]+B[d]+(n-1)*pitch+.62),sum=k.reduce((a,b)=>a+b,0);z=Math.min(zMax,bh/sum);
+      const W=cells.flat().flatMap(ls).map(t=>D.fit(t,inner,zMax));z=Math.min(z,Math.max(Math.min(z,...W),z*.82));
+      const ex=(bh-sum*z)/5;rhs=k.map(q=>q*z+ex);pitch+=Math.min(.32,ex/z/(Math.max(...K)+1.6));};
+    calc();const z0=z;cells.flat().forEach(g=>g.forEach(q=>{q.l=q.l.flatMap(t=>split(D,t,inner,z0*.84));}));calc();
     const cols=[tx,tx+dw];for(let i=1;i<=n;i++)cols.push(tx+dw+cw*i);const mid=i=>(cols[i]+cols[i+1])/2;
     if(opt.col)cells.forEach((r,d)=>{let yy=by+rhs.slice(0,d).reduce((a,b)=>a+b,0);r.forEach((g,p)=>{if(!g.length||!g[0].k||!COL[g[0].k])return;D.box(cols[p+2],yy,cw,rhs[d],{color:D.rgb(COL[g[0].k])});});});
-    D.t('ชั่วโมงที่',mid(0),ty+hh-5,D.fit('ชั่วโมงที่',dw-6,14,{b:1}),{b:1,c:1});D.t('เวลา',mid(0),by-4.5,13.5,{b:1,c:1});
     const heads=['โฮมรูม',...M.TIMES.map((_,i)=>String(i+1)),...(T?['9']:[])],times=['08.20-08.50',...M.TIMES.map(t=>t.replace('–','-')),...(T?['15.30-16.20']:[])];
-    const tzt=Math.min(...times.map(t=>D.fit(t,cw-4,big?12:11)));
-    heads.forEach((t,i)=>{D.t(t,mid(i+1),ty+hh-5,D.fit(t,cw-6,14,{b:1}),{b:1,c:1});D.t(times[i],mid(i+1),by-4.8,tzt,{c:1});});
-    let yy=by;for(let d=0;d<5;d++){const r=rhs[d];D.t(DAYN[d],mid(0),yy+r/2+5,D.fit(DAYN[d],dw-6,big?17:15.5,{b:1}),{b:1,c:1});
-      const one=(t,i)=>D.t(t,mid(i),yy+r/2+z*.3,Math.min(z,D.fit(t,inner,z)),{c:1});
-      if(it.ctx!=='room')one('โฮมรูม',1);if(T)one('PLC',n);
-      for(let p=0;p<NP;p++){const nl=cells[d][p].reduce((a,g)=>a+g.l.length,0);let ly=yy+(r-nl*z*lh)/2+z*.8;cells[d][p].forEach(g=>g.l.forEach(t=>{D.t(t,mid(p+2),ly,D.fit(t,inner,z),{c:1});ly+=z*lh;}));}
+    const [y1,s1]=D.row(['ชั่วโมงที่','โฮมรูม'],ty,hh,14,1),[y2,s2]=D.row(['เวลา'],ty+hh,h2,13,1),hz=Math.min(D.fit('ชั่วโมงที่',dw-8,s1,{b:1}),D.fit('โฮมรูม',cw-8,s1,{b:1}));
+    D.t('ชั่วโมงที่',mid(0),y1,hz,{b:1,c:1});D.t('เวลา',mid(0),y2,Math.min(s2,hz),{b:1,c:1});
+    const tzt=Math.min(...times.map(t=>D.fit(t,cw-6,big?12:11)));
+    heads.forEach((t,i)=>{D.t(t,mid(i+1),y1,hz,{b:1,c:1});D.t(times[i],mid(i+1),y2,tzt,{c:1});});
+    const dz=Math.min(...DAYN.map(t=>D.fit(t,dw-10,big?17:15.5,{b:1})));
+    let yy=by;for(let d=0;d<5;d++){const r=rhs[d];{const [a,q]=D.row([DAYN[d]],yy,r,dz,1);D.t(DAYN[d],mid(0),a,q,{b:1,c:1});}
+      const put=(L,i)=>{const n=L.length;if(!n)return;let b=U[d]*z+(r-(U[d]+B[d]+(n-1)*pitch)*z)/2+yy;L.forEach(t=>{D.t(t,mid(i),b,D.fit(t,inner,z),{c:1});b+=pitch*z;});};
+      if(it.ctx!=='room')put(['โฮมรูม'],1);if(T)put(['PLC'],n);
+      for(let p=0;p<NP;p++)put(ls(cells[d][p]),p+2);
       yy+=r;}
     /* เส้นตาราง */
     const bot=by+bh,g=.75;[ty,ty+hh].forEach(q=>D.line(tx,q,tx+tw,q,g));yy=by;for(let d=0;d<=5;d++){D.line(tx,yy,tx+tw,yy,g);yy+=rhs[d]||0;}cols.forEach(q=>D.line(q,ty,q,bot,g));
-    if(big)drawSum(D,S,tx,bot+7,tw,rh,sz,it);
-    sign(D,A,x+w/2,bot+sh+(big?26:27),big?17:15.5,opt);}
+    if(big)drawSum(D,S,tx,bot+7,tw,it);
+    sign(D,A,x+w/2,bot+sh+(big?25:27),big?17:15.5,opt);}
   /* รายชื่อชั้นที่ยาว ย่อเป็นช่วง เช่น 6/1-6, 4/3-6 */
   function clsList(set){const a=[...set].sort(num);if(a.length<4)return a;const g={},etc=[];a.forEach(c=>{const m=/^(\d)\/(\d+)/.exec(c);m?(g[m[1]]??=new Set()).add(+m[2]):etc.push(c);});
     return Object.entries(g).map(([v,q])=>{const n=[...q].sort((x,y)=>x-y),o=[];n.forEach(k=>{const l=o[o.length-1];l&&k===l[1]+1?l[1]=k:o.push([k,k]);});return v+'/'+o.map(([x,y])=>x===y?x:y===x+1?x+','+y:x+'-'+y).join(',');}).concat(etc);}
@@ -92,15 +101,22 @@ const PDFX=(()=>{
     const rows=s.rows.map(g=>[g.code,nm(g.code),(it.ctx==='class'?[...g.who]:it.ctx==='room'?clsList(g.cls).concat([...g.who]):clsList(g.cls)).join(', '),g.n]);
     if(it.ctx==='teacher'){const a={};M.lessons.filter(OFF.filter(it,M)).forEach(L=>{if(L.type!=='act')return;const k=L.act.replace(/\s*\(.*?\)/,'').replace(/\s*ม\.\s*\d.*$/,'').trim(),c=(L.act.match(/ม\.\s*\d(\/\d+\w*)?/)||[''])[0];const q=a[k]??={n:0,c:new Set()};q.n++;if(c)q.c.add(c.replace(/\s+/g,''));});
       Object.entries(a).forEach(([k,q])=>rows.push(['กิจกรรม',k,[...q.c].join(', '),q.n]));}
-    const t=s.teach+(it.ctx==='room'?0:s.act+s.is);return{rows,teach:s.teach,other:s.act+s.is,total:t};}
-  function drawSum(D,S,x,y,w,rh,z,it){const half=Math.max(1,Math.ceil(S.rows.length/2)),gap=10,two=S.rows.length>1,W=two?(w-gap)/2:w,ch=it.ctx==='class'?'ครูผู้สอน':it.ctx==='room'?'ชั้น / ครูผู้สอน':'ชั้น';
-    const c=[0,W*.15,W*.56,W*.9,W];
-    [S.rows.slice(0,half),S.rows.slice(half)].forEach((rows,k)=>{if(!rows.length)return;const X=x+k*(W+gap);
-      [['รหัสวิชา','ชื่อวิชา',ch,'คาบ'],...rows].forEach((r,i)=>{const Y=y+i*rh;D.line(X,Y,X+W,Y,.5);r.forEach((t,j)=>{t=String(t);const m=c[j+1]-c[j]-7,q=D.fit(t,m,z,{b:!i});
-          j===3||!i?D.t(t,X+(c[j]+c[j+1])/2,Y+rh*.74,q,{c:1,b:!i}):D.t(t,X+c[j]+3.5,Y+rh*.74,q);});});
-      const Y=y+(rows.length+1)*rh;D.line(X,Y,X+W,Y,.5);c.forEach(q=>D.line(X+q,y,X+q,Y,.5));});
+    const t=s.teach+(it.ctx==='room'?0:s.act+s.is);rows.forEach(x=>{x[2]=x[2].replace(/ครูครู/g,'ครู');});return{rows,teach:s.teach,other:s.act+s.is,total:t};}
+  /* จัดตารางสรุป: ลอง 2 และ 3 คอลัมน์ เลือกแบบที่ตัวอักษรใหญ่ที่สุดในพื้นที่ที่มี ข้อความยาวขึ้นบรรทัดใหม่และขยายแถว */
+  function sumLay(D,S,w,it){const head=['รหัสวิชา','ชื่อวิชา',it.ctx==='class'?'ครูผู้สอน':it.ctx==='room'?'ชั้น / ครูผู้สอน':'ชั้น','คาบ'],rows=S.rows.map(r=>r.map(String)),gap=8,MAX=138,G=[.17,it.ctx==='teacher'?.41:.42,it.ctx==='teacher'?.31:.3];
+    const hk=head.map(t=>D.ink(t,1)),hu=Math.max(...hk.map(q=>q[0])),hd=Math.max(...hk.map(q=>q[1])),all=rows.flat().map(t=>D.ink(t)),u=Math.max(.5,...all.map(q=>q[0])),dn=Math.max(.1,...all.map(q=>q[1])),lp=u+dn+.05;
+    for(let z=10.5;;z-=.25){for(const nc of [2,3]){const W=(w-gap*(nc-1))/nc,c=[0,W*G[0],W*(G[0]+G[1]),W*(G[0]+G[1]+G[2]),W],hz=z*.95,hh=(hu+hd)*hz+4,m=j=>c[j+1]-c[j]-8;
+        const R=rows.map(r=>{const l=r.map((t,j)=>j===1||j===2?split(D,t,m(j),z):[t]);return{l,h:Math.max(...l.map(q=>q.length))*lp*z+3.6,ok:l.every((q,j)=>q.every(t=>D.w(t,z)*.88<=m(j)))};});
+        const cap=MAX-hh,cols=[[]];let H=0,mx=0;const tot=R.reduce((a,r)=>a+r.h,0),tg=Math.min(cap,Math.max(tot/nc+(R[0]?R[0].h*.6:0),0));
+        R.forEach(r=>{if(H&&H+r.h>tg+.5&&cols.length<nc){cols.push([]);H=0;}cols[cols.length-1].push(r);H+=r.h;mx=Math.max(mx,H);});
+        if((mx<=cap&&R.every(r=>r.ok))||z<=5.5)return{...S,head,cols,c,W,gap,z,hz,hh,hu,hd,u,dn,lp,h:hh+mx};}}}
+  function drawSum(D,S,x,y,w,it){const{c,W,gap,z,hz}=S;
+    S.cols.forEach((rows,k)=>{if(!rows.length)return;const X=x+k*(W+gap);let Y=y;D.line(X,Y,X+W,Y,.5);
+      S.head.forEach((t,j)=>D.t(t,X+(c[j]+c[j+1])/2,Y+2+S.hu*hz,D.fit(t,c[j+1]-c[j]-5,hz,{b:1}),{c:1,b:1}));Y+=S.hh;D.line(X,Y,X+W,Y,.5);
+      rows.forEach(r=>{r.l.forEach((L,j)=>{let b=Y+(r.h-(L.length-1)*S.lp*z-(S.u+S.dn)*z)/2+S.u*z;L.forEach(t=>{const q=D.fit(t,c[j+1]-c[j]-8,z);j===3?D.t(t,X+(c[3]+c[4])/2,b,q,{c:1}):D.t(t,X+c[j]+4,b,q);b+=S.lp*z;});});Y+=r.h;D.line(X,Y,X+W,Y,.5);});
+      c.forEach(q=>D.line(X+q,y,X+q,Y,.5));});
     const txt=it.ctx==='teacher'?`คาบสอน ${S.teach} · กิจกรรม ${S.other} · รวม ${S.total} คาบ/สัปดาห์`:it.ctx==='class'?`คาบเรียน ${S.total} คาบ/สัปดาห์`:`ใช้ห้อง ${S.teach} คาบ/สัปดาห์`;
-    D.t(txt,x+w,y+(half+1)*rh+15,14,{b:1,r:1});}
+    D.t(txt,x+w,y+S.h+17,13,{b:1,r:1});}
   function sign(D,A,cx,y,z,opt){const dw=112,a='ลงชื่อ',b='รองฯฝ่ายวิชาการ',c='ผู้อำนวยการ',W=[D.w(a,z),D.w(b,z),D.w(c,z)],all=W[0]*2+W[1]+W[2]+dw*2+10;let x=cx-all/2;
     const dots=X=>{const n=Math.floor(dw/D.w('.',z));D.t('.'.repeat(n),X+dw/2,y,z,{c:1});};
     D.t(a,x,y,z);x+=W[0];dots(x);if(opt.sig)D.pic(A.sd,x+dw*.46-15,y-18.5,30,19.6);x+=dw;D.t(b,x,y,z);x+=W[1]+10;D.t(a,x,y,z);x+=W[0];dots(x);if(opt.sig)D.pic(A.sr,x+dw*.46-20.8,y-22,41.6,34.1);x+=dw;D.t(c,x,y,z);}
