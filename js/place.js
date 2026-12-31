@@ -5,6 +5,7 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="dlgAddS"><form class="
   <div class="field"><label for="asSubj">วิชา (พิมพ์รหัสหรือชื่อวิชา)</label><input id="asSubj" list="dlAsSubj" autocomplete="off" placeholder="เช่น อ23101 หรือ ภาษาอังกฤษ"><datalist id="dlAsSubj"></datalist><div class="hint" id="asSubjHint"></div></div>
   <div class="field"><span class="lbl">ชั้น (เลือกได้หลายห้อง)</span><div class="qscope"><label class="qbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="pk-q" type="search" placeholder="พิมพ์ชั้น เช่น 3/4"><span class="qn"></span></label><div id="asCls"></div></div></div>
   <div class="field"><span class="lbl">จำนวนคาบต่อสัปดาห์ (ต่อห้อง)</span><div class="stepper"><button type="button" data-as="minus" aria-label="ลด">−</button><b id="asN">2</b><button type="button" data-as="plus" aria-label="เพิ่ม">+</button></div></div>
+  <div class="field"><label for="asRoom">ห้องเรียน (เว้นว่าง = ห้องประจำของแต่ละชั้น)</label><input id="asRoom" list="dlRoom" autocomplete="off" placeholder="เช่น โรงยิม1"></div>
   <div class="field"><label for="asCo">ครูสอนร่วม (ถ้ามี)</label><input id="asCo" list="dlAsT" autocomplete="off" placeholder="พิมพ์ชื่อครู เช่น ENG1"><datalist id="dlAsT"></datalist></div>
   <div class="dlg-actions"><button type="button" class="btn ghost" data-as="close">ยกเลิก</button><button type="submit" class="btn primary">เพิ่มลงถาด</button></div>
 </form></dialog>`);
@@ -23,7 +24,7 @@ function placeWhy(P,d,p){const Ls=IDX[d][p];
 function trayItems(){const m=V.tray||'teacher',key=m==='teacher'?V.t:m==='class'?V.c:V.r;
   const man=pend().filter(P=>P.n>0&&(m==='teacher'?P.tids.includes(key):m==='class'?P.cls===key:P.room===key)).map(P=>({...P,manual:true}));
   return[...reqItems(m,key),...man];}
-const placeItem=()=>V.place?trayItems().find(x=>x.id===V.place)||null:null;
+const placeItem=()=>{const x=V.place?trayItems().find(x=>x.id===V.place)||null:null;if(x&&V.placeRoom&&V.placeRoom.id===x.id)x.room=V.placeRoom.room;return x;};
 function trayHTML(t){const m=V.tray||'teacher',IT=trayItems(),todo=IT.filter(x=>x.n>0),done=IT.filter(x=>x.req&&x.n<=0),sel=placeItem();
   const who=m==='teacher'?'ของ'+tShort(t):m==='class'?'ของชั้น ม.'+V.c:'ที่ใช้ห้อง '+V.r;
   const card=x=>`<button class="tcard ${x.act?'k-act':kind({type:'subj',code:x.code})}" data-place="${esc(x.id)}" aria-pressed="${x.id===V.place}"><b>${esc(x.act||x.code)}</b><span>${esc(x.act?'กิจกรรม':(subjTitle(x.code)||x.name||''))}</span><span>${x.cls?'ม.'+esc(x.cls):''}${m!=='teacher'?' · '+esc(x.tids.map(u=>tShort(TU(u))).join(', ')):''}${x.room?' · ห้อง '+esc(x.room):''}</span><em>${x.req?`ลงแล้ว ${x.placed}/${x.per} · เหลือ ${x.n} คาบ`:`เหลือ ${x.n} คาบ`}</em>${x.manual?`<i data-pdel="${esc(x.id)}" title="ลบออกจากถาด">×</i>`:''}</button>`;
@@ -31,6 +32,7 @@ function trayHTML(t){const m=V.tray||'teacher',IT=trayItems(),todo=IT.filter(x=>
   return`<div class="sheet tray"><div class="sheet-head"><div><h2>วิชาที่ต้องจัด${esc(who)} <span class="code">${todo.reduce((a,x)=>a+x.n,0)} คาบ</span></h2>
       <div class="meta">${sel?`<b>กำลังวาง ${esc(sel.code)} ม.${esc(sel.cls)}</b> · แตะช่อง<span class="okdot"></span>สีเขียวในตารางเพื่อวาง · แตะวิชาเดิมอีกครั้งเพื่อยกเลิก`:`แตะวิชา แล้วแตะช่องสีเขียวในตาราง`}</div></div>
       <div class="row"><div class="seg2" role="tablist">${[['teacher','ตามครู'],['class','ตามชั้น'],['room','ตามห้อง']].map(([k,l])=>`<button data-tray="${k}" aria-selected="${k===m}">${l}</button>`).join('')}</div><button class="btn primary sm" data-as="open">+ เพิ่มวิชา</button></div></div>
+    ${sel&&!sel.act?`<div class="proom"><span>ห้องประจำ <b>${esc(homeRoom(sel.cls)||'–')}</b></span><label>ห้องเรียน <input id="plRoom" list="dlRoom" autocomplete="off" value="${esc(sel.room)}"></label>${sel.room!==homeRoom(sel.cls)?'<button type="button" class="btn sm ghost" data-homeroom>ใช้ห้องประจำ</button>':''}</div>`:''}
     <div class="traylist">${todo.map(card).join('')||`<span class="note">${IT.length?'✓ จัดครบทุกวิชาแล้ว':'ไม่มีวิชาค้าง · กด "+ เพิ่มวิชา" เพื่อเพิ่มวิชาที่ต้องจัด'}</span>`}</div>
     ${done.length?`<details class="donebox"><summary>จัดครบแล้ว ${done.length} รายการ</summary><div class="chips">${done.map(x=>`<span class="chip ${x.n<0?'over':''}" title="${esc(subjTitle(x.code)||'')}">${x.n<0?'⚠':'✓'} ${esc(x.code)} ม.${esc(x.cls)} ${x.placed}/${x.per}${x.n<0?' เกิน '+(-x.n):''}</span>`).join('')}</div></details>`:''}</div>`;}
 /* put the tray above the three linked grids */
@@ -54,7 +56,7 @@ document.getElementById('view').addEventListener('click',e=>{if(V.view!=='plan')
     if(left<=0)V.place=null;return`วาง ${P.act||P.code}${P.cls?' ม.'+P.cls:''} วัน${DAYS[d]} คาบ ${p+1}${left>0?` · เหลือ ${left} คาบ`:' · ครบแล้ว'}`;});},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.place&&V.view==='plan'){V.place=null;render();}});
 /* --- add-subject dialog --- */
-function openAddS(){const t=TU(V.t);AS.cls=new Set();AS.n=2;$('#asSub').textContent=`ครูผู้สอน: ${t.name}`;$('#asSubj').value='';$('#asCo').value='';$('#asSubjHint').textContent='';$('#asN').textContent=AS.n;
+function openAddS(){const t=TU(V.t);AS.cls=new Set();AS.n=2;$('#asSub').textContent=`ครูผู้สอน: ${t.name}`;$('#asSubj').value='';$('#asCo').value='';$('#asRoom').value='';$('#asSubjHint').textContent='';$('#asN').textContent=AS.n;
   const codes=[...new Set([...DB.subjects.map(s=>s.code),...(typeof SUBJECT_NAMES!=='undefined'?Object.keys(SUBJECT_NAMES):[])])].sort(numSort);
   $('#dlAsSubj').innerHTML=codes.map(c=>`<option value="${esc(subjLabel(c))}">`).join('');
   $('#dlAsT').innerHTML=tSorted().filter(x=>x.uid!==t.uid).map(x=>`<option value="${esc(x.code+' '+x.name)}">`).join('');
@@ -72,7 +74,7 @@ $('#asForm').addEventListener('submit',e=>{e.preventDefault();const t=TU(V.t),co
   const co=$('#asCo').value.trim(),coT=co?tSorted().find(x=>co.startsWith(x.code+' ')||x.code===co||x.name===co||tShort(x)===co):null;
   if(co&&!coT){toast('ไม่พบครูสอนร่วม เลือกจากรายการ');return;}
   $('#dlgAddS').close();
-  mutate(()=>{let first=null;[...AS.cls].sort(sortCls).forEach(c=>{const P={id:uid('P'),code,cls:c,room:(DB.classes.find(x=>x.id===c)||{}).room||'',tids:[t.uid,...(coT?[coT.uid]:[])],n:AS.n,dbl:false};pend().push(P);first=first||P.id;});
+  mutate(()=>{let first=null;[...AS.cls].sort(sortCls).forEach(c=>{const P={id:uid('P'),code,cls:c,room:lessonRoom(code,c,$('#asRoom').value),tids:[t.uid,...(coT?[coT.uid]:[])],n:AS.n,dbl:false};pend().push(P);first=first||P.id;});
     if(!subjOf(code))DB.subjects.push({code,name:(typeof SUBJECT_NAMES!=='undefined'&&SUBJECT_NAMES[code])||''});V.place=first;
     return`เพิ่ม ${code} ${AS.cls.size} ห้อง ห้องละ ${AS.n} คาบ · แตะช่องสีเขียวเพื่อวาง`;});});
 /* point the auto-scheduler page to the easier way */

@@ -90,6 +90,7 @@ function svEditHTML(){const e=SV.edit;if(!e)return'';const T=svTotals(e),off=new
     <td><input data-svf="subj.${i}.code" list="dlSvCode" value="${esc(s.code)}" placeholder="อ21101" style="width:92px"></td>
     <td><input data-svf="subj.${i}.name" value="${esc(s.name)}" placeholder="ชื่อรายวิชา"></td>
     <td><input data-svf="subj.${i}.cls" value="${esc(s.cls)}" placeholder="ม.1/1-1/8"><div class="note">${n?`${n} ห้อง: ${esc(parseCls(s.cls).join(' '))}`:'<span style="color:var(--danger)">ระบุชั้น/ห้อง</span>'}</div></td>
+    <td><input data-svf="subj.${i}.room" list="dlRoom" value="${esc(s.room||'')}" placeholder="ห้องประจำ" style="width:110px"></td>
     <td><input data-svf="subj.${i}.per" type="number" min="0" max="10" value="${esc(s.per)}" style="width:60px"></td>
     <td class="num"><b>${svSubjTotal(s)}</b></td>
     <td><input data-svf="subj.${i}.co" value="${esc(s.co||'')}" placeholder="ENG1 / ชื่อครู" style="width:120px"></td>
@@ -101,8 +102,8 @@ function svEditHTML(){const e=SV.edit;if(!e)return'';const T=svTotals(e),off=new
     <datalist id="dlSvCode">${Object.entries(typeof SUBJECT_NAMES!=='undefined'?SUBJECT_NAMES:{}).map(([c,n])=>`<option value="${esc(c)}">${esc(n)}</option>`).join('')}</datalist>
     <datalist id="dlSvAct">${SV_ACTS.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
     <div class="step"><h3>ส่วนที่ 1 รายวิชาที่สอน</h3>
-    <div class="tt-wrap" style="border:0"><table class="dt sv-t"><thead><tr><th>รหัสวิชา</th><th>ชื่อรายวิชา</th><th>ชั้น/ห้อง</th><th>คาบ/ห้อง</th><th class="num">รวม</th><th>ผู้สอนร่วม</th><th>คาบคู่</th><th></th></tr></thead><tbody>${subjRows||'<tr><td colspan="8" class="note">ยังไม่มีรายวิชา</td></tr>'}</tbody></table></div>
-    <div class="row"><button class="btn sm" data-sv="addsubj">+ เพิ่มรายวิชา</button>${DB.teachers.some(t=>t.code===SV.open)?'<button class="btn sm" data-sv="prefill">ใช้รายวิชาภาคเรียนปัจจุบันเป็นตั้งต้น</button>':''}<span class="note">เขียนชั้นได้หลายแบบ เช่น ม.4/1-4/6 · ม.3/1,3,5,7 · ม.5/5Eng</span></div></div>
+    <div class="tt-wrap" style="border:0"><table class="dt sv-t"><thead><tr><th>รหัสวิชา</th><th>ชื่อรายวิชา</th><th>ชั้น</th><th>ห้องเรียน</th><th>คาบ/ห้อง</th><th class="num">รวม</th><th>ผู้สอนร่วม</th><th>คาบคู่</th><th></th></tr></thead><tbody>${subjRows||'<tr><td colspan="9" class="note">ยังไม่มีรายวิชา</td></tr>'}</tbody></table></div>
+    <div class="row"><button class="btn sm" data-sv="addsubj">+ เพิ่มรายวิชา</button>${DB.teachers.some(t=>t.code===SV.open)?'<button class="btn sm" data-sv="prefill">ใช้รายวิชาภาคเรียนปัจจุบันเป็นตั้งต้น</button>':''}<span class="note">เขียนชั้นได้หลายแบบ เช่น ม.4/1-4/6 · ม.3/1,3,5,7 · ม.5/5Eng · <b>ห้องเรียน</b> เว้นว่าง = เรียนที่ห้องประจำ ใส่เมื่อต้องย้ายไปเรียนที่อื่น เช่น โรงยิม1</span></div></div>
     <div class="step"><h3>ส่วนที่ 2 กิจกรรมและงานสอนอื่น</h3>
     <div class="tt-wrap" style="border:0"><table class="dt sv-t"><thead><tr><th>กิจกรรม</th><th>ชั้น/ห้อง</th><th>คาบ</th><th></th></tr></thead><tbody>${actRows||'<tr><td colspan="4" class="note">ยังไม่มีกิจกรรม</td></tr>'}</tbody></table></div>
     <div class="row"><button class="btn sm" data-sv="addact">+ เพิ่มกิจกรรม</button></div></div>
@@ -197,7 +198,7 @@ function svBuildDB(){const S=JSON.parse(JSON.stringify(settings()));S.term=termL
   const pmap={};
   teachers.forEach(t=>{const d=SV.rows[t.code];(d.subj||[]).forEach(s=>{if(!s.code)return;parseCls(s.cls).forEach(c=>{const cls=resolveCls(c),k=s.code+'|'+cls;
       if(pmap[k]&&pmap[k].tids.some(u=>findCo(s.co).includes(u)||findCo(SV.rows[TU(u)?.code]?.subj?.find(x=>x.code===s.code)?.co).includes(t.uid))){if(!pmap[k].tids.includes(t.uid))pmap[k].tids.push(t.uid);return;}
-      const P={id:uid('P'),code:s.code,cls,room:DB.classes.find(x=>x.id===cls)?.room||'',tids:[t.uid],n:+s.per||0,dbl:!!s.dbl};
+      const P={id:uid('P'),code:s.code,cls,room:lessonRoom(s.code,cls,s.room),tids:[t.uid],n:+s.per||0,dbl:!!s.dbl};
       findCo(s.co).forEach(u=>{if(!P.tids.includes(u))P.tids.push(u);});if(P.n>0){pmap[k]=P;pending.push(P);}});});});
   const keep=/ชุมนุม|ลูกเสือ|ประชุม|PLC|บำเพ็ญ|สาธารณ/;
   DB.lessons.filter(L=>L.type==='act'&&keep.test(L.act)).forEach(L=>{const tids=L.tids.filter(u=>teachers.some(t=>t.uid===u));if(tids.length)lessons.push({...L,id:uid(),tids});});
@@ -252,6 +253,7 @@ document.addEventListener('click',async e=>{if(V.view!=='survey')return;const b=
 document.addEventListener('change',async e=>{if(V.view!=='survey')return;const t=e.target;
   if(t.dataset.svf&&SV.edit){const path=t.dataset.svf.split('.');let o=SV.edit;for(let i=0;i<path.length-1;i++)o=o[path[i]];const k=path[path.length-1];
     o[k]=t.type==='checkbox'?t.checked:t.type==='number'?(+t.value||0):t.value;
+    if(k==='room')o[k]=roomName(o[k]);
     if(k==='code'&&path[0]==='subj'&&!o.name&&typeof SUBJECT_NAMES!=='undefined'&&SUBJECT_NAMES[o.code])o.name=SUBJECT_NAMES[o.code];
     return render();}
   if(t.dataset.svm){const m=JSON.parse(JSON.stringify(SV.rows._meta||{}));m[t.dataset.svm]=t.value;

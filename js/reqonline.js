@@ -8,7 +8,7 @@ async function rqoLoad(){if(RQO.loading||typeof SB==='undefined'||!SB)return;RQO
   if(error||!data||!data.length){RQO.rows=[];return;}RQO.rows=data.filter(r=>r.teacher_code[0]!=='_');RQO.at=data.reduce((a,r)=>r.updated_at>a?r.updated_at:a,'');RQO.cache=null;render();}
 function rqoReq(){if(RQO.cache)return RQO.cache;const t={};
   RQO.rows.forEach(r=>{(r.data.subj||[]).forEach(x=>{if(!x.code)return;const co=String(x.co||'').split(/[,\s]+/).filter(Boolean);
-    parseCls(x.cls).forEach(c=>(t[r.teacher_code]??=[]).push({code:x.code,name:x.name||'',cls:c,per:+x.per||0,co}));});});
+    parseCls(x.cls).forEach(c=>(t[r.teacher_code]??=[]).push({code:x.code,name:x.name||'',cls:c,per:+x.per||0,co,room:x.room||''}));});});
   return RQO.cache={src:`แบบสำรวจออนไลน์ ${termShort(svTermId())}`,at:RQO.at,online:true,t,un:[]};}
 {const _r=reqData;reqData=function(){if(RQO.rows&&RQO.rows.length)return rqoReq();return _r();};}
 AFTER.push(()=>{if(RQO.rows===null&&!RQO.loading&&typeof CL!=='undefined'&&CL.on)rqoLoad();});

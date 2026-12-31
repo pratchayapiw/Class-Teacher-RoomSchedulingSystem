@@ -167,7 +167,7 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(a==='lock'||a==='unlock'){const on=a==='lock';return mutate(()=>{let n=0;DB.lessons.forEach(L=>{if(L.type==='subj'&&L.tids.some(u=>AU.sel.has(u))&&!!L.lock!==on){L.lock=on||undefined;if(!on)delete L.lock;n++;}});return n?`${on?'ล็อก':'ปลดล็อก'} ${n} คาบ`:false;});}
   if(a==='padd'){const code=$('#pCode').value.trim(),cls=$('#pCls').value.trim(),n=parseInt($('#pN').value,10),tids=tSorted().map(t=>t.uid).filter(u=>AU.pt.has(u));
     if(!code||!cls||!n||!tids.length){toast('ใส่รหัสวิชา ชั้น จำนวนคาบ และเลือกครูให้ครบ');return;}
-    const room=$('#pRoom').value.trim()||DB.classes.find(c=>c.id===cls)?.room||'',dbl=$('#pDbl').checked;AU.pt.clear();
+    const room=lessonRoom(code,cls,$('#pRoom').value),dbl=$('#pDbl').checked;AU.pt.clear();
     return mutate(()=>{pend().push({id:uid('P'),code,cls,room,tids,n,dbl});ensureCatalog({type:'subj',code,cls,room});tids.forEach(u=>AU.sel.add(u));return`เพิ่ม ${code} ม.${cls} ${n} คาบ`;});}
   if(a==='pbulk'){const lines=$('#pBulk').value.split(/\r?\n/).filter(s=>s.trim());const ok=[],bad=[];lines.forEach((l,i)=>{const x=parsePendingLine(l);x?ok.push(x):bad.push(i+1);});
     if(!ok.length){toast(bad.length?`รูปแบบไม่ถูกต้อง บรรทัด ${bad.join(', ')}`:'วางข้อมูลก่อน');return;}

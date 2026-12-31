@@ -57,7 +57,7 @@ function ensureCatalog(o){
   if(o.cls&&!DB.classes.some(c=>c.id===o.cls))DB.classes.push({id:o.cls,room:o.room||''});
 }
 /* in the linked editor (จัดตาราง) each grid is a pane with its own view */
-let PANE=null;const VW=()=>PANE||V.view;
+let PANE=null;const VW=()=>V.view==='plan'&&PANE||V.view;
 ['click','dragstart','dragover','drop','keydown'].forEach(ev=>document.getElementById('view').addEventListener(ev,e=>{const pn=e.target.closest&&e.target.closest('[data-pane]');PANE=pn?pn.dataset.pane:null;},true));
 function viewFilter(rowTid){
   if(VW()==='teacher')return L=>L.tids.includes(V.t);
@@ -90,7 +90,7 @@ function chipHTML(L,mode,rowTid){
   if(mode==='mini')return`<div ${attrs}><b>${esc(L.cls)}</b></div>`;
   if(mode==='teacher'){const others=L.tids.filter(x=>x!==V.t);
     return`<div ${attrs}><b>${esc(codeLabel(L.code))}</b><span>${esc(L.cls)}</span><i>${esc(L.room)}</i>${others.length?`<span class="with">ร่วม ${esc(names(others))}</span>`:''}</div>`;}
-  if(mode==='class')return`<div ${attrs}><b>${esc(codeLabel(L.code))}</b><span>${esc(names(L.tids))}</span><i>ห้อง ${esc(L.room)}</i></div>`;
+  if(mode==='class')return`<div ${attrs}><b>${esc(codeLabel(L.code))}</b><span>${esc(names(L.tids))}</span><i class="${isAway(L)?'away':''}">ห้อง ${esc(L.room)}</i></div>`;
   return`<div ${attrs}><b>${esc(codeLabel(L.code))}</b><span>ม.${esc(L.cls)}</span><i>${esc(names(L.tids))}</i></div>`;
 }
 function grid(filter,mode){
@@ -313,7 +313,7 @@ function openEditor(o){
 /* one-tap fill: subjects this teacher still has to place (survey) and the subjects/classes they already teach */
 function edQuickRender(v){const box=$('#edQuick');if(!box)return;if(ED.type!=='subj'||ED.id){box.innerHTML='';return;}
   const t=[...ED.tids].map(TU).filter(Boolean)[0],items=[],seen=new Set();
-  const add=(code,cls,room,tag,tids)=>{const k=code+'|'+cls;if(!code||seen.has(k))return;seen.add(k);items.push({code,cls,room:room||(DB.classes.find(c=>c.id===cls)||{}).room||'',tag,tids});};
+  const add=(code,cls,room,tag,tids)=>{const k=code+'|'+cls;if(!code||seen.has(k))return;seen.add(k);items.push({code,cls,room:lessonRoom(code,cls,room),tag,tids});};
   if(t){if(typeof reqItems==='function')reqItems('teacher',t.uid).filter(x=>x.n>0).forEach(x=>add(x.code,x.cls,x.room,`เหลือ ${x.n}`,x.tids));
     DB.lessons.filter(L=>L.type==='subj'&&L.tids.includes(t.uid)).forEach(L=>add(L.code,L.cls,L.room,'',L.tids));}
   else if(v.cls&&typeof reqItems==='function')reqItems('class',v.cls).filter(x=>x.n>0).forEach(x=>add(x.code,x.cls,x.room,`${tShort(TU(x.tids[0]))} · เหลือ ${x.n}`,x.tids));
@@ -322,7 +322,7 @@ function edQuickRender(v){const box=$('#edQuick');if(!box)return;if(ED.type!=='s
 document.addEventListener('click',e=>{const b=e.target.closest('#edQuick [data-eq]');if(!b)return;const x=$('#edQuick')._items[+b.dataset.eq];if(!x)return;
   $('#edCode').value=x.code;$('#edCls').value=x.cls;$('#edRoom').value=x.room;(x.tids||[]).forEach(u=>ED.tids.add(u));edRefresh();});
 function setType(t){ED.type=t;$('#edTSubj').setAttribute('aria-pressed',t==='subj');$('#edTAct').setAttribute('aria-pressed',t==='act');$('#edSubjF').hidden=t!=='subj';$('#edActF').hidden=t!=='act';edRefresh();}
-function edVals(){return{code:$('#edCode').value.trim(),cls:$('#edCls').value.trim(),room:$('#edRoom').value.trim(),act:$('#edAct').value.trim()};}
+function edVals(){return{code:$('#edCode').value.trim(),cls:$('#edCls').value.trim(),room:roomName($('#edRoom').value),act:$('#edAct').value.trim()};}
 function slotIssues(d,p,v){const out=[];
   IDX[d][p].forEach(L=>{if(L.id===ED.id)return;
     const tb=L.tids.filter(u=>ED.tids.has(u));if(tb.length)out.push(`${tb.map(u=>tShort(TU(u))).join(', ')} มี "${lLabel(L)}" อยู่แล้ว`);
@@ -349,7 +349,7 @@ function edRefresh(){if(!ED)return;const v=edVals();
   $('#edSlots').innerHTML=sg+'</tbody></table>';
   {const one=ED.slots.size===1?[...ED.slots][0].split('|').map(Number):null;
    $('#edSlotLbl').textContent=one?`วัน${DAYS[one[0]]} คาบ ${one[1]+1} · ${ED.id?'แตะเพื่อย้ายไปช่องอื่น':'แตะเพื่อเลือกหลายช่อง'}`:ED.id?'วันและคาบ (เลือก 1 ช่อง)':`วันและคาบ · เลือกแล้ว ${ED.slots.size} ช่อง`;}
-  edQuickRender(v);
+  edQuickRender(v);edRoomHint(v);
   const w=[];[...ED.slots].forEach(k=>{const [d,p]=k.split('|').map(Number);slotIssues(d,p,v).forEach(s=>w.push(`วัน${DAYS[d]} คาบ ${p+1}: ${s}`));});
   $('#edWarn').innerHTML=w.length?`<div class="warn bad">${w.slice(0,6).map(s=>'<span>⚠ '+esc(s)+'</span>').join('')}${w.length>6?`<span>และอีก ${w.length-6} รายการ</span>`:''}<span style="opacity:.8">บันทึกได้ แต่ระบบจะแสดงเป็นคาบชน</span></div>`:(ED.slots.size?'<div class="warn good">ไม่ชนกับคาบอื่น</div>':'');
   $('#edSave').textContent=ED.id?'บันทึก':ED.slots.size>1?`เพิ่ม ${ED.slots.size} คาบ`:'เพิ่มคาบ';
@@ -363,7 +363,7 @@ $('#edSlots').addEventListener('click',e=>{const b=e.target.closest('[data-es]')
 let lastCls='';
 $('#edCls').addEventListener('focus',()=>{lastCls=$('#edCls').value.trim();});
 $('#edCls').addEventListener('input',()=>{const v=$('#edCls').value.trim(),c=DB.classes.find(x=>x.id===v),prev=DB.classes.find(x=>x.id===lastCls);
-  if(c&&c.room&&(!$('#edRoom').value.trim()||(prev&&$('#edRoom').value.trim()===prev.room)))$('#edRoom').value=c.room;lastCls=v;edRefresh();});
+  if(c&&c.room&&(!$('#edRoom').value.trim()||(prev&&$('#edRoom').value.trim()===prev.room)||ED.autoRoom===$('#edRoom').value))$('#edRoom').value=lessonRoom($('#edCode').value.trim(),c.id);lastCls=v;edRefresh();});
 $('#edTSubj').onclick=()=>setType('subj');$('#edTAct').onclick=()=>setType('act');
 $('#edX').onclick=$('#edCancel').onclick=()=>$('#dlgEd').close();
 $('#edForm').addEventListener('submit',e=>{e.preventDefault();const v=edVals(),err=[];

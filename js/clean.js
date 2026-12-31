@@ -55,7 +55,7 @@ AFTER.push(()=>{document.body.classList.toggle('ro',!canEdit());
 document.body.insertAdjacentHTML('beforeend','<dialog id="dlgLz"><div class="dlg lzd"><div class="dlg-head"><h3 id="lzT"></h3><button type="button" class="x" data-lzx aria-label="ปิด">×</button></div><dl id="lzB"></dl></div></dialog>');
 function lzOpen(L){const act=L.type==='act',ts=L.tids.map(u=>TU(u)).filter(Boolean),more=ts.length>6;
   $('#lzT').textContent=act?L.act:`${L.code} ${subjTitle(L.code)||''}`;
-  $('#lzB').innerHTML=[['เวลา',`วัน${DAYS[L.d]} คาบ ${L.p+1} (${TIMES[L.p]})`],['ชั้น',L.cls?'ม.'+L.cls:''],['ห้อง',L.room],['ครู',ts.slice(0,6).map(t=>t.name).join(', ')+(more?` และอีก ${ts.length-6} คน`:'')]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('#lzB').innerHTML=[['เวลา',`วัน${DAYS[L.d]} คาบ ${L.p+1} (${TIMES[L.p]})`],['ชั้น',L.cls?'ม.'+L.cls:''],['ห้องเรียน',L.room+(isAway(L)?' (ย้ายจากห้องประจำ '+homeRoom(L.cls)+')':'')],['ครู',ts.slice(0,6).map(t=>t.name).join(', ')+(more?` และอีก ${ts.length-6} คน`:'')]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   $('#dlgLz').showModal();}
 $('#dlgLz').addEventListener('click',e=>{if(e.target.id==='dlgLz'||e.target.closest('[data-lzx]'))$('#dlgLz').close();});
 const roTap=e=>{if(canEdit()||![...TVIEWS,'plan'].includes(V.view))return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;

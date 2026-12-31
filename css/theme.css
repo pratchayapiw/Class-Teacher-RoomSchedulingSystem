@@ -452,3 +452,6 @@ body:is([data-view="teacher"],[data-view="class"],[data-view="room"]) .gsearch{d
   body.ro #conflictBadge{display:none}
   :is(.planpane,.vpane) .lz b{font-size:10px;letter-spacing:-.65px}
 }
+.lz i.away{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.proom{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+.proom label{display:flex;gap:8px;align-items:center}.proom input{width:130px;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
