@@ -3,9 +3,10 @@
    level heads: settings.lvHead={1:'0326',…} (teacher codes); a level head is always a member of 'lvh' */
 const GRP_DEF=[
   {id:'acad',label:'ประชุมวิชาการ',who:'รองผู้อำนวยการฝ่ายวิชาการ เลขานุการฝ่ายบริหารวิชาการ นายทะเบียน หัวหน้างานวัดผล หัวหน้ากลุ่มสาระทั้ง 8 กลุ่มสาระ งานแนะแนว และงานเทคโนโลยี',
-   duties:['รองผู้อำนวยการฝ่ายวิชาการ','เลขานุการฝ่ายบริหารวิชาการ','นายทะเบียน','หัวหน้างานวัดผล','หัวหน้ากลุ่มสาระการเรียนรู้','หัวหน้างานแนะแนว','หัวหน้างานเทคโนโลยี']},
+   duties:['รองผู้อำนวยการฝ่ายวิชาการ','ผู้ช่วยผู้อำนวยการฝ่ายบริหารวิชาการ (หัวหน้าวิชาการ)','เลขานุการฝ่ายบริหารวิชาการ','นายทะเบียน','หัวหน้างานวัดและประเมินผลการศึกษา','หัวหน้ากลุ่มสาระการเรียนรู้','หัวหน้างานแนะแนว','หัวหน้างานเทคโนโลยี']},
   {id:'lvh',label:'ประชุมหัวหน้าระดับ',who:'หัวหน้าระดับชั้น ม.1–ม.6 และผู้ช่วยผู้อำนวยการฝ่ายกิจการนักเรียน (ตามคำสั่ง 2/2569)',duties:['ผู้ช่วยผู้อำนวยการฝ่ายกิจการนักเรียน','ผู้ช่วยหัวหน้าระดับ']}];
 /* from the teaching order 2/2569 (กิจกรรมประชุมหัวหน้าระดับ) + the head of ม.1 named by the user (ครูคณัฐนันท์) */
+const ACAD_DUTY={'0401':['ผู้ช่วยผู้อำนวยการฝ่ายบริหารวิชาการ (หัวหน้าวิชาการ)','ผู้ช่วยผู้อำนวยการ'],'0506':['เลขานุการฝ่ายบริหารวิชาการ'],'0301':['นายทะเบียน',null],'0403':['หัวหน้างานวัดและประเมินผลการศึกษา'],'0303':['หัวหน้ากลุ่มสาระการเรียนรู้','หัวหน้ากลุ่มสาระการเรียนรู้'],'0905':['หัวหน้ากลุ่มสาระการเรียนรู้','หัวหน้ากลุ่มสาระการเรียนรู้']};
 const LVHEAD_DEFAULT={1:'0703',2:'0507',3:'0402',4:'0309',5:'0909',6:'0913'},LVH_EXTRA={'0323':'ผู้ช่วยผู้อำนวยการฝ่ายกิจการนักเรียน'};
 const inGrp=(t,g)=>!!t&&(t.grps||[]).includes(g);
 function grpSet(t,g,on){const s=new Set(t.grps||[]);on?s.add(g):s.delete(g);t.grps=[...s];if(!t.grps.length)delete t.grps;}
@@ -15,6 +16,9 @@ function grpSeed(s){const n=(DB.teachers||[]).length;if(!n)return;
     old.forEach(c=>{const t=c&&DB.teachers.find(x=>x.code===c);if(t&&!lvHeadOf(t).length&&!LVH_EXTRA[c])grpSet(t,'lvh',false);});
 }
   /* extra members are added once per data set (they can be removed later and stay removed) */
+  /* หน้าที่ในประชุมวิชาการ + ตำแหน่ง ตามที่ผู้ใช้แจ้ง (31 ธ.ค. 2569) · ทำครั้งเดียวต่อชุดข้อมูล */
+  if((s.acadDutyV||0)<1){Object.entries(ACAD_DUTY).forEach(([c,[duty,pos]])=>{const t=DB.teachers.find(x=>x.code===c);if(!t)return;grpSet(t,'acad',true);t.duty=duty;if(pos)t.pos=pos;else if(pos===null)delete t.pos;});
+    DB.teachers.forEach(t=>{if(t.duty==='หัวหน้างานวัดผล')t.duty='หัวหน้างานวัดและประเมินผลการศึกษา';});s.acadDutyV=1;}
   s.lvhX??=[];Object.entries(LVH_EXTRA).forEach(([c,d])=>{const t=DB.teachers.find(x=>x.code===c);if(t&&!s.lvhX.includes(c)){grpSet(t,'lvh',true);t.dutyL??=d;s.lvhX.push(c);}});
   Object.values(s.lvHead).forEach(c=>{const t=c&&DB.teachers.find(x=>x.code===c);if(t&&!inGrp(t,'lvh'))grpSet(t,'lvh',true);});
   if((s.grpSeeded||0)>=n)return;   /* re-seed (adding only) when a larger teacher list arrives, e.g. the whole school after a department file */
