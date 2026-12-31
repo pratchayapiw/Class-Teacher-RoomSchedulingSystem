@@ -5,8 +5,8 @@ document.body.insertAdjacentHTML('beforeend',`<div id="printArea" aria-hidden="t
   <div class="field"><span class="lbl">ตารางที่ต้องการ</span><div class="opts" id="expScope"></div></div>
   <div class="tpick" id="expPick"></div>
   <div class="field"><span class="lbl">รูปแบบการพิมพ์</span><div class="opts" id="expFmt"><button type="button" class="opt" data-exf="off">แบบประกาศ · A4 แนวตั้ง 2 ตาราง/หน้า</button><button type="button" class="opt" data-exf="full">แบบละเอียด · A4 แนวนอน พร้อมสรุป</button></div></div>
-  <div class="row" id="expColRow"><label class="check"><input type="checkbox" id="expCol" checked> พิมพ์สีแยกกลุ่มสาระ</label></div>
-  <div class="row" id="expFullRow"><label class="check"><input type="checkbox" id="expSum" checked> สรุปท้ายตาราง</label><label class="check"><input type="checkbox" id="expSig" checked> <span id="expSigL">ช่องลงนาม</span></label></div>
+  <div class="row" id="expColRow"><label class="check"><input type="checkbox" id="expCol"> พิมพ์สีแยกกลุ่มสาระ</label></div>
+  <div class="row" id="expFullRow"><label class="check"><input type="checkbox" id="expSum"> สรุปท้ายตาราง</label><label class="check"><input type="checkbox" id="expSig" checked> <span id="expSigL">ช่องลงนาม</span></label></div>
   <div class="note" id="expNote"></div>
   <div class="dlg-actions"><button type="button" class="btn" data-exp="json">สำรองข้อมูล (.json)</button><span class="spacer"></span><button type="button" class="btn" data-exp="xlsx">ดาวน์โหลด Excel</button><button type="button" class="btn primary" data-exp="print">พิมพ์ / PDF</button></div>
 </div></dialog>`);
@@ -69,7 +69,7 @@ function summaryPages(){const keep=V.sumtab,out=[];
 function doPrint(pages,cls){if(IS_ARTIFACT){toast('การพิมพ์ใช้ได้ในเวอร์ชันเว็บไซต์ (GitHub Pages)');return;}
   $('#printArea').innerHTML=pages.map(p=>`<section class="${cls==='off'?'offpage':'pp'}">${p}</section>`).join('');
   const ims=[...$('#printArea').querySelectorAll('img')];
-  Promise.all(ims.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r;}))).then(()=>setTimeout(()=>window.print(),60));}
+  Promise.all([document.fonts?Promise.all([document.fonts.load('16px THSarabunDoc'),document.fonts.load('bold 16px THSarabunDoc')]).catch(()=>1):1,...ims.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r;}))]).then(()=>setTimeout(()=>{if(cls==='off')OFF.fit($('#printArea'));window.print();},60));}
 window.addEventListener('afterprint',()=>{$('#printArea').innerHTML='';});
 
 /* --- excel --- */
@@ -118,7 +118,7 @@ function renderExp(){const c=curItem(),opts=[];
   const off=gridScope&&EX.fmt==='off';$('#expColRow').hidden=!off;$('#expSigL').textContent=off?'แทรกลายเซ็นสแกน (รองฯ วิชาการ และผู้อำนวยการ)':'ช่องลงนาม';
   $('#dlgExp [data-exp="xlsx"]').disabled=generic;
   const n=EX.scope==='summary'||(EX.scope==='cur'&&!c)?0:itemsFor(EX.scope).length;
-  $('#expNote').textContent=(IS_ARTIFACT?'หน้านี้เป็นตัวอย่าง การพิมพ์และดาวน์โหลดใช้ได้เมื่อเปิดจากเว็บไซต์ของโรงเรียน (GitHub Pages) · ':'')+(off?`กระดาษ A4 แนวตั้ง หน้าละ 2 ตาราง (ครูกลุ่มสาระเดียวกัน) พร้อมสรุปรหัส ชื่อวิชา และจำนวนคาบท้ายตาราง`:`กระดาษ A4 แนวนอน หน้าละ 1 ตาราง${n>1?` · ${n} หน้า`:''}`)+` · บันทึกเป็น PDF ได้โดยเลือกเครื่องพิมพ์ "บันทึกเป็น PDF"`+(generic?' · หน้านี้พิมพ์ได้อย่างเดียว':'');}
+  $('#expNote').textContent=(IS_ARTIFACT?'หน้านี้เป็นตัวอย่าง การพิมพ์และดาวน์โหลดใช้ได้เมื่อเปิดจากเว็บไซต์ของโรงเรียน (GitHub Pages) · ':'')+(off?`กระดาษ A4 แนวตั้ง หน้าละ 2 ตาราง (ครูกลุ่มสาระเดียวกัน) รูปแบบเดียวกับฉบับลงนามของโรงเรียน`:`กระดาษ A4 แนวนอน หน้าละ 1 ตาราง${n>1?` · ${n} หน้า`:''}`)+` · บันทึกเป็น PDF ได้โดยเลือกเครื่องพิมพ์ "บันทึกเป็น PDF"`+(generic?' · หน้านี้พิมพ์ได้อย่างเดียว':'');}
 $('#btnExp').onclick=()=>{EX.scope='cur';EX.pick.clear();renderExp();$('#dlgExp').showModal();};
 $('#dlgExp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.exs){EX.scope=D.exs;EX.pick.clear();if(D.exs==='pickT'&&V.view==='teacher')EX.pick.add(V.t);if(D.exs==='pickC'&&V.view==='class')EX.pick.add(V.c);return renderExp();}

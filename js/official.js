@@ -78,11 +78,11 @@ const OFF=(()=>{
     const tot=[`${it.ctx==='class'?'คาบเรียน':it.ctx==='room'?'คาบที่ใช้ห้อง':'คาบสอน'} <b>${teach}</b>`];
     if(it.ctx!=='room'){if(act)tot.push(`กิจกรรม <b>${act}</b>`);if(is)tot.push(`ค้นคว้าอิสระ <b>${is}</b>`);if(it.ctx==='teacher')tot.push(`รวม <b>${teach+act+is}</b> คาบ/สัปดาห์`);}
     return`<div class="ofsw">${tabs}</div><div class="oftot">${tot.join(' · ')}</div>`;}
-  function sigHTML(M,opt){const im=(f,alt)=>opt.sig&&M.sig?`<img src="${f}" alt="${alt}">`:'';
-    return`<div class="ofs"><span>ลงชื่อ</span><i>${im('img/sig-deputy.png','ลายเซ็นรองผู้อำนวยการ')}</i><span>รองฯฝ่ายวิชาการ</span><span>ลงชื่อ</span><i>${im('img/sig-director.png','ลายเซ็นผู้อำนวยการ')}</i><span>ผู้อำนวยการ</span></div>`;}
+  function sigHTML(M,opt){const im=(f,alt)=>opt.sig&&M.sig?`<img src="${f}?v=2" class="${f.includes('deputy')?'sd':'sr'}" alt="${alt}">`:'';
+    return`<div class="ofs"><span>ลงชื่อ</span><i>${im('img/sig-deputy.png','ลายเซ็นรองผู้อำนวยการ')}</i><span>รองฯฝ่ายวิชาการ</span><span class="s2">ลงชื่อ</span><i>${im('img/sig-director.png','ลายเซ็นผู้อำนวยการ')}</i><span>ผู้อำนวยการ</span></div>`;}
   function block(M,it,opt){opt=opt||{};const f=filter(it,M),T=it.ctx==='teacher',NP=M.NP;
     const lunchP=it.ctx==='class'?(clsKey(it.key)[0]>=4?M.lunch.upper:M.lunch.lower):-1;
-    let h=`<div class="ofb${opt.col===false?' mono':''}"><div class="ofh"><img src="img/emblem.png" alt=""><div>${e(title(M,it))}</div></div>
+    let h=`<div class="ofb${opt.col?'':' mono'}${opt.sum?'':' nosum'}"><div class="ofh"><img src="img/emblem.png" alt=""><div>${e(title(M,it))}</div></div>
       <table class="oft"><thead><tr><th class="c0">ชั่วโมงที่</th><th>โฮมรูม</th>${M.TIMES.map((_,i)=>`<th>${i+1}</th>`).join('')}${T?'<th>9</th>':''}</tr>
       <tr class="tm"><th class="c0">เวลา</th><th>08.20-08.50</th>${M.TIMES.map(t=>`<th>${t.replace('–','-')}</th>`).join('')}${T?'<th>15.30-16.20</th>':''}</tr></thead><tbody>`;
     for(let d=0;d<5;d++){h+=`<tr><th class="c0">${DAYN[d]}</th><td class="hm">${it.ctx==='room'?'':'โฮมรูม'}</td>`;
@@ -90,7 +90,7 @@ const OFF=(()=>{
         const ru=Ls.length||p===lunchP?'':ruleAt(M,it,d,p);
         h+=Ls.length?`<td>${Ls.map(L=>`<div class="oc ${M.kind(L)}">${cell(M,it,L).map(x=>`<span>${e(x)}</span>`).join('')}</div>`).join('')}</td>`:ru?`<td><div class="oc k-act rule"><span>${e(ru)}</span></div></td>`:`<td class="${p===lunchP?'lunch':''}">${p===lunchP?'พัก':''}</td>`;}
       if(T)h+='<td class="hm">PLC</td>';h+='</tr>';}
-    h+=`</tbody></table>${opt.sum===false?'':sumHTML(M,it)}${opt.sigline===false?'':sigHTML(M,opt)}</div>`;
+    h+=`</tbody></table>${!opt.sum?'':sumHTML(M,it)}${opt.sigline===false?'':sigHTML(M,opt)}</div>`;
     return h;}
   /* pair items on A4 pages; teachers only share a page with the same department */
   function groupKey(M,it){if(it.ctx==='teacher'){const t=TU(M,it.key);return t&&t.dept||'';}if(it.ctx==='class')return String(clsKey(it.key)[0]);return'';}
@@ -99,5 +99,13 @@ const OFF=(()=>{
       if(b&&groupKey(M,a)===groupKey(M,b)){out.push(block(M,a,opt)+block(M,b,opt));i+=2;}
       else{out.push(block(M,a,opt));i++;}}
     return out;}
-  return{short,title,filter,summary,block,pages,sortCls,shareMap,inCls,ruleAt,DEFAULT_RULES,lvOf};
+  /* ย่อหัวเรื่อง ชื่อครู และตารางที่มีคาบซ้อนกัน ให้พอดีหน้ากระดาษ */
+  function fit(pa){pa.classList.add('fit');
+    pa.querySelectorAll('.offpage .ofh div').forEach(d=>{let z=parseFloat(getComputedStyle(d).fontSize);const room=()=>d.scrollWidth>d.parentElement.clientWidth-4||d.scrollWidth>d.clientWidth+1;while(room()&&z>12)d.style.fontSize=(z-=.4)+'px';});
+    pa.querySelectorAll('.offpage .ofb').forEach(b=>{let k=1;while(b.scrollHeight>b.clientHeight+1&&k>.5){k-=.04;b.style.setProperty('--k',k.toFixed(2));}
+      b.querySelectorAll('.oc span').forEach(x=>{const w=x.closest('td').clientWidth-3;let z=parseFloat(getComputedStyle(x).fontSize);const r=document.createRange();r.selectNodeContents(x);
+        if(getComputedStyle(x).whiteSpace!=='nowrap')return;const have=r.getBoundingClientRect().width;if(have>w){const q=w/have;if(q>.72)x.style.fontSize=(z*q)+'px';else{x.style.whiteSpace='normal';x.style.fontSize=(z*.8)+'px';}}});
+      while(b.scrollHeight>b.clientHeight+1&&k>.4){k-=.04;b.style.setProperty('--k',k.toFixed(2));}});
+    pa.classList.remove('fit');}
+  return{fit,short,title,filter,summary,block,pages,sortCls,shareMap,inCls,ruleAt,DEFAULT_RULES,lvOf};
 })();

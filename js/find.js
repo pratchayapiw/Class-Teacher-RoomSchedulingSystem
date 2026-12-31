@@ -13,7 +13,7 @@ function kind(L){if(L.type==='act')return/^ค้นคว้า/.test(L.act)?'k
 const DEPT_COL={'ภาษาไทย':'#c0603f','คณิตศาสตร์':'#4166a8','วิทยาศาสตร์':'#2f8a6b','คอมพิวเตอร์':'#7a6a2a','สังคมศึกษาฯ':'#5a8a45','สุขศึกษาและพลศึกษา':'#c27a1f','ศิลปะ':'#a2457f','การงานอาชีพ':'#8a6f3a','ภาษาต่างประเทศ':'#b04a5a','แนะแนว':'#6b7a4f'};
 const DEPT_ORDER=Object.keys(DEPT_COL);
 const store={get(k){try{return JSON.parse(localStorage.getItem('find-'+k));}catch(e){return null;}},set(k,v){try{localStorage.setItem('find-'+k,JSON.stringify(v));}catch(e){}}};
-const S={type:'teacher',q:'',g:'',sel:null,tab:'live',opt:Object.assign({sig:true,col:true},store.get('opt')||{})};
+const S={type:'teacher',q:'',g:'',sel:null,tab:'live',opt:Object.assign({sig:true,col:false},store.get('opt')||{})};
 let M=null,items={teacher:[],class:[],room:[]};
 const [yy,tt]=TERM.split('-');$('#heroTerm').textContent=`ภาคเรียนที่ ${tt}/${yy}`+(SET?` · ฉบับลงนาม ${SET.edition.replace(/^ฉบับ/,'')}`:'');
 
@@ -93,7 +93,7 @@ function renderView(){const v=$('#view');
   const sub=type==='teacher'?`<span class="tag">${esc(it.group)}</span>รหัส ${esc(k)}`:type==='room'&&it.label?`<span class="tag">${esc(it.label)}</span>`:it.sub?esc(it.sub):'';
   const grpBtn=type==='teacher'&&M?`<button class="btn" type="button" id="prg" title="พิมพ์ครูทุกคนในกลุ่มสาระ หน้าละ 2 คน">${ico.grp}ทั้งกลุ่มสาระ</button>`:'';
   let body;
-  if(S.tab==='live'){body=`<div class="vb">${OFF.block(M,offIt(type,k),S.opt)}</div>
+  if(S.tab==='live'){body=`<div class="vb">${OFF.block(M,offIt(type,k),{...S.opt,sum:true})}</div>
       <div class="opt"><label><input type="checkbox" id="oSig" ${S.opt.sig?'checked':''}> แทรกลายเซ็นสแกน</label><label><input type="checkbox" id="oCol" ${S.opt.col?'checked':''}> พิมพ์สีแยกกลุ่มสาระ</label><span>พิมพ์ A4 แนวตั้ง หน้าละ 2 ตาราง · ฟอนต์ TH SarabunIT๙</span></div>`;}
   else body=`<div class="vb"><a href="${esc(BASE+sc.img)}" target="_blank" rel="noopener"><img src="${esc(BASE+sc.img)}" alt="${esc(TYPE_LBL[type]+' '+(it?it.title:k))} ฉบับลงนาม"></a></div>
       <div class="note">ภาพสแกนจากเอกสารที่ลงนามแล้ว ${esc(SET.edition)} · <a href="${esc(BASE+SET.pdf[type])}#page=${sc.page}" target="_blank" rel="noopener">เปิด PDF หน้า ${sc.page}</a></div>`;
@@ -115,7 +115,7 @@ function open(type,k){if(!itemOf(type,k))return;if(S.type!==type)setType(type);S
 
 /* --- print --- */
 function whenReady(pa,msg){toast(msg);const ims=[...pa.querySelectorAll('img')];
-  Promise.all([document.fonts?document.fonts.ready:1,...ims.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r;}))]).then(()=>setTimeout(()=>window.print(),80));}
+  Promise.all([document.fonts?Promise.all([document.fonts.load('16px THSarabunDoc'),document.fonts.load('bold 16px THSarabunDoc')]).catch(()=>1):1,...ims.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r;}))]).then(()=>setTimeout(()=>{OFF.fit(pa);window.print();},80));}
 function printOff(its,msg){const pa=$('#printArea');
   pa.innerHTML=OFF.pages(M,its,S.opt).map(p=>`<section class="offpage">${p}</section>`).join('');
   whenReady(pa,msg||(its.length>1?`กำลังเตรียม ${its.length} ตาราง…`:'กำลังเตรียมพิมพ์…'));}

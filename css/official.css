@@ -29,42 +29,56 @@ table.ofsum{flex:1;border-collapse:collapse;font-size:15.9px}
 .ofsum td.ofx{color:#444}
 .oftot{font-size:16.6px;margin-top:3px;text-align:right;color:#333}
 .oftot b{font-size:17.9px}
-.ofs{display:grid;grid-template-columns:auto 150px auto auto 150px auto;justify-content:center;align-items:end;gap:6px;font-size:19.3px;margin-top:8px}
-.ofs i{border-bottom:1px dotted #000;height:20px;position:relative}
-.ofs i img{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);height:34px;width:auto;max-width:none}
-
-@media print{
-  @page offp{size:A4 portrait;margin:6mm 8mm}
+.ofs{display:flex;justify-content:center;align-items:flex-end;gap:2px;font-size:19.3px;margin-top:26px;white-space:nowrap}
+.ofs .s2{margin-left:6px}
+.ofs i{border-bottom:2px dotted #000;width:150px;height:20px;margin-bottom:5px;position:relative}
+.ofs i img{position:absolute;left:44%;transform:translateX(-50%);width:auto;max-width:none}
+.ofs i img.sd{height:26px;bottom:-1px}.ofs i img.sr{height:48px;bottom:-19px}
+.nosum .oc{padding:3px 1px}.nosum .oc span,.nosum .oc span:first-child{font-size:16.5px}
+  /* ตามเอกสารตัวอย่างของโรงเรียน: ตราซ้าย หัวเรื่องกลาง เส้นดำ ไม่มีสี ข้อความชิดบน หน้าละ 2 ตาราง มีเส้นคั่น */
+  @page offp{size:A4 portrait;margin:7mm 10mm}
   #printArea,#printArea .ofb{font-family:"THSarabunDoc","TH SarabunIT๙",serif!important}
-  .offpage .oc span:first-child,.offpage .ofh div,.offpage .oft thead th,.offpage .oft tbody th.c0{font-weight:700}
   .offpage{page:offp;break-after:page;page-break-after:always;display:block}
   .offpage:last-child{break-after:auto;page-break-after:auto}
-  .offpage .ofb{height:139mm;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .offpage .ofb+.ofb{margin-top:3mm;border-top:.5pt dashed #bbb;padding-top:3mm;height:136mm}
-  .offpage .ofh{margin:0 0 1mm 3mm;gap:3mm}
-  .offpage .ofh img{width:10mm}
-  .offpage .ofh div{font-size:12.5pt;line-height:1.05;padding-top:1mm}
+  .offpage .ofb{height:138mm;overflow:hidden;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .offpage .ofb+.ofb{margin-top:2mm;border-top:.6pt solid #000;padding-top:3mm;height:141mm}
+  .offpage .ofh{margin:0 0 1mm;gap:0;min-height:15mm;position:relative;justify-content:center;align-items:flex-end}
+  .offpage .ofh img{position:absolute;left:1mm;bottom:0;width:13mm}
+  .offpage .ofh div{font-size:14.5pt;line-height:1.15;padding:0 0 1.5mm 15mm;text-align:center}
   .offpage table.oft{flex:1}
-  .offpage .oft th,.offpage .oft td{border:.6pt solid #333;font-size:10.5pt;padding:0 .3mm;line-height:1.08}
-  .offpage .oft thead th{line-height:1.25;padding:.3mm}
-  .offpage .oft tr.tm th{font-size:8pt;color:#000;letter-spacing:-.1pt}
-  .offpage .oft .c0{width:15mm}
-  .offpage .oft tbody th.c0{font-size:12.5pt;white-space:nowrap}
-  .offpage .oft td.hm{font-size:9.5pt;color:#333}
-  .offpage .oft tbody td{height:auto}
-  .offpage .oc{border-radius:1mm;padding:.2mm 0;border-left-width:.7mm}
-  .offpage .oc span{font-size:10pt;white-space:nowrap;line-height:1.08}
-  .offpage .oc.k-act span,.offpage .oc.k-is span{white-space:normal}
-  .offpage .oc span:first-child{font-size:10.5pt}
-  .offpage .ofsw{gap:3mm;margin-top:1mm}
-  .offpage table.ofsum{font-size:9.5pt}
-  .offpage .ofsum th,.offpage .ofsum td{border:.5pt solid #555;padding:0 1.2mm;line-height:1.1}
-  .offpage .oftot{font-size:10pt;margin-top:.3mm;line-height:1}
-  .offpage .oftot b{font-size:10.5pt}
-  .offpage .ofs{grid-template-columns:auto 36mm auto auto 36mm auto;font-size:12pt;margin-top:2mm;gap:1.5mm;line-height:1}
-  .offpage .ofs i{height:3.5mm}
-  .offpage .ofs i img{height:9mm;bottom:-1.5mm}
-}
+  .offpage .oft th,.offpage .oft td{border:.8pt solid #000;font-size:12pt;padding:0;line-height:1.1;background:none}
+  .offpage .oft thead th{line-height:1.3;padding:.4mm 0;font-weight:700}
+  .offpage .oft tr.tm th{font-size:9pt;color:#000;letter-spacing:-.1pt;font-weight:400}
+  .offpage .oft tr.tm th.c0{font-size:12pt;font-weight:700}
+  .offpage .oft .c0{width:16mm}
+  .offpage .oft tbody th.c0{font-size:14pt;font-weight:700;white-space:nowrap}
+  .offpage .oft tbody td{height:auto;vertical-align:top;padding-top:.8mm}
+  .offpage .oft td.hm{font-size:12pt;color:#000}
+  .offpage .oft td.lunch{background:none;color:#000}
+  .offpage .oc{border-radius:0;padding:0;border-left:0}
+  .offpage .oc span,.offpage .oc span:first-child{font-size:11pt;line-height:1.08;white-space:nowrap;letter-spacing:-.1pt}
+  .offpage .nosum .oc span,.offpage .nosum .oc span:first-child{font-size:12.5pt;line-height:1.15}
+  .offpage .mono .oc span:first-child{font-weight:400}
+  .offpage .oc.k-act span:first-child,.offpage .oc.k-is span:first-child{white-space:normal;font-weight:400}
+  .offpage .oc+.oc{margin-top:.4mm}
+  .offpage .ofsw{gap:3mm;margin-top:1.2mm}
+  .offpage table.ofsum{font-size:10pt}
+  .offpage .ofsum th,.offpage .ofsum td{border:.5pt solid #000;padding:0 1.2mm;line-height:1.1;color:#000;background:none}
+  .offpage .oftot{font-size:10.5pt;margin-top:.3mm;line-height:1;color:#000}
+  .offpage .oftot b{font-size:11pt}
+  .offpage .ofs{font-size:14pt;margin:5mm 0 5mm;gap:.5mm;line-height:1}
+  .offpage .ofs i{width:38mm;height:4mm;border-bottom:1.1pt dotted #000;margin-bottom:1mm}
+  .offpage .ofs i img.sd{height:6.6mm;bottom:-.2mm}
+  .offpage .ofs i img.sr{height:12mm;bottom:-5mm}
+  .offpage .ofh div{white-space:nowrap}
+  .offpage .nosum .oc span,.offpage .nosum .oc span:first-child{font-size:calc(12.5pt*var(--k,1))}
+  .offpage .ofb:not(.nosum) .oc span,.offpage .ofb:not(.nosum) .oc span:first-child{font-size:calc(11pt*var(--k,1))}
+  .offpage .oft tbody th.c0{font-size:12.5pt}
+  .offpage .mono .oc.rule{border:0;background:none!important;color:#000!important}
+  .offpage .oft{width:calc(100% - 2px)}
+  .offpage .ofb{flex-shrink:0}
+/* วัดขนาดก่อนพิมพ์ */
+#printArea.fit{display:block!important;position:absolute!important;left:-9999px;top:0;width:190mm;visibility:hidden}
 /* subject-group colours (self-contained so find.html needs no other stylesheet) */
 .ofb .k-th{background:#fbe4da;color:#a3432a}.ofb .k-ma{background:#e1e9f7;color:#2e539a}.ofb .k-sc{background:#dcf0e8;color:#1f7457}.ofb .k-so{background:#e5efdc;color:#40702f}
 .ofb .k-pe{background:#fde9d1;color:#a35f0c}.ofb .k-ar{background:#f5e0f0;color:#8f3672}.ofb .k-ca{background:#efe9d6;color:#6b5b1f}.ofb .k-gu{background:#e8ecdd;color:#556333}
