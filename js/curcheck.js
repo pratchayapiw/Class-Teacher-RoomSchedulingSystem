@@ -5,7 +5,7 @@ const VENUE=/โดม|สนาม|สน\.|โรงยิม|อเนก/;
 /* หลักสูตรที่ใช้: แก้ได้ในตั้งค่าระบบ → หลักสูตร (เก็บใน settings.curriculum) ถ้ายังไม่แก้ใช้ค่าจากไฟล์ */
 function curData(){const S=typeof DB!=='undefined'&&DB.settings;return(S&&S.curriculum)||(typeof CURRICULUM!=='undefined'?CURRICULUM:null);}
 /* ระดับชั้นที่ยังใช้รหัสวิชาเดิม (ไม่ตรวจกับโครงสร้างใหม่) ต่อปีการศึกษา · ม.6 ปี 2570 ยังใช้รหัสของปี 2569 */
-const CUR_OLD={'2569':[6],'2570':[6]};
+const CUR_OLD={'2569':[5,6],'2570':[6]};
 const curYear=()=>(String(typeof TERM_SEL!=='undefined'?TERM_SEL:'').match(/(\d{4})-\d$/)||[])[1]||'';
 const curOldLv=()=>((settings().curOld||CUR_OLD)[curYear()]||[]);
 const curTerm=()=>{const m=String(typeof TERM_SEL!=='undefined'?TERM_SEL:'').match(/-(\d)$/);return m&&m[1]==='1'?'t1':'t2';};
