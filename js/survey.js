@@ -31,6 +31,8 @@ const svSubjTotal=s=>parseCls(s.cls).length*(+s.per||0);
 function svTotals(d){const subj=(d.subj||[]).reduce((a,s)=>a+svSubjTotal(s),0),act=(d.act||[]).reduce((a,x)=>a+(+x.n||0),0);return{subj,act,total:subj+act};}
 
 /* --- data --- */
+/* สิทธิ์แก้แบบสำรวจ: ผู้ดูแลระบบ/ฝ่ายวิชาการ ทุกกลุ่มสาระ · หัวหน้ากลุ่มสาระ เฉพาะกลุ่มสาระตัวเอง */
+function svCan(dept,code){if(canEdit())return true;return typeof CL!=='undefined'&&CL.role==='dept'&&!!CL.dept&&code!=='_meta'&&dept===CL.dept;}
 const svSB=()=>{try{return SB||null;}catch(e){return null;}};
 async function svLoad(force){if(SV.loading||(SV.loaded&&!force))return;SV.loading=true;
   const sb=svSB();
@@ -40,18 +42,18 @@ async function svLoad(force){if(SV.loading||(SV.loaded&&!force))return;SV.loadin
   SV.loaded=true;SV.loading=false;render();}
 async function svSave(code,d){
   const sb=svSB(),row={term:SVT,teacher_code:code,dept:d.dept||'',data:{name:d.name,dept:d.dept,subj:d.subj,act:d.act,req:d.req},status:d.status||'draft',updated_at:new Date().toISOString()};
-  if(sb&&SV_LINK&&!canEdit()){if(code==='_meta')return false;row.updated_by_email='ลิงก์หัวหน้ากลุ่มสาระ'+(SV_LINKDEPT?' '+SV_LINKDEPT:'');
+  if(sb&&SV_LINK&&!svCan(d.dept,code)){if(code==='_meta')return false;row.updated_by_email='ลิงก์หัวหน้ากลุ่มสาระ'+(SV_LINKDEPT?' '+SV_LINKDEPT:'');
     const {error}=await sb.rpc('sv_save',{p_key:SV_LINK,p_row:{...row,by:row.updated_by_email}});
     if(error){toast('บันทึกไม่สำเร็จ: '+error.message);return false;}}
-  else if(sb){if(!canEdit()){toast('เข้าสู่ระบบด้วยบัญชีผู้แก้ไข หรือเปิดจากลิงก์แบบสำรวจที่ได้รับ จึงจะบันทึกได้');return false;}
+  else if(sb){if(!svCan(d.dept,code)){toast(CL.role==='dept'?'บัญชีนี้แก้ไขได้เฉพาะครูกลุ่มสาระ'+CL.dept:'เข้าสู่ระบบด้วยบัญชีผู้แก้ไข หรือเปิดจากลิงก์แบบสำรวจที่ได้รับ จึงจะบันทึกได้');return false;}
     row.updated_by_email=CL.user?.email||null;const {error}=await sb.from('subject_survey').upsert(row);
     if(error){toast('บันทึกไม่สำเร็จ: '+error.message);return false;}}
   if(code==='_meta')SV.rows._meta=row.data.req||{};else SV.rows[code]={...row.data,status:row.status,updated_at:row.updated_at,by:row.updated_by_email};
   if(!sb)try{localStorage.setItem(SV_LS,JSON.stringify(SV.rows));}catch(e){}
   return true;}
 async function svDelete(code){const sb=svSB();
-  if(sb&&SV_LINK&&!canEdit()){const {error}=await sb.rpc('sv_del',{p_key:SV_LINK,p_term:SVT,p_code:code});if(error){toast(error.message);return;}}
-  else if(sb){if(!canEdit()){toast('เข้าสู่ระบบก่อน');return;}const {error}=await sb.from('subject_survey').delete().eq('term',SVT).eq('teacher_code',code);if(error){toast(error.message);return;}}
+  const dd=(SV.rows[code]||{}).dept;if(sb&&SV_LINK&&!svCan(dd,code)){const {error}=await sb.rpc('sv_del',{p_key:SV_LINK,p_term:SVT,p_code:code});if(error){toast(error.message);return;}}
+  else if(sb){if(!svCan(dd,code)){toast('ไม่มีสิทธิ์ลบแบบสำรวจของครูคนนี้');return;}const {error}=await sb.from('subject_survey').delete().eq('term',SVT).eq('teacher_code',code);if(error){toast(error.message);return;}}
   delete SV.rows[code];if(!sb)try{localStorage.setItem(SV_LS,JSON.stringify(SV.rows));}catch(e){}}
 function svTeachers(){const m={};
   DB.teachers.forEach(t=>m[t.code]={code:t.code,name:t.name,dept:tDept(t)});
@@ -77,7 +79,7 @@ function surveyHTML(){if(!SV.loaded){svLoad();return'<div class="sheet"><p class
   if(tab==='build')return head+svBuildHTML();
   return head+(SV.open?svEditHTML():'')+svListHTML();}
 function svListHTML(){const ts=svTeachers().filter(t=>!V.svdept||t.dept===V.svdept);
-  return`<div class="sheet"><div class="sheet-head"><div><h2>รายชื่อครู${V.svdept?' · '+esc(V.svdept):''}</h2><div class="meta">แตะ "กรอก" เพื่อเปิดแบบสำรวจของครูแต่ละคน</div></div><button class="btn sm" data-sv="addnew">+ เพิ่มครูใหม่ / อัตราว่าง</button></div>
+  return(typeof CL!=='undefined'&&CL.role==='dept'?`<div class="warn ok"><span>บัญชีหัวหน้ากลุ่มสาระ${esc(CL.dept||' (ยังไม่ระบุกลุ่มสาระ แจ้งผู้ดูแลระบบ)')}</span><span>กรอกและแก้ไขได้เฉพาะครูในกลุ่มสาระนี้ · กลุ่มสาระอื่นดูได้อย่างเดียว</span></div>`:'')+`<div class="sheet"><div class="sheet-head"><div><h2>รายชื่อครู${V.svdept?' · '+esc(V.svdept):''}</h2><div class="meta">แตะ "กรอก" เพื่อเปิดแบบสำรวจของครูแต่ละคน</div></div><button class="btn sm" data-sv="addnew">+ เพิ่มครูใหม่ / อัตราว่าง</button></div>
     ${SV.addNew?`<div class="addrow"><div class="field"><label for="svNewName">ชื่อ-สกุล หรือ "อัตราว่าง (วิชาเอก…)"</label><input id="svNewName" style="width:280px"></div><div class="field"><label for="svNewDept">กลุ่มสาระ</label><select class="sel" id="svNewDept">${(svDepts().length?svDepts():DEPT_ORDER).map(d=>`<option ${d===V.svdept?'selected':''}>${esc(d)}</option>`).join('')}</select></div><button class="btn primary" data-sv="addgo">เพิ่ม</button></div>`:''}
     <div class="tt-wrap" style="border:0"><table class="dt"><thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>กลุ่มสาระ</th><th class="num">คาบสอน</th><th class="num">กิจกรรม</th><th class="num">รวม</th><th>สถานะ</th><th></th></tr></thead><tbody>
     ${ts.map(t=>{const d=SV.rows[t.code],T=d?svTotals(d):null,st=d?SV_STAT[d.status||'draft']:null;

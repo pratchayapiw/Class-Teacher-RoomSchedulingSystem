@@ -25,10 +25,12 @@ async function cloudInit(){
     if(CL.dirty)setSt('conflict','มีผู้อื่นบันทึกข้อมูลใหม่กว่า');else pull(true);}).subscribe();
   window.addEventListener('online',()=>{if(CL.dirty)save();});
 }
-async function setUser(u,quiet){CL.user=u;CL.editor=false;
-  if(u){try{const {data}=await SB.from('editors').select('email').eq('email',u.email).maybeSingle();CL.editor=!!data;}catch(e){}}
+async function setUser(u,quiet){CL.user=u;CL.editor=false;CL.role='';CL.dept='';CL.name='';
+  if(u){try{const {data}=await SB.from('editors').select('email,role,dept,name').eq('email',String(u.email).toLowerCase()).maybeSingle();
+    if(data){CL.role=data.role||'viewer';CL.dept=data.dept||'';CL.name=data.name||'';CL.editor=['admin','academic'].includes(CL.role);
+      if(CL.role==='dept'&&CL.dept&&typeof V!=='undefined'&&!V.svdept)V.svdept=CL.dept;}}catch(e){}}
   if(!quiet){setSt(stIdle());render();if(CL.editor&&CL.ver===0&&!CL.saving){CL.dirty=true;save();}}}
-const stIdle=()=>!CL.user?'ro':!CL.editor?'noperm':CL.dirty?'pending':'saved';
+const stIdle=()=>!CL.user?'ro':!CL.editor?(CL.role?'ro':'noperm'):CL.dirty?'pending':'saved';
 async function pull(remote){const {data,error}=await SB.from('timetables').select('data,version,updated_at,updated_by_email').eq('id',TERM).maybeSingle();
   if(error){setSt('error',error.message);return;}
   if(!data){CL.ver=0;if(TERM===TERM_DEF)await loadSchoolInitial();setSt(stIdle());if(CL.editor){CL.dirty=true;save();}return;}
@@ -56,7 +58,7 @@ async function openAcc(){const box=$('#accBody'),close='<button type="button" cl
     <div class="field"><label for="lgPass">รหัสผ่าน</label><input id="lgPass" type="password" autocomplete="current-password" required></div><div id="lgMsg"></div>
     <div class="dlg-actions"><button class="btn ghost" type="button" data-acc="forgot">ลืมรหัสผ่าน?</button><button class="btn ghost" type="button" data-acc="signup">สร้างบัญชีครั้งแรก</button><span class="spacer"></span><button class="btn primary" type="submit">เข้าสู่ระบบ</button></div><div class="note">ทุกคนเปิดดูตารางได้ ส่วนการแก้ไขต้องใช้บัญชีที่ผู้ดูแลระบบเพิ่มให้</div></form>`;
     box.innerHTML=`<div class="dlg-head"><div><h3>เข้าสู่ระบบเพื่อแก้ไข</h3></div>${close}</div>`+h;}
-  else{box.innerHTML=`<div class="dlg-head"><div><h3>บัญชีของฉัน</h3><div class="sub">${esc(CL.user.email)} · ${CL.editor?'แก้ไขได้':'ดูอย่างเดียว (ยังไม่อยู่ในรายชื่อผู้แก้ไข)'}</div></div>${close}</div>${h}
+  else{box.innerHTML=`<div class="dlg-head"><div><h3>บัญชีของฉัน</h3><div class="sub">${esc(CL.user.email)} · ${CL.role?esc(roleLabel(CL.role)+(CL.role==='dept'&&CL.dept?' '+CL.dept:'')):'ดูอย่างเดียว (ผู้ดูแลระบบยังไม่ได้เพิ่มอีเมลนี้)'}</div></div>${close}</div>${h}
     <div class="note">${CL.meta&&CL.meta.updated_at?`บันทึกล่าสุด ${new Date(CL.meta.updated_at).toLocaleString('th-TH')} ${CL.meta.updated_by_email?'โดย '+esc(CL.meta.updated_by_email):''} · `:''}เวอร์ชัน ${CL.ver}</div>
     <div class="step"><h3>ประวัติการแก้ไข</h3><div id="histList" class="conf-list"><span class="note">กำลังโหลด…</span></div></div>
     <form class="step" id="pwForm"><h3>${CL.recover?'ตั้งรหัสผ่านใหม่':'เปลี่ยนรหัสผ่าน'}</h3>${CL.recover?'<div class="warn"><span>ยืนยันอีเมลแล้ว ตั้งรหัสผ่านใหม่ได้เลย</span></div>':''}
