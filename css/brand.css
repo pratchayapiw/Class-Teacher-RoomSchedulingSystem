@@ -7,10 +7,10 @@
   --accent-2:#b8388f;    /* ชมพูม่วง: ตัวเน้นรอง */
   --violet:#4a4aa6;      /* ม่วงคราม: ตารางห้อง */
   --accent-ink:#ffffff; --accent-soft:#f1e8f9; --gold:#b8388f;
-  --bg:#faf8fc; --surface:#ffffff; --surface-2:#f5f0fa; --soft:#f5f0fa; --ink:#231832; --muted:#675c75; --line:#e2d8ec;
+  --bg:#ffffff; --surface:#ffffff; --surface-2:#f5f0fa; --soft:#f5f0fa; --ink:#231832; --muted:#675c75; --line:#e2d8ec;
   --side:var(--plum); --side-ink:#ffffff; --side-muted:#ddcdee; --side-hover:rgba(255,255,255,.1); --side-line:rgba(255,255,255,.18); --side-pink:#f2b6e0;
   --t:var(--accent); --t-soft:var(--accent-soft); --c:var(--accent-2); --c-soft:#fae6f4; --r:var(--violet); --r-soft:#e8e8f7;
-  --shadow:0 1px 2px rgba(61,26,99,.06);
+  --shadow:0 1px 3px rgba(61,26,99,.08);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --plum:#2a1145; --side:#2a1145; --side-ink:#fff; --side-muted:#d5c3e6; --side-hover:rgba(255,255,255,.1); --accent:#c9a2f0; --accent-2:#ee9cd3; --violet:#a9aef2; --accent-ink:#22093d; --accent-soft:#371f54; --gold:#c9a2f0;
@@ -55,6 +55,9 @@
 .sheet.planpane[data-pane="room"]{border-top-color:var(--violet)}
 input[type="checkbox"],input[type="radio"],progress{accent-color:var(--accent)}
 ::selection{background:#dcc6f2;color:#231832}
+
+.sheet,.htile,.rtbar,.view{box-shadow:var(--shadow)}
+.vb{background:var(--surface)}
 
 /* หน้าค้นหา */
 .top{max-width:none;background:var(--plum);color:#fff;padding:14px max(20px,calc((100% - 1200px)/2))}

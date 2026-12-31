@@ -48,7 +48,7 @@ const PDFX=(()=>{
       while(r){const k=BRK.find(b=>r.startsWith(b));if(k){out.push([k,r.length===tok.length]);r=r.slice(k.length);}
         else if(seg&&/[ก-๙]/.test(r)&&r.length>9){[...seg.segment(r)].forEach((s,i)=>out.push([s.segment,i===0&&r.length===tok.length]));r='';}else{out.push([r,r.length===tok.length]);r='';}}});
     return out;}
-  function wrap(D,t,max,z){const L=[];let cur='';words(t).forEach(([w,sp])=>{const n=cur?cur+(sp?' ':'')+w:w;if(cur&&D.w(n,z)>max){L.push(cur);cur=w;}else cur=n;});if(cur)L.push(cur);return L;}
+  function wrap(D,t,max,z){const L=[];let cur='';words(t).forEach(([w,sp])=>{const n=cur?cur+(sp?' ':'')+w:w;if(cur&&(/^ม\.\d/.test(w)||D.w(n,z)>max)){L.push(cur);cur=w;}else cur=n;});if(cur)L.push(cur);return L;}
   /* ข้อความที่ต้องย่อมากเกินไป ให้ขึ้นบรรทัดใหม่ตรง + , หรือช่องว่างแทน */
   function split(D,t,max,z){t=String(t);if(D.w(t,z)<=max)return[t];const ps=t.replace(/\s*\+\s*/g,' +|').replace(/,\s*/g,',|').replace(/ (?!\+)/g,'|').split('|').filter(Boolean);if(ps.length<2)return[t];const L=[];let c='';ps.forEach(q=>{const n=c?c+' '+q:q;if(c&&D.w(n,z)>max){L.push(c);c=q;}else c=n;});L.push(c);return L;}
   const COL={'k-th':'#fbe4da','k-ma':'#e1e9f7','k-sc':'#dcf0e8','k-so':'#e5efdc','k-pe':'#fde9d1','k-ar':'#f5e0f0','k-ca':'#efe9d6','k-gu':'#e8ecdd','k-en1':'#fbe1e4','k-en2':'#e9e3f4','k-nat':'#f6ecc9','k-zh':'#fde5cc','k-ja':'#f8e0ea','k-act':'#efefec','k-is':'#dcefea'};
@@ -64,7 +64,7 @@ const PDFX=(()=>{
     const hh=big?22:21,h2=big?18:16.5,bh=y+h-sigH-sh-(big?10:6)-(ty+hh+h2),n=1+NP+(T?1:0),dw=big?64:54,cw=(tw-dw)/n,by=ty+hh+h2;
     const lunchP=it.ctx==='class'?(OFF.lvOf(it.key)>=4?M.lunch.upper:M.lunch.lower):-1;
     /* เนื้อหาแต่ละช่อง */
-    const padX=big?4:3.2,zMax=big?14.5:13.2,inner=cw-padX*2,cells=[];
+    const padX=big?4:3.2,zMax=16/1.53/* 16 pt */,inner=cw-padX*2,cells=[];
     for(let d=0;d<5;d++)for(let p=0;p<NP;p++){const Ls=M.lessons.filter(L=>f(L)&&L.d===d&&L.p===p);let g=[];
         if(Ls.length)Ls.forEach(L=>{g.push({k:M.kind(L),l:L.type==='act'?wrap(D,L.act,inner,zMax*.9):OFF.cell(M,it,L).filter(Boolean).map(t=>String(t).replace(/ครูครู/g,'ครู')).filter((t,i,a)=>t!==a[i-1])});});
         else if(p===lunchP)g=[{l:['พัก']}];else{const ru=OFF.ruleAt(M,it,d,p);if(ru)g=[{k:'k-act',l:wrap(D,ru,inner,zMax*.9)}];}
@@ -73,9 +73,9 @@ const PDFX=(()=>{
        ระยะบรรทัด = หมึกล่างของบรรทัดบน + หมึกบนของบรรทัดล่าง จึงไม่ทับกันและไม่ทับเส้น */
     let z,pitch,U,B,rhs;const ls=g=>g.flatMap(q=>q.l);
     const calc=()=>{pitch=0;U=[];B=[];const K=[];cells.forEach((r,d)=>{let u=D.ink('ม')[0],b=0,n=3;r.forEach(g=>{const l=ls(g).map(t=>D.ink(t));if(!l.length)return;n=Math.max(n,l.length);u=Math.max(u,l[0][0]);b=Math.max(b,l[l.length-1][1]);for(let i=1;i<l.length;i++)pitch=Math.max(pitch,l[i-1][1]+l[i][0]);});U[d]=u;B[d]=b;K[d]=n;});
-      pitch=Math.max(pitch,D.ink('ม')[0]*1.45)+.24;const k=K.map((n,d)=>U[d]+B[d]+(n-1)*pitch+.62),sum=k.reduce((a,b)=>a+b,0);z=Math.min(zMax,bh/sum);
+      pitch=Math.max(pitch,D.ink('ม')[0]*1.45)+.24;const k=K.map((n,d)=>U[d]+B[d]+(n-1)*pitch+.72),sum=k.reduce((a,b)=>a+b,0);z=Math.min(zMax,bh/sum);
       const W=cells.flat().flatMap(ls).map(t=>D.fit(t,inner,zMax));z=Math.min(z,Math.max(Math.min(z,...W),z*.82));
-      const ex=(bh-sum*z)/5;rhs=k.map(q=>q*z+ex);pitch+=Math.min(.32,ex/z/(Math.max(...K)+1.6));};
+      const ex=(bh-sum*z)/5;rhs=k.map(q=>q*z+ex);/* ระยะบรรทัด 1.0 = 20.75 pt ที่ 16 pt ถ้าช่องสูงพอ */pitch=Math.max(pitch,Math.min(20.75/16*1.53,pitch+ex/z/(Math.max(...K)+1)));};
     calc();const z0=z;cells.flat().forEach(g=>g.forEach(q=>{q.l=q.l.flatMap(t=>split(D,t,inner,z0*.84));}));calc();
     const cols=[tx,tx+dw];for(let i=1;i<=n;i++)cols.push(tx+dw+cw*i);const mid=i=>(cols[i]+cols[i+1])/2;
     if(opt.col)cells.forEach((r,d)=>{let yy=by+rhs.slice(0,d).reduce((a,b)=>a+b,0);r.forEach((g,p)=>{if(!g.length||!g[0].k||!COL[g[0].k])return;D.box(cols[p+2],yy,cw,rhs[d],{color:D.rgb(COL[g[0].k])});});});
@@ -136,7 +136,7 @@ const PDFX=(()=>{
     D.t(M.school,w/2,h-46,22,{c:1,b:1});}
   /* สารบัญ: กลุ่มสาระ → ชื่อครู → หน้า · แตะชื่อในไฟล์แล้วไปยังหน้านั้นได้ */
   function tocRows(M,pp,st){const R=[];let g=null;pp.forEach((pg,i)=>pg.forEach(it=>{const f=info(M,it);if(f.g!==g){R.push({h:1,t:f.gl,p:st+i,i});g=f.g;}R.push({t:f.n,c:f.c,p:st+i,i});}));return R;}
-  function toc(D,M,its,R,w,h){const land=w>h,cols=land?2:1,mx=land?34:62,z=16/1.53/* 16 pt */,lh=31.1/* 1.5 เท่าของบรรทัดปกติ 20.75 pt */,top=land?80:126,bot=h-(land?20:50),per=Math.floor((bot-top)/lh),gap=30,cw=(w-mx*2-gap*(cols-1))/cols,links=[],k={teacher:['กลุ่มสาระ / ชื่อครู'],class:['ระดับชั้น / ห้อง'],room:['กลุ่มห้อง / ห้อง']}[its[0].ctx][0];
+  function toc(D,M,its,R,w,h){const land=w>h,cols=land?2:1,mx=land?34:62,z=16/1.53/* 16 pt */,lh=20.75/* ระยะบรรทัด 1.0 */,top=land?74:118,bot=h-(land?20:50),per=Math.floor((bot-top)/lh),gap=30,cw=(w-mx*2-gap*(cols-1))/cols,links=[],k={teacher:['กลุ่มสาระ / ชื่อครู'],class:['ระดับชั้น / ห้อง'],room:['กลุ่มห้อง / ห้อง']}[its[0].ctx][0];
     let pg=null,col=cols,row=per;const next=()=>{col++;row=0;if(col>=cols){col=0;pg=D.page(w,h);D.t('สารบัญ',w/2,land?34:62,20/1.53,{c:1,b:1});}const x=mx+col*(cw+gap),y=top-(land?18:24);D.t(k,x,y,z,{b:1});D.t('หน้า',x+cw,y,z,{b:1,r:1});D.line(x,y+7,x+cw,y+7,.6);};
     R.forEach((r,i)=>{if(row>=per||(r.h&&row>=per-1))next();const x=mx+col*(cw+gap),y=top+row*lh+lh*.6,ix=r.h?0:18,cx=r.c?D.w('0000',z)+9:0,no=String(r.p),nw=D.w(no,z,r.h);
       if(r.c)D.t(r.c,x+ix,y,z);const q=D.fit(r.t,cw-ix-cx-nw-20,z,{b:r.h}),tw=D.t(r.t,x+ix+cx,y,q,{b:r.h}),a=x+ix+cx+tw+4,b=x+cw-nw-4,dw=D.w('.',z);if(b-a>dw*3){const n=Math.floor((b-a)/dw/1.6);let X=b-dw;for(let j=0;j<n;j++){D.t('.',X,y,z);X-=dw*1.6;}}
@@ -153,7 +153,7 @@ const PDFX=(()=>{
      A4 · ขอบซ้าย 3 ซม. ขวา 2 ซม. ล่าง 2 ซม. · ครุฑสูง 3 ซม. ห่างขอบบน 1.5 ซม. · TH Sarabun PSK 16 pt · ระยะบรรทัดปกติ · ย่อหน้า 2.5 ซม. · เลขไทย
      O = {no,year,term,committee:[[ชื่อ,ตำแหน่ง,หน้าที่]],secs:[{title,list:[{name,items:[[ข้อความ,คาบ]],total}]}],eff,signed,director} */
   async function order(O,opt){const D=await open(1),G=await D.img('img/garuda.png'),sr=opt.sig?await D.img('img/sig-director.png'):null,q=thDig,CM=28.3465;
-    const W=595.28,H=841.89,L=3*CM,R=W-2*CM,Z=16,LH=20.4,BOT=H-2*CM,IND=2.5*CM,TW=R-L,MID=(L+R)/2;let y=0,n=0;
+    const W=595.28,H=841.89,L=3*CM,R=W-2*CM,Z=16,LH=20.75,BOT=H-2*CM,IND=2.5*CM,TW=R-L,MID=(L+R)/2;let y=0,n=0;
     const np=()=>{D.page(W,H);n++;y=2.5*CM+12;if(n>1)D.t(q(n),MID,1.5*CM+10,Z,{c:1});};
     const room=k=>{if(y+k-LH>BOT)np();};
     /* คำที่ไม่ตัดข้ามบรรทัด: ชื่อโรงเรียน ปี พ.ศ. วันที่ */
