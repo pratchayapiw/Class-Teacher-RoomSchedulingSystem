@@ -57,7 +57,7 @@ document.addEventListener('click',e=>{if(!inTab('meet'))return;const b=e.target.
   if(D.gdel){const [g,u]=D.gdel.split('|'),G=GRP_DEF.find(x=>x.id===g),t=TU(u);if(!t)return;
     askDel(`เอา${tShort(t)}ออกจาก${G.label}?`,'ช่องประชุมจะไม่แสดงในตารางสอนของครูคนนี้อีก',()=>mutate(()=>{grpSet(t,g,false);delete t[g==='lvh'?'dutyL':'duty'];return`เอา${tShort(t)}ออกจาก${G.label}แล้ว`;}));}});
 /* ---------- คาบที่ชนกับกิจกรรมประจำ/ประชุม → ย้ายออกไปไว้นอกตาราง (ถาดรอวาง) ---------- */
-const nmAct=x=>String(x||'').replace(/ผู้|\s/g,'');
+const nmAct=x=>String(x||'').replace(/ผู้|\s|ม\.\d(\/\d+)?/g,'');
 function ruleClashes(){const out=[];
   DB.lessons.forEach(L=>{let why='',who=[];
     for(const u of L.tids){const r=appRule('teacher',u,L.d,L.p);if(r&&!(L.type==='act'&&(nmAct(L.act).includes(nmAct(r))||nmAct(r).includes(nmAct(L.act))))){who.push(u);why=why||`${tShort(TU(u))}: ${r}`;}}

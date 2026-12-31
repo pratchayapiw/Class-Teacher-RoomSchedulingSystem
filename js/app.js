@@ -15,7 +15,7 @@ function persist(){try{localStorage.setItem(LS2,JSON.stringify({db:DB,v:V}));}ca
 /* ---------- helpers ---------- */
 const TU=u=>DB.teachers.find(t=>t.uid===u);
 const LB=id=>DB.lessons.find(L=>L.id===id);
-const tShort=t=>{if(!t)return'?';const n=t.name.replace(/^ว่าที่\s*(ร\.\s*ต\.|ร้อยตรี)\s*(หญิง)?\s*/,'ว่าที่');if(/^ว่าที่/.test(n))return'ครู'+n.replace(/^ว่าที่/,'').split(' ')[0];return/^(นางสาว|นาย|นาง)/.test(n)?'ครู'+n.replace(/^(นางสาว|นาย|นาง)/,'').split(' ')[0]:n.split(' ')[0];};
+const tShort=t=>{if(!t)return'?';const n=t.name.replace(/^ว่าที่\s*(ร\.\s*ต\.|ร้อยตรี)\s*(หญิง)?\s*/,'ว่าที่');if(/^ว่าที่/.test(n))return'ครู'+n.replace(/^ว่าที่/,'').split(' ')[0];return/^(นางสาว|นาย|นาง)/.test(n)?'ครู'+n.replace(/^(นางสาว|นาย|นาง)(ครู)?/,'').split(' ')[0]:n.split(' ')[0];};
 const tSorted=()=>[...DB.teachers].sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
 const subjOf=c=>DB.subjects.find(s=>s.code===c);
 function subjInfo(code){

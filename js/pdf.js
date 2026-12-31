@@ -42,13 +42,8 @@ const PDFX=(()=>{
       pic(im,x,y,w,h){pg.drawImage(im,{x,y:H-y-h,width:w,height:h});},rgb:h=>P.rgb(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255))};
     return D;}
   /* ตัดคำกิจกรรมเป็นบรรทัดตามแบบตารางของโรงเรียน */
-  const BRK=['กิจกรรม','สาธารณะ','จิต','บำเพ็ญ','ประโยชน์','ประชุม','วิชาการ','ผู้บริหาร','บริหาร','หัวหน้า','ระดับ','ค้นคว้า','อิสระ','ซ่อมเสริม','ลูกเสือ','ชุมนุม','ติว','ONET','ส่งเสริม'];
   let seg=null;try{seg=new Intl.Segmenter('th',{granularity:'word'});}catch(e){}
-  function words(t){const out=[];t.replace(/\((ห้อง )?([^)]*)\)/g,'$2').split(/\s+/).filter(Boolean).forEach(tok=>{let r=tok;
-      while(r){const k=BRK.find(b=>r.startsWith(b));if(k){out.push([k,r.length===tok.length]);r=r.slice(k.length);}
-        else if(seg&&/[ก-๙]/.test(r)&&r.length>9){[...seg.segment(r)].forEach((s,i)=>out.push([s.segment,i===0&&r.length===tok.length]));r='';}else{out.push([r,r.length===tok.length]);r='';}}});
-    return out;}
-  function wrap(D,t,max,z){const L=[];let cur='';words(t).forEach(([w,sp])=>{const n=cur?cur+(sp?' ':'')+w:w;if(cur&&(/^ม\.\d/.test(w)||D.w(n,z)>max)){L.push(cur);cur=w;}else cur=n;});if(cur)L.push(cur);return L;}
+  function wrap(D,t,max,z){return OFF.words(t).flatMap(l=>{const o=[];let c=[];l.forEach(k=>{const n=[...c,k];if(c.length&&D.w(OFF.join(n),z)>max){o.push(OFF.join(c));c=[k];}else c=n;});o.push(OFF.join(c));return o;});}
   /* ข้อความที่ต้องย่อมากเกินไป ให้ขึ้นบรรทัดใหม่ตรง + , หรือช่องว่างแทน */
   function split(D,t,max,z){t=String(t);if(D.w(t,z)<=max)return[t];const ps=t.replace(/\s*\+\s*/g,' +|').replace(/,\s*/g,',|').replace(/ (?!\+)/g,'|').split('|').filter(Boolean);if(ps.length<2)return[t];const L=[];let c='';ps.forEach(q=>{const n=c?c+' '+q:q;if(c&&D.w(n,z)>max){L.push(c);c=q;}else c=n;});L.push(c);return L;}
   const COL={'k-th':'#fbe4da','k-ma':'#e1e9f7','k-sc':'#dcf0e8','k-so':'#e5efdc','k-pe':'#fde9d1','k-ar':'#f5e0f0','k-ca':'#efe9d6','k-gu':'#e8ecdd','k-en1':'#fbe1e4','k-en2':'#e9e3f4','k-nat':'#f6ecc9','k-zh':'#fde5cc','k-ja':'#f8e0ea','k-act':'#efefec','k-is':'#dcefea'};

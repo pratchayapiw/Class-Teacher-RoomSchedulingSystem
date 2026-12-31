@@ -61,3 +61,7 @@ $('#dlgLz').addEventListener('click',e=>{if(e.target.id==='dlgLz'||e.target.clos
 const roTap=e=>{if(canEdit()||![...TVIEWS,'plan'].includes(V.view))return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
   const c=e.target.closest('.lz'),td=e.target.closest('td.cell');if(!c&&!td)return;e.stopImmediatePropagation();e.preventDefault();const L=c&&LB(c.dataset.lid);if(L)lzOpen(L);};
 $('#view').addEventListener('click',roTap,true);$('#view').addEventListener('keydown',roTap,true);
+
+/* ข้อความในช่องตาราง: ชื่อครูอยู่บรรทัดเดียว กิจกรรมตัดระหว่างคำ ย่อให้พอดีช่อง */
+{let rz;const fitGrid=()=>document.querySelectorAll('#view table.tt .lz :is(b,span,i):not(.with),#view table.tt .rulez').forEach(x=>{if(!x.children.length||x.dataset.t)OFF.fitCell(x);});
+AFTER.push(fitGrid);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitGrid);addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fitGrid,150);});}

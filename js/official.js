@@ -12,7 +12,7 @@ const OFF=(()=>{
   const clsKey=c=>{const m=String(c).match(/^(\d+)\/(\d+)(.*)$/);return m?[+m[1],+m[2],m[3]]:[99,99,String(c)];};
   const sortCls=(a,b)=>{const x=clsKey(a),y=clsKey(b);return x[0]-y[0]||x[1]-y[1]||String(x[2]).localeCompare(String(y[2]));};
   function short(t){if(!t)return'?';const n=t.name.replace(/^ว่าที่\s*/,'').replace(/^(ร\.ต\.|ร\.ท\.|ร\.อ\.|ร้อยตรี|จ\.ส\.อ\.)\s*(หญิง)?/,'');
-    return/^(นางสาว|นาย|นาง)/.test(n)?'ครู'+n.replace(/^(นางสาว|นาย|นาง)/,'').split(' ')[0]:n.split(' ')[0];}
+    return/^(นางสาว|นาย|นาง)/.test(n)?'ครู'+n.replace(/^(นางสาว|นาย|นาง)(ครู)?/,'').split(' ')[0]:n.split(' ')[0];}
   const TU=(M,u)=>M.teachers.find(t=>t.uid===u);
   /* standing school rules (editable in จัดการข้อมูล → เงื่อนไขประจำ). d: 0=Mon … p: 0-based period.
      lv: levels (1–6) · cls: show in those classes' timetables · adv: show for advisors of those levels · admin: show for admin teachers · grp: show for members of that meeting group (teacher.grps)
@@ -34,10 +34,12 @@ const OFF=(()=>{
     {id:'r14',d:4,ps:[6,7],label:'ประชุมหัวหน้าระดับ',lv:[],grp:'lvh'}];
   const lvOf=c=>clsKey(c)[0];
   /* label of the standing rule that applies to this timetable at (d,p), or '' */
+  /* กิจกรรมที่เป็นของระดับชั้นเดียว แสดงระดับชั้นต่อท้าย เช่น บำเพ็ญประโยชน์ ม.5 */
+  const lab=r=>!r?'':(r.lv||[]).length===1&&(r.cls||r.adv)&&!/ม\.\s*\d/.test(r.label)?r.label+' ม.'+r.lv[0]:r.label;
   function ruleAt(M,it,d,p){const R=M.rules||[];if(!R.length)return'';
-    if(it.ctx==='class'){const lv=lvOf(it.key);const r=R.find(r=>r.cls&&r.d===d&&(r.ps||[]).includes(p)&&(r.lv||[]).includes(lv));return r?r.label:'';}
+    if(it.ctx==='class'){const lv=lvOf(it.key);const r=R.find(r=>r.cls&&r.d===d&&(r.ps||[]).includes(p)&&(r.lv||[]).includes(lv));return lab(r);}
     if(it.ctx==='teacher'){const t=TU(M,it.key);if(!t)return'';const adv=M.advLv?M.advLv(t):new Set();
-      const r=R.find(r=>r.d===d&&(r.ps||[]).includes(p)&&((r.admin&&t.admin)||(r.grp&&(t.grps||[]).includes(r.grp))||(r.adv&&(r.lv||[]).some(l=>adv.has(l)))));return r?r.label:'';}
+      const r=R.find(r=>r.d===d&&(r.ps||[]).includes(p)&&((r.admin&&t.admin)||(r.grp&&(t.grps||[]).includes(r.grp))||(r.adv&&(r.lv||[]).some(l=>adv.has(l)))));return lab(r);}
     return'';}
   /* split classes (4/5Chi + 4/5Jap, 5/6Math + 5/6Phy …): the smaller track only records its own subjects;
      every other period it studies with the main track, so it inherits those lessons */
@@ -107,10 +109,18 @@ const OFF=(()=>{
         if(getComputedStyle(x).whiteSpace!=='nowrap')return;const have=r.getBoundingClientRect().width;if(have>w){const q=w/have;if(q>.72)x.style.fontSize=(z*q)+'px';else{x.style.whiteSpace='normal';x.style.fontSize=(z*.8)+'px';}}});
       while(b.scrollHeight>b.clientHeight+1&&k>.4){k-=.04;b.style.setProperty('--k',k.toFixed(2));}});
     pa.classList.remove('fit');}
-  /* บนหน้าเว็บ: ข้อความที่กว้างกว่าช่องย่อลงเล็กน้อย ถ้ายังไม่พอให้ขึ้นบรรทัดใหม่ที่ + หรือช่องว่าง ไม่ตัดกลางชื่อ */
-  function fitScreen(el){el.querySelectorAll('.oft td .oc span').forEach(x=>{x.style.fontSize='';x.style.whiteSpace='nowrap';const w=x.clientWidth;if(!w)return;const r=document.createRange(),need=()=>{r.selectNodeContents(x);return Math.max(...[...r.getClientRects()].map(q=>q.width),0);};const z=parseFloat(getComputedStyle(x).fontSize);let h=need();if(h<=w)return;
-      if(w/h>=.84){x.style.fontSize=(z*w/h*.985)+'px';return;}
-      const t=x.textContent;if(!x.dataset.br){x.dataset.br=1;const p=t.replace(/\s*\+\s*/g,' +|').replace(/^(ซ่อมเสริม|บำเพ็ญ|จิต|ประชุม|ค้นคว้า|กิจกรรม|ร่วม)\s*(?=.)/,'$1|').replace(/(ประโยชน์|อิสระ|สาธารณะ|หัวหน้า|วิชาการ)\s*(?=.)/,'$1|').replace(/ (?!\+)/g,'|').split('|').filter(Boolean);x.textContent='';p.forEach((s,i)=>{if(i)x.append(document.createElement('br'));x.append(s);});}
-      h=need();if(h>w)x.style.fontSize=(z*w/h*.985)+'px';});}
-  return{cell,fit,fitScreen,short,title,filter,summary,block,pages,sortCls,shareMap,inCls,ruleAt,DEFAULT_RULES,lvOf};
+  /* ตัดข้อความเป็นคำ: คืนค่าเป็นบรรทัด แต่ละบรรทัดเป็นรายการคำที่แยกบรรทัดได้
+     "ม.1" ขึ้นบรรทัดของตัวเองเสมอ · ซ่อมเสริม จิตสาธารณะ และชื่อครู ไม่ถูกตัดกลาง */
+  const WORDS=['จิตสาธารณะ','ซ่อมเสริม','กิจกรรม','สาธารณะ','บำเพ็ญ','ประโยชน์','ค้นคว้า','อิสระ','ประชุม','วิชาการ','ผู้บริหาร','บริหาร','หัวหน้า','ระดับ','ลูกเสือ','ชุมนุม','ส่งเสริม','ติว','ร่วม'];
+  function words(t){return String(t).replace(/\((?:ห้อง )?([^)]*)\)/g,'$1').trim().split(/\s*(?=ม\.\s?\d)|(?=ประโยชน์)/).filter(Boolean).map(l=>{if(/^ม\./.test(l))return[l];const o=[];l.replace(/\s*\+\s*/g,' +|').replace(/,\s*/g,',|').split(/\||\s+(?!\+)/).filter(Boolean).forEach((k,n)=>{let r=k,f=true;
+      while(r){const w=WORDS.find(w=>r.startsWith(w));if(!w){o.push({t:r,sp:f&&n>0});break;}o.push({t:w,sp:f&&n>0});r=r.slice(w.length);f=false;}});return o;}).map(l=>l.map(w=>typeof w==='string'?{t:w,sp:false}:w));}
+  const join=l=>l.map((w,i)=>(i&&w.sp?' ':'')+w.t).join('');
+  /* ปรับข้อความในช่องบนหน้าจอ: พอดีบรรทัดเดียวก่อน → ย่อเล็กน้อย → ขึ้นบรรทัดใหม่ระหว่างคำ → ย่อให้พอดี */
+  function fitCell(x){const t=x.dataset.t??(x.dataset.t=x.textContent.trim());if(!t)return;const cs=getComputedStyle(x),w=x.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(w<8)return;
+    x.style.whiteSpace='nowrap';x.style.fontSize='';const z=parseFloat(getComputedStyle(x).fontSize),r=document.createRange(),L=words(t);
+    const set=ls=>{x.textContent='';ls.forEach((s,i)=>{if(i)x.append(document.createElement('br'));x.append(s);});r.selectNodeContents(x);return Math.max(0,...[...r.getClientRects()].map(q=>q.width));};
+    let h=set(L.map(join));if(h>w&&w/h<.84&&L.some(l=>l.length>1))h=set(L.flatMap(l=>{const o=[];let c=[];l.forEach(k=>{const n=[...c,k];x.textContent=join(n);r.selectNodeContents(x);if(c.length&&r.getBoundingClientRect().width>w){o.push(join(c));c=[k];}else c=n;});o.push(join(c));return o;}));
+    if(h>w)x.style.fontSize=(z*w/h*.985)+'px';}
+  function fitScreen(el){el.querySelectorAll('.oft td .oc span').forEach(fitCell);}
+  return{cell,fit,words,join,fitCell,fitScreen,short,title,filter,summary,block,pages,sortCls,shareMap,inCls,ruleAt,DEFAULT_RULES,lvOf};
 })();
